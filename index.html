@@ -472,43 +472,41 @@
             </div>
           </div>
 
-          <!-- Midnight Sensory Cup Pairing -->
-          <div class="p-3.5 rounded-2xl border border-amber-500/25 space-y-2.5" style="background: var(--accent-soft);">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="featuredDrinkBadge" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup #001 of 200</span>
-              <span id="featuredDrinkTemp" class="text-[11px] font-semibold" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
-            </div>
-
-            <!-- Preference Filter Pills + Swap Cup -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Drink preference">
-                <button onclick="setDrinkFilter('any')" id="drinkFilter-any" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Any</button>
-                <button onclick="setDrinkFilter('caffeine-free')" id="drinkFilter-caffeine-free" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Caffeine-Free</button>
-                <button onclick="setDrinkFilter('tea')" id="drinkFilter-tea" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Tea</button>
-                <button onclick="setDrinkFilter('coffee')" id="drinkFilter-coffee" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Coffee</button>
+          <!-- Midnight Sensory Cup Pairing (Compact) -->
+          <div class="p-2.5 rounded-2xl border border-amber-500/25 space-y-1.5" style="background: var(--accent-soft);">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-2">
+                <span id="featuredDrinkBadge" class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup</span>
+                <span id="featuredDrinkTemp" class="text-[10px] font-medium" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
               </div>
-              <button onclick="swapSensoryCup()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1" title="Cycle to another mood-matched cup">
-                <span>🔄</span>
-                <span>Swap Cup</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Drink preference">
+                <button onclick="setDrinkFilter('any')" id="drinkFilter-any" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Any</button>
+                <button onclick="setDrinkFilter('caffeine-free')" id="drinkFilter-caffeine-free" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Caffeine-Free</button>
+                <button onclick="setDrinkFilter('tea')" id="drinkFilter-tea" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Tea</button>
+                <button onclick="setDrinkFilter('coffee')" id="drinkFilter-coffee" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Coffee</button>
+                <button onclick="swapSensoryCup()" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1" title="Cycle to another mood-matched cup">
+                  <span>🔄</span>
+                  <span>Swap</span>
+                </button>
+              </div>
             </div>
 
-            <div>
-              <div id="featuredDrinkName" class="font-serif-display text-xl font-bold leading-snug">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5">
+              <div id="featuredDrinkName" class="font-serif-display text-base sm:text-lg font-bold leading-tight">
                 Spiced Fig &amp; Cinnamon Rooibos
               </div>
-              <p id="featuredDrinkNote" class="text-xs mt-0.5 leading-relaxed" style="color: var(--text-muted);">
-                Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
-              </p>
             </div>
+            <p id="featuredDrinkNote" class="text-[11px] leading-snug" style="color: var(--text-muted);">
+              Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
+            </p>
 
             <!-- Collapsible Make It at Home & Pantry Swap -->
-            <details id="drinkRecipeDetails" class="group rounded-xl px-3 py-1.5" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-              <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-semibold select-none" style="color: var(--accent);">
+            <details id="drinkRecipeDetails" class="group rounded-xl px-2.5 py-1" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+              <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-semibold select-none" style="color: var(--accent);">
                 <span>🫖 Make It at Home &amp; Pantry Swap</span>
                 <span aria-hidden="true" class="text-[10px] transition-transform duration-200 group-open:rotate-180">▼</span>
               </summary>
-              <div class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5 text-xs leading-relaxed">
+              <div class="mt-1.5 pt-1.5 border-t border-black/10 dark:border-white/10 space-y-1 text-[11px] leading-relaxed">
                 <p><span class="font-semibold" style="color: var(--text-main);">Why it fits:</span> <span id="featuredDrinkFit" style="color: var(--text-muted);"></span></p>
                 <p><span class="font-semibold" style="color: var(--text-main);">Quick home recipe:</span> <span id="featuredDrinkRecipe" style="color: var(--text-muted);"></span></p>
                 <p><span class="font-semibold" style="color: var(--text-main);">Easy pantry swap:</span> <span id="featuredDrinkSwap" style="color: var(--text-muted);"></span></p>
@@ -1087,11 +1085,13 @@
       const list = pool.length > 0 ? pool : SENSORY_CUPS;
       if (!book) return list[0];
 
-      const bC = Number(book.coziness) || 60;
-      const bS = Number(book.suspense) || 50;
-      const bW = Number(book.wonder) || 60;
-      const bR = Number(book.romance) || 50;
-      const bookKey = `${book.title || ''}|${book.author || ''}`;
+      const d = (typeof state !== 'undefined' && state.dials) ? state.dials : null;
+      const bC = d ? Math.round((Number(book.coziness) || 60) * 0.65 + d.coziness * 0.35) : (Number(book.coziness) || 60);
+      const bS = d ? Math.round((Number(book.suspense) || 50) * 0.65 + d.suspense * 0.35) : (Number(book.suspense) || 50);
+      const bW = d ? Math.round((Number(book.wonder) || 60) * 0.65 + d.wonder * 0.35) : (Number(book.wonder) || 60);
+      const bR = d ? Math.round((Number(book.romance) || 50) * 0.65 + d.romance * 0.35) : (Number(book.romance) || 50);
+      const bookKey = `${book.title || ''}|${book.author || ''}|${bC}-${bS}-${bW}-${bR}`;
+      const seed = (typeof sessionDiscoverySeed !== 'undefined') ? sessionDiscoverySeed : 0;
 
       const ranked = list.map(cup => {
         const dist =
@@ -1099,13 +1099,13 @@
           Math.abs(cup.suspense - bS) +
           Math.abs(cup.wonder - bW) +
           Math.abs(cup.romance - bR);
-        // Subtle deterministic jitter (0..11) keeps neighboring books varied while preserving strong mood alignment
-        const tie = (hashBookSeed(`${bookKey}|cup-${cup.id}`) % 12);
+        // Mood-aligned variety jitter (0..28) so each book, mood shift, and session alternates across all 298 recipes
+        const tie = (hashBookSeed(`${bookKey}|${seed}|cup-${cup.id}`) % 29);
         return { cup, rankScore: dist + tie };
       }).sort((a, b) => a.rankScore - b.rankScore);
 
-      const topWindowSize = Math.min(12, ranked.length);
-      const safeIdx = ((swapOffset % topWindowSize) + topWindowSize) % topWindowSize;
+      const windowSize = ranked.length;
+      const safeIdx = ((swapOffset % windowSize) + windowSize) % windowSize;
       return ranked[safeIdx].cup;
     }
 
@@ -3061,7 +3061,10 @@
     }
 
     function swapSensoryCup() {
-      state.drinkSwapOffset = (state.drinkSwapOffset + 1) % 12;
+      const pool = getDrinkPoolForFilter(state.drinkFilter || 'any');
+      const maxLen = Math.max(1, pool.length);
+      const step = 1 + Math.floor(Math.random() * Math.min(5, Math.max(1, maxLen - 1)));
+      state.drinkSwapOffset = (state.drinkSwapOffset + step) % maxLen;
       renderWorkspace();
     }
 
