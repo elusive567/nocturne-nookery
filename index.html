@@ -499,6 +499,12 @@
             <p id="featuredDialReason" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
           </div>
 
+          <!-- 1-Line Good to Know / Vibe Check -->
+          <div class="px-3 py-1.5 rounded-xl surface-subtle flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-[10px] font-bold uppercase tracking-wider mr-1" style="color: var(--accent);">Good to Know</span>
+            <span id="featuredVibeCheck" class="font-medium" style="color: var(--text-main);">Steady-paced · Character-driven · Cozy &amp; comforting</span>
+          </div>
+
           <!-- Reading Pace Breakdown (Compact Strip) -->
           <div class="px-3 py-2 rounded-xl surface-subtle flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 shrink-0">
@@ -2858,6 +2864,26 @@
         ? `Wrapped in kraft paper & twine: ${current.synopsis}`
         : current.synopsis;
       document.getElementById('featuredDialReason').textContent = buildDialFitReason(current);
+      const vibeEl = document.getElementById('featuredVibeCheck');
+      if (vibeEl) {
+        const subList = Array.isArray(current.subNiches) ? current.subNiches : [];
+        const tagBlob = `${(current.tags || []).join(' ')} ${current.genre || ''} ${current.synopsis || ''}`.toLowerCase();
+        const isNF = subList.includes('nonfiction');
+        const paceLabel = current.suspense >= 72 || current.pages < 240
+          ? '⚡ Fast-paced'
+          : (current.coziness >= 78 && current.suspense <= 45 ? '🍵 Slow & unhurried' : '📖 Steady-paced');
+        const focusLabel = isNF
+          ? '💡 Idea & insight-driven'
+          : (current.suspense >= 70 || /thriller|mystery|heist|quest|murder/.test(tagBlob)
+              ? '🎯 Plot-driven'
+              : '💛 Character-driven');
+        const weightLabel = subList.includes('literary-horror') || current.suspense >= 82 || /murder|horror|war|trauma|grief|addiction|abuse/.test(tagBlob)
+          ? '🌑 Heavy / intense themes'
+          : (current.coziness >= 78 && current.suspense <= 48
+              ? '☁️ Light & comforting'
+              : (current.romance >= 70 ? '✨ Emotional & heartfelt' : '🧭 Thought-provoking'));
+        vibeEl.textContent = `${paceLabel}  ·  ${focusLabel}  ·  ${weightLabel}`;
+      }
 
       const totalPagesCount = Math.max(1, Number(current.pages) || 320);
       const pacePagesEl = document.getElementById('featuredPacePages');
