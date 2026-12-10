@@ -154,6 +154,10 @@
       opacity: 0.06;
       mix-blend-mode: soft-light;
     }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
   </style>
 </head>
 <body class="candlelight min-h-screen antialiased selection:bg-amber-500/20">
@@ -180,10 +184,10 @@
           <div class="flex items-center gap-2">
             <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight leading-none">Nocturne Nookery</h1>
             <span id="catalogCountPill" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle">
-              600 Books · 500 Authors · 500 Cups
+              600 Books · 500 Authors · 200 Cups
             </span>
           </div>
-          <p class="text-xs" style="color: var(--text-muted);">600 Real Published Books, Acclaimed Bestsellers, Reader Favorites &amp; 500 Sensory Tea Pairings</p>
+          <p class="text-xs" style="color: var(--text-muted);">600 Real Published Books, Acclaimed Bestsellers, Reader Favorites &amp; 200 Sensory Tea &amp; Coffee Pairings</p>
         </div>
       </div>
 
@@ -415,17 +419,47 @@
           </div>
 
           <!-- Midnight Sensory Cup Pairing -->
-          <div class="p-4 rounded-2xl border border-amber-500/25" style="background: var(--accent-soft);">
-            <div class="flex items-center justify-between gap-2">
-              <span id="featuredDrinkBadge" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup #001 of 500</span>
+          <div class="p-4 rounded-2xl border border-amber-500/25 space-y-3" style="background: var(--accent-soft);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="featuredDrinkBadge" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup #001 of 200</span>
               <span id="featuredDrinkTemp" class="text-[11px] font-semibold" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
             </div>
-            <div id="featuredDrinkName" class="font-serif-display text-xl font-bold mt-0.5">
-              Spiced Fig &amp; Cinnamon Rooibos
+
+            <!-- Preference Filter Pills + Swap Cup -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Drink preference">
+                <button onclick="setDrinkFilter('any')" id="drinkFilter-any" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Any</button>
+                <button onclick="setDrinkFilter('caffeine-free')" id="drinkFilter-caffeine-free" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Caffeine-Free</button>
+                <button onclick="setDrinkFilter('tea')" id="drinkFilter-tea" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Tea</button>
+                <button onclick="setDrinkFilter('coffee')" id="drinkFilter-coffee" class="drink-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition">Coffee</button>
+              </div>
+              <button onclick="swapSensoryCup()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1" title="Cycle to another mood-matched cup">
+                <span>🔄</span>
+                <span>Swap Cup</span>
+              </button>
             </div>
-            <p id="featuredDrinkNote" class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">
-              Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
-            </p>
+
+            <div>
+              <div id="featuredDrinkName" class="font-serif-display text-xl font-bold leading-snug">
+                Spiced Fig &amp; Cinnamon Rooibos
+              </div>
+              <p id="featuredDrinkNote" class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">
+                Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
+              </p>
+            </div>
+
+            <!-- Collapsible Make It at Home & Pantry Swap -->
+            <details id="drinkRecipeDetails" class="group rounded-xl px-3 py-2" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+              <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-semibold select-none" style="color: var(--accent);">
+                <span>🫖 Make It at Home &amp; Pantry Swap</span>
+                <span class="text-[10px] transition-transform duration-200 group-open:rotate-180">▼</span>
+              </summary>
+              <div class="mt-2.5 pt-2.5 border-t border-black/10 dark:border-white/10 space-y-2 text-xs leading-relaxed">
+                <p><span class="font-semibold" style="color: var(--text-main);">Why it fits:</span> <span id="featuredDrinkFit" style="color: var(--text-muted);"></span></p>
+                <p><span class="font-semibold" style="color: var(--text-main);">Quick home recipe:</span> <span id="featuredDrinkRecipe" style="color: var(--text-muted);"></span></p>
+                <p><span class="font-semibold" style="color: var(--text-main);">Easy pantry swap:</span> <span id="featuredDrinkSwap" style="color: var(--text-muted);"></span></p>
+              </div>
+            </details>
           </div>
 
           <!-- Action Buttons -->
@@ -472,7 +506,7 @@
   <!-- Footer with Buy Me a Matcha or Coffee -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
     <div id="footerCatalogSummary" class="text-xs text-center sm:text-left" style="color: var(--text-muted);">
-      <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · 100% real published books &amp; 500 sensory cup pairings.
+      <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · 100% real published books &amp; 200 sensory cup pairings.
     </div>
     <button onclick="openSupportModal()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:scale-[1.02] transition flex items-center gap-2 shadow-sm">
       <span>🍵</span>
@@ -613,78 +647,267 @@
     };
 
     // =========================================================================
-    // 2. 500 ARTISANAL SENSORY CUP PAIRINGS
+    // 2. 200 CURATED, MOOD-MATCHED SENSORY CUP PAIRINGS
     // =========================================================================
     const SENSORY_CUPS = [];
 
     (function buildSensoryCups() {
+      const clampMood = (v) => Math.max(10, Math.min(98, Math.round(v)));
+
       const signatureCups = [
-        { name: 'Spiced Fig & Cinnamon Rooibos', temp: 'Steaming · Caffeine-Free', note: 'Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.' },
-        { name: 'Roasted Hojicha & Oat Milk Latte', temp: 'Velvet Warm · Low Caffeine', note: 'Toasted Kyoto green tea whisked with caramelized brown sugar and silky oat milk.' },
-        { name: 'Smoked Lapsang & Wild Honey Brew', temp: 'Fireside Hot · Bold', note: 'Pine-smoked black tea mellowed with dark heather honey and a clove bud.' },
-        { name: 'Lavender Earl Grey Fog', temp: 'Steaming · Floral', note: 'Bergamot black tea infused with culinary lavender and a cloud of vanilla bean foam.' },
-        { name: 'Toasted Genmaicha & Yuzu Infusion', temp: 'Bright & Warm · Gentle', note: 'Nutty popped-rice green tea lifted with aromatic yuzu zest and crisp ginger.' },
-        { name: 'Dark Cacao & Star Anise Espresso', temp: 'Rich & Midnight · Bold', note: 'Single-origin pour-over swirled with 70% dark chocolate ganache and a whisper of sea salt.' },
-        { name: 'Chamomile Pear & Linden Blossom Tea', temp: 'Soothing · Herbal', note: 'Sun-dried chamomile blossoms steeped with poached pear slices and meadowsweet.' },
-        { name: 'Blackberry Sage & Hibiscus Cider', temp: 'Mulled Warm · Ruby Red', note: 'Tart hibiscus petals simmered with muddled blackberries, garden sage, and cinnamon bark.' },
-        { name: 'Maple Chestnut Chai', temp: 'Spiced & Cozy · Medium', note: 'Assam black tea simmered with roasted chestnut cream, black peppercorn, and amber maple.' },
-        { name: 'Ceremonial Matcha & White Peach Fizz', temp: 'Chilled or Warm · Crisp', note: 'Stone-ground Uji matcha layered gently over fragrant white peach nectar.' }
+        {
+          name: 'Spiced Fig & Cinnamon Rooibos',
+          temp: 'Steaming · Caffeine-Free',
+          note: 'Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.',
+          isTea: true, isCoffee: false, caffeineFree: true,
+          coziness: 92, suspense: 28, wonder: 64, romance: 78,
+          moodCue: 'warm orchard spice and caffeine-free hearth comfort',
+          recipe: 'Steep 1 tbsp red rooibos with a cinnamon stick and 2 dried fig slices in boiling water for 6 minutes; finish with orange zest.',
+          pantrySwap: 'Any herbal or rooibos tea bag + a pinch of cinnamon + a drizzle of honey.'
+        },
+        {
+          name: 'Roasted Hojicha & Brown Sugar Oat Latte',
+          temp: 'Velvet Warm · Low Caffeine',
+          note: 'Toasted Kyoto green tea whisked with caramelized brown sugar and silky steamed oat milk.',
+          isTea: true, isCoffee: false, caffeineFree: false,
+          coziness: 95, suspense: 22, wonder: 70, romance: 64,
+          moodCue: 'toasty caramel warmth and quiet late-night calm',
+          recipe: 'Steep roasted hojicha strong in 3 oz hot water, stir in 1 tsp dark brown sugar, and top with 5 oz steamed oat milk.',
+          pantrySwap: 'Mild green or black tea + 1 tsp brown sugar + warm milk of choice.'
+        },
+        {
+          name: 'Smoked Lapsang & Wild Heather Honey Brew',
+          temp: 'Fireside Hot · Bold',
+          note: 'Pine-smoked Wuyi black tea mellowed with dark heather honey and a single clove bud.',
+          isTea: true, isCoffee: false, caffeineFree: false,
+          coziness: 48, suspense: 92, wonder: 62, romance: 38,
+          moodCue: 'campfire smoke, shadowy depth, and razor-sharp focus',
+          recipe: 'Steep 1 tsp lapsang souchong at 205°F for 3–4 minutes with 1 whole clove, then stir in a half-spoon of dark honey.',
+          pantrySwap: 'Strong black tea steeped 4 minutes + 1 clove (or pinch of allspice) + honey.'
+        },
+        {
+          name: 'Lavender Earl Grey London Fog',
+          temp: 'Steaming · Floral',
+          note: 'Calabrian bergamot black tea infused with culinary lavender and a cloud of vanilla bean foam.',
+          isTea: true, isCoffee: false, caffeineFree: false,
+          coziness: 86, suspense: 34, wonder: 88, romance: 82,
+          moodCue: 'soft bergamot mist and dreamy floral enchantment',
+          recipe: 'Steep Earl Grey with a tiny pinch of dried lavender in half a mug of hot water; top with steamed milk and 1/4 tsp vanilla extract.',
+          pantrySwap: 'Earl Grey tea bag + warm milk + a drop of vanilla extract and sugar.'
+        },
+        {
+          name: 'Toasted Genmaicha & Yuzu Zest Tea',
+          temp: 'Bright & Warm · Gentle',
+          note: 'Nutty popped-rice green tea lifted with aromatic yuzu zest and a sliver of fresh ginger.',
+          isTea: true, isCoffee: false, caffeineFree: false,
+          coziness: 84, suspense: 24, wonder: 82, romance: 44,
+          moodCue: 'savory toasted rice and crisp citrus clarity',
+          recipe: 'Steep genmaicha at 175°F for 2 minutes alongside a thin slice of ginger; finish with a twist of yuzu or lemon peel.',
+          pantrySwap: 'Green tea bag + a small squeeze of lemon juice and a pinch of ground ginger.'
+        },
+        {
+          name: 'Dark Cacao & Cardamom Velvet Espresso',
+          temp: 'Rich & Midnight · Bold',
+          note: 'Double espresso swirled with 70% dark chocolate, cracked green cardamom, and flaky sea salt.',
+          isTea: false, isCoffee: true, caffeineFree: false,
+          coziness: 44, suspense: 90, wonder: 46, romance: 68,
+          moodCue: 'velvet bitterness, midnight intensity, and warm spice',
+          recipe: 'Pull a double espresso (or strong moka pot brew) over 1 square of dark chocolate and a pinch of cardamom; stir until glossy.',
+          pantrySwap: 'Strong black coffee + 1 tsp unsweetened cocoa powder + pinch of cinnamon.'
+        },
+        {
+          name: 'Chamomile, Poached Pear & Honey Tisane',
+          temp: 'Soothing · Caffeine-Free',
+          note: 'Golden Egyptian chamomile blossoms steeped over sweet poached pear slices and wildflower honey.',
+          isTea: true, isCoffee: false, caffeineFree: true,
+          coziness: 96, suspense: 16, wonder: 72, romance: 62,
+          moodCue: 'lullaby softness and sunlit orchard calm',
+          recipe: 'Steep 2 chamomile bags (or 1 tbsp blossoms) with 3 thin pear slices for 5 minutes; sweeten gently with honey.',
+          pantrySwap: 'Chamomile tea bag + a splash of apple or pear juice + honey.'
+        },
+        {
+          name: 'Mulled Blackberry & Cinnamon Hibiscus Cider',
+          temp: 'Mulled Warm · Caffeine-Free',
+          note: 'Ruby hibiscus petals simmered with muddled blackberries, warm cinnamon bark, and garden sage.',
+          isTea: false, isCoffee: false, caffeineFree: true,
+          coziness: 82, suspense: 46, wonder: 76, romance: 88,
+          moodCue: 'jewel-toned berry richness and lingering autumn warmth',
+          recipe: 'Simmer 1 cup apple cider with a hibiscus tea bag, 4 crushed blackberries, and a cinnamon stick for 5 minutes, then strain.',
+          pantrySwap: 'Warm apple juice or cider + a berry herbal tea bag + pinch of cinnamon.'
+        },
+        {
+          name: 'Maple & Roasted Chestnut Masala Chai',
+          temp: 'Spiced & Cozy · Medium',
+          note: 'Malty Assam black tea simmered with whole chai spices, toasted nut warmth, and amber maple syrup.',
+          isTea: true, isCoffee: false, caffeineFree: false,
+          coziness: 94, suspense: 38, wonder: 58, romance: 72,
+          moodCue: 'fireside masala spice and velvety maple richness',
+          recipe: 'Simmer black tea with ginger, cinnamon, and cardamom in equal parts water and milk for 4 minutes; sweeten with pure maple syrup.',
+          pantrySwap: 'Chai tea bag steeped in half hot water, half warm milk + 1 tsp maple syrup.'
+        },
+        {
+          name: 'Uji Matcha & White Peach Cloud Latte',
+          temp: 'Chilled or Warm · Luminous',
+          note: 'Stone-ground ceremonial matcha layered over fragrant white peach nectar and soft oat foam.',
+          isTea: true, isCoffee: false, caffeineFree: false,
+          coziness: 76, suspense: 26, wonder: 94, romance: 84,
+          moodCue: 'luminous green clarity and delicate stone-fruit sweetness',
+          recipe: 'Whisk 1 tsp matcha in 2 oz warm water; pour over 4 oz milk stirred with 2 tbsp peach puree or nectar (hot or over ice).',
+          pantrySwap: 'Green tea latte (or matcha) + a splash of peach juice or peach jam stirred in.'
+        }
       ];
 
       signatureCups.forEach((cup, idx) => {
         SENSORY_CUPS.push({ id: idx + 1, ...cup });
       });
 
-      const infusions = [
-        'Cardamom & Toasted Almond', 'Wildflower Honey & Bergamot', 'Charred Vanilla & Sea Salt',
-        'Roasted Hazelnut & Cinnamon', 'Yuzu Blossom & Ginger', 'Spiced Plum & Clove',
-        'Smoked Maple & Cedar', 'White Peach & Osmanthus', 'Rosewater & Pistachio',
-        'Black Cherry & Cacao Nib', 'Lemon Verbena & Mint', 'Caramelized Fig & Nutmeg',
-        'Saffron & Orange Blossom', 'Toasted Coconut & Pandan', 'Elderflower & Bartlett Pear',
-        'Blackberry Leaf & Thyme', 'Gingerbread & Molasses', 'Sweet Chestnut & Oat Cream',
-        'Cranberry & Star Anise', 'Honeycrisp Apple & Allspice', 'Jasmine Pearl & Lychee',
-        'Blood Orange & Rosemary', 'Brown Butter & Pecan', 'Violet Leaf & Crème Fraîche',
-        'Tart Cherry & Pink Peppercorn'
+      const families = [
+        // Family A: Artisanal Coffee & Espresso (6 bases x 7 compatible flavors = 42)
+        {
+          isTea: false, isCoffee: true, caffeineFree: false,
+          bases: [
+            { label: 'Single-Origin Pour-Over', temp: 'Midnight Rich · Coffee', desc: 'slow-bloomed washed Ethiopian coffee', brew: 'Brew a clean cup of pour-over coffee', swapBase: 'drip coffee', m: [52, 82, 58, 48] },
+            { label: 'Velvet Oat Cortado', temp: 'Silky & Warm · Coffee', desc: 'double espresso balanced with steamed oat milk', brew: 'Pull a double espresso and top with equal parts steamed oat milk', swapBase: 'strong coffee with a generous splash of warm milk', m: [74, 62, 54, 72] },
+            { label: 'Café au Lait', temp: 'Plush & Creamy · Coffee', desc: 'dark-roast French press coffee folded into hot milk', brew: 'Combine half dark-roast coffee and half steamed milk', swapBase: 'half coffee, half warm milk', m: [84, 42, 50, 78] },
+            { label: 'Slow-Steeped Cold Brew', temp: 'Crisp & Dark · Coffee', desc: '16-hour cold-steeped chocolatey dark roast', brew: 'Pour cold brew concentrate over ice with a splash of water or milk', swapBase: 'chilled leftover coffee over ice', m: [38, 88, 52, 46] },
+            { label: 'Fireside Mocha', temp: 'Rich & Cocoa-Dusted · Coffee', desc: 'espresso melted into dark bittersweet cocoa', brew: 'Whisk 1 tbsp cocoa and espresso into steamed milk', swapBase: 'hot coffee stirred with 1 packet hot cocoa mix', m: [80, 54, 52, 84] },
+            { label: 'Espresso Macchiato', temp: 'Bold & Concentrated · Coffee', desc: 'velvet double shot crowned with micro-foam', brew: 'Pull a double shot of espresso and spoon 2 tbsp warm milk foam on top', swapBase: 'extra-strong coffee with a spoonful of frothed milk', m: [36, 92, 48, 42] }
+          ],
+          flavors: [
+            { label: 'Toasted Hazelnut', note: 'warm roasted hazelnut and subtle praline', add: 'stir in 1 tsp hazelnut syrup or crushed toasted hazelnuts', swapAdd: 'a splash of hazelnut creamer or drop of almond extract', cue: 'nutty café warmth and rich roasted comfort', m: [14, -6, 0, 10] },
+            { label: 'Cardamom & Demerara', note: 'crushed green cardamom and raw demerara sugar', add: 'bloom a pinch of ground cardamom with 1 tsp raw sugar right in the cup', swapAdd: 'a pinch of cinnamon and brown sugar', cue: 'aromatic spice and sharpened late-night focus', m: [6, 12, 8, 8] },
+            { label: 'Brown Butter & Sea Salt', note: 'caramelized brown butter and a tiny crystal of sea salt', add: 'stir in 1 tsp brown-butter caramel and a micro-pinch of sea salt', swapAdd: '1 tsp caramel sauce (or brown sugar) and a tiny pinch of salt', cue: 'velvet indulgence and savory-sweet warmth', m: [16, -4, 4, 14] },
+            { label: 'Madagascar Vanilla Bean', note: 'fragrant real vanilla bean and soft cream', add: 'swirl in 1/4 tsp vanilla bean paste or pure vanilla extract', swapAdd: 'a few drops of vanilla extract and sugar', cue: 'smooth vanilla warmth and slow-burn elegance', m: [12, -8, 6, 18] },
+            { label: 'Caramelized Maple', note: 'amber maple syrup and toasted woodsmoke sweetness', add: 'sweeten with 1–2 tsp pure dark maple syrup', swapAdd: 'maple syrup or honey', cue: 'autumnal sweetness and fireside comfort', m: [18, -6, 4, 10] },
+            { label: 'Dark Cacao & Orange Zest', note: 'bittersweet cacao and bright Valencia orange peel', add: 'dust with dark cocoa and express a strip of fresh orange peel over the rim', swapAdd: '1/2 tsp cocoa powder and a twist of orange or clementine peel', cue: 'dark citrus intrigue and bold moody richness', m: [-4, 16, 10, 12] },
+            { label: 'Cinnamon & Roasted Almond', note: 'sweet Ceylon cinnamon and toasted almond aroma', add: 'stir in a pinch of cinnamon and a splash of almond milk or syrup', swapAdd: 'a shake of cinnamon and milk of choice', cue: 'bookshop spice and comforting nutty warmth', m: [14, -4, 2, 12] }
+          ]
+        },
+
+        // Family B: Fragrant Green, White & Oolong Teas (5 bases x 8 compatible flavors = 40)
+        {
+          isTea: true, isCoffee: false, caffeineFree: false,
+          bases: [
+            { label: 'Silver Needle White Tea', temp: 'Delicate & Silky · Light Tea', desc: 'spring-plucked white tea buds steeped gently', brew: 'Steep white tea at 175°F for 3 minutes', swapBase: 'light green or white tea bag', m: [76, 26, 92, 74] },
+            { label: 'Ceremonial Uji Matcha', temp: 'Whisked & Luminous · Tea', desc: 'shade-grown first-harvest Japanese matcha', brew: 'Whisk 1 tsp matcha in 2 oz 175°F water, then top with hot water or milk', swapBase: 'green tea steeped strong with a splash of oat milk', m: [72, 34, 94, 68] },
+            { label: 'Formosa Amber Oolong', temp: 'Toasted & Floral · Tea', desc: 'high-mountain rolled oolong with orchid aroma', brew: 'Steep oolong leaves at 190°F for 3 minutes', swapBase: 'oolong or mild black-green tea blend', m: [74, 48, 86, 70] },
+            { label: 'Jasmine Pearl Green Tea', temp: 'Fragrant & Bright · Tea', desc: 'hand-rolled green tea scented with night-blooming jasmine', brew: 'Steep jasmine green tea at 175°F for 2–3 minutes', swapBase: 'jasmine or classic green tea bag', m: [78, 30, 90, 84] },
+            { label: 'Kyoto Roasted Hojicha', temp: 'Toasty & Nutty · Low Caffeine', desc: 'charcoal-roasted Japanese green tea with cocoa undertones', brew: 'Steep roasted hojicha at 195°F for 2–3 minutes', swapBase: 'mild green or decaf black tea with a drop of maple', m: [90, 28, 72, 60] }
+          ],
+          flavors: [
+            { label: 'White Peach', note: 'juicy sun-ripened white peach nectar', add: 'stir in 1 tbsp peach nectar or a slice of ripe peach', swapAdd: 'a splash of peach juice or 1/2 tsp peach jam', cue: 'sunlit stone-fruit sweetness and airy wonder', m: [8, -10, 12, 16] },
+            { label: 'Yuzu Blossom', note: 'sparkling Japanese yuzu citrus and blossom aroma', add: 'finish with 1/2 tsp yuzu marmalade or fresh citrus zest', swapAdd: 'a squeeze of lemon plus a touch of honey', cue: 'bright citrus lift and crisp mental clarity', m: [2, 6, 14, 4] },
+            { label: 'Elderflower & Pear', note: 'delicate elderflower cordial and crisp Bartlett pear', add: 'stir in 1 tsp elderflower syrup and a thin pear slice', swapAdd: 'a splash of pear or apple juice and honey', cue: 'ethereal orchard delicacy and fairy-tale whimsy', m: [10, -8, 16, 14] },
+            { label: 'Honeyed Apricot', note: 'velvety dried apricot and golden wildflower honey', add: 'steep alongside 2 halved dried apricots and a drizzle of honey', swapAdd: '1/2 tsp apricot jam dissolved directly in the hot tea', cue: 'golden warmth and soft nostalgic sweetness', m: [12, -6, 8, 14] },
+            { label: 'Osmanthus & Wild Honey', note: 'apricot-scented osmanthus petals and raw honey', add: 'infuse with a pinch of dried osmanthus blossoms and 1 tsp honey', swapAdd: 'a drizzle of floral honey and a tiny pinch of cinnamon', cue: 'misty courtyard fragrance and quiet enchantment', m: [10, -4, 16, 12] },
+            { label: 'Lychee & Rose Petal', note: 'sweet translucent lychee and soft culinary rose petals', add: 'add 1 tbsp lychee syrup and 2–3 dried rose petals', swapAdd: 'a splash of white grape or berry juice and a drop of vanilla', cue: 'lush petal aroma and dreamy slow-burn romance', m: [6, -8, 14, 22] },
+            { label: 'Sweet Ginger & Lemon', note: 'warming fresh ginger root and bright Meyer lemon', add: 'steep with 2 thin coins of fresh ginger and a squeeze of lemon', swapAdd: 'a pinch of ground ginger and lemon juice', cue: 'clean zesty warmth and restorative clarity', m: [8, 4, 6, -4] },
+            { label: 'Vanilla & Almond Blossom', note: 'soft toasted almond and silky vanilla bean', add: 'add a splash of steamed almond milk and 2 drops of vanilla', swapAdd: 'warm milk + a drop of vanilla extract', cue: 'cloud-soft creaminess and comforting sweetness', m: [16, -10, 6, 14] }
+          ]
+        },
+
+        // Family C: Classic Black Teas & Spiced Chais (5 bases x 8 compatible flavors = 40)
+        {
+          isTea: true, isCoffee: false, caffeineFree: false,
+          bases: [
+            { label: 'Earl Grey Crème', temp: 'Aromatic & Plush · Black Tea', desc: 'Ceylon black tea scented with Calabrian bergamot', brew: 'Steep Earl Grey at 205°F for 3–4 minutes', swapBase: 'Earl Grey tea bag', m: [82, 46, 72, 80] },
+            { label: 'Assam Masala Chai', temp: 'Fireside Spiced · Bold Tea', desc: 'malty Assam black tea simmered with whole masala spices', brew: 'Simmer black tea with chai spices and a splash of milk for 4 minutes', swapBase: 'chai tea bag with warm milk', m: [88, 48, 58, 72] },
+            { label: 'Darjeeling First Flush', temp: 'Crisp & Muscatel · Black Tea', desc: 'high-altitude Himalayan black tea with bright grape notes', brew: 'Steep Darjeeling at 195°F for 3 minutes', swapBase: 'English breakfast or light black tea bag', m: [68, 56, 70, 62] },
+            { label: 'Smoked Lapsang Souchong', temp: 'Pine-Smoked & Deep · Bold Tea', desc: 'Wuyi black tea cured over fragrant pinewood embers', brew: 'Steep lapsang souchong at 205°F for 3–4 minutes', swapBase: 'strong dark black tea with a pinch of smoked salt or clove', m: [42, 92, 64, 44] },
+            { label: 'Aged Yunnan Pu-erh', temp: 'Earthy & Velvet · Dark Tea', desc: 'cellar-aged dark tea with deep forest-floor smoothness', brew: 'Rinse leaves briefly, then steep pu-erh at 208°F for 3 minutes', swapBase: 'bold English breakfast or Irish breakfast tea', m: [52, 84, 66, 46] }
+          ],
+          flavors: [
+            { label: 'Wildflower Honey & Bergamot', note: 'golden raw honey and bright citrus bergamot', add: 'stir in 1 tsp wildflower honey and a twist of lemon or bergamot peel', swapAdd: 'honey and a tiny squeeze of lemon', cue: 'sun-warmed citrus elegance and classic poise', m: [10, -4, 8, 12] },
+            { label: 'Spiced Plum & Clove', note: 'jammy dark plum and aromatic whole clove', add: 'steep with a slice of ripe or dried plum and 1 clove bud', swapAdd: '1/2 tsp plum or berry jam and a pinch of ground clove', cue: 'velvet dusk richness and brooding allure', m: [4, 14, 10, 14] },
+            { label: 'Caramelized Fig', note: 'honeyed dark fig and subtle roasted sugar', add: 'infuse with 2 chopped dried figs and a touch of brown sugar', swapAdd: '1 tsp fig jam or brown sugar', cue: 'lush antique warmth and romantic depth', m: [12, 4, 8, 18] },
+            { label: 'Blackberry & Vanilla', note: 'dark crushed bramble berries and smooth vanilla', add: 'muddle 3 blackberries in the mug and add 2 drops of vanilla extract', swapAdd: '1/2 tsp blackberry jam and a drop of vanilla', cue: 'woodland berry sweetness and twilight charm', m: [10, 6, 12, 16] },
+            { label: 'Blood Orange & Cinnamon', note: 'ruby citrus zest and warm cinnamon bark', add: 'steep with a strip of orange peel and half a cinnamon stick', swapAdd: 'a splash of orange juice and a pinch of cinnamon', cue: 'jewel-bright spice and bold atmospheric lift', m: [6, 10, 10, 12] },
+            { label: 'Rosewater & Cardamom', note: 'fragrant Persian rosewater and green cardamom', add: 'add 1 crushed cardamom pod while steeping and 2 drops of rosewater', swapAdd: 'a pinch of cardamom (or cinnamon) and honey', cue: 'swoony floral spice and candlelit devotion', m: [8, -4, 12, 22] },
+            { label: 'Smoked Maple', note: 'deep amber maple and subtle hearth smoke', add: 'sweeten with 1 tsp dark amber maple syrup', swapAdd: 'maple syrup or dark brown sugar', cue: 'cabin-in-the-woods atmosphere and grounded warmth', m: [12, 10, 4, 6] },
+            { label: 'Cacao Nib & Ginger', note: 'roasted dark cacao nibs and crisp fiery ginger', add: 'steep with 1 tsp cacao nibs and 2 slices of fresh ginger', swapAdd: '1/2 tsp cocoa powder and a pinch of ground ginger', cue: 'dark bittersweet bite and electric tension', m: [-2, 16, 6, 8] }
+          ]
+        },
+
+        // Family D: Caffeine-Free Herbal & Rooibos Tisanes (5 bases x 8 compatible flavors = 40)
+        {
+          isTea: true, isCoffee: false, caffeineFree: true,
+          bases: [
+            { label: 'Red Bush Rooibos', temp: 'Steaming & Honeyed · Caffeine-Free', desc: 'naturally sweet South African red bush needles', brew: 'Steep rooibos in boiling water for 5–6 minutes', swapBase: 'rooibos or decaf black tea bag', m: [92, 24, 64, 72] },
+            { label: 'Egyptian Chamomile Tisane', temp: 'Soothing & Golden · Caffeine-Free', desc: 'whole sun-dried chamomile flowers with apple-like softness', brew: 'Steep chamomile blossoms covered for 5 minutes', swapBase: 'chamomile tea bag', m: [95, 16, 70, 64] },
+            { label: 'Honeybush Blossom Tea', temp: 'Warm & Nectar-Sweet · Caffeine-Free', desc: 'mountain-grown honeybush with soft apricot-honey warmth', brew: 'Steep honeybush in boiling water for 5–6 minutes', swapBase: 'any caffeine-free herbal tea with a spoon of honey', m: [92, 20, 74, 78] },
+            { label: 'Ruby Hibiscus Infusion', temp: 'Tart & Jewel-Toned · Caffeine-Free', desc: 'crimson hibiscus petals with vibrant cranberry brightness', brew: 'Steep hibiscus petals for 5 minutes (delicious steaming or iced)', swapBase: 'hibiscus or berry zinger tea bag', m: [66, 52, 76, 84] },
+            { label: 'Lemon Verbena & Mint Tisane', temp: 'Garden-Fresh & Calm · Caffeine-Free', desc: 'fragrant lemon verbena steeped with cool garden mint', brew: 'Steep fresh or dried mint and lemon verbena for 4–5 minutes', swapBase: 'peppermint tea bag with a strip of lemon peel', m: [84, 26, 78, 48] }
+          ],
+          flavors: [
+            { label: 'Poached Pear & Vanilla', note: 'silky sweet pear and comforting vanilla bean', add: 'steep with 2 pear slices and 2 drops of vanilla extract', swapAdd: 'a splash of pear/apple juice and drop of vanilla', cue: 'gentle storybook warmth and bedtime ease', m: [14, -10, 8, 12] },
+            { label: 'Wild Blackberry & Sage', note: 'crushed dark blackberries and velvety garden sage', add: 'muddle 3 blackberries with 1 fresh sage leaf before pouring hot tea', swapAdd: '1/2 tsp berry jam and a tiny pinch of dried thyme or sage', cue: 'misty woodland character and herbal intrigue', m: [2, 16, 14, 10] },
+            { label: 'Honeycrisp Apple & Cinnamon', note: 'crisp orchard apple and sweet cinnamon stick', add: 'steep with 3 thin apple slices and a cinnamon stick', swapAdd: 'a splash of apple cider and a pinch of cinnamon', cue: 'autumn hearthside comfort and nostalgic coziness', m: [16, -8, 6, 8] },
+            { label: 'Tart Cherry & Almond', note: 'ruby tart cherry and soft sweet almond', add: 'add 1 tbsp tart cherry juice and 1 drop of almond extract', swapAdd: 'a splash of cherry or cranberry juice and honey', cue: 'velvet ruby richness and yearning sweetness', m: [4, 10, 8, 18] },
+            { label: 'Lavender & Wild Honey', note: 'soft culinary lavender buds and golden honey', add: 'steep with 1/4 tsp dried lavender and stir in 1 tsp honey', swapAdd: 'honey and a tiny splash of warm milk', cue: 'twilight serenity and dreamlike calm', m: [12, -10, 14, 14] },
+            { label: 'Orange Blossom & Ginger', note: 'fragrant citrus blossom and gentle warming ginger', add: 'steep with fresh ginger slices and 2 drops of orange blossom water', swapAdd: 'a strip of orange peel and a pinch of ground ginger', cue: 'radiant warmth and uplifting clarity', m: [6, 2, 12, 10] },
+            { label: 'Spiced Cranberry & Star Anise', note: 'tangy ruby cranberry and aromatic star anise', add: 'simmer 2 tbsp cranberry juice with 1 star anise pod, then steep tea', swapAdd: 'a splash of cranberry juice and a pinch of cinnamon', cue: 'wintery jewel-toned drama and crisp spice', m: [4, 14, 10, 12] },
+            { label: 'Peach & Meadowsweet', note: 'soft orchard peach and honeyed meadow blooms', add: 'steep with dried or fresh peach slices and a drizzle of honey', swapAdd: 'a splash of peach nectar or peach jam', cue: 'golden-hour softness and tender warmth', m: [10, -8, 12, 16] }
+          ]
+        },
+
+        // Family E: Caffeine-Free Cozy Hearth Warmers (4 bases x 7 compatible flavors = 28)
+        {
+          isTea: false, isCoffee: false, caffeineFree: true,
+          bases: [
+            { label: 'Velvet Hot Cacao', temp: 'Dessert-Warm · Caffeine-Free', desc: 'single-origin dark cacao whisked into steaming oat milk', brew: 'Whisk 1.5 tbsp dark cocoa and maple into 8 oz steaming milk', swapBase: 'classic hot chocolate', m: [94, 34, 62, 86] },
+            { label: 'Mulled Orchard Cider', temp: 'Autumn-Spiced · Caffeine-Free', desc: 'cloudy pressed orchard apple cider gently simmered', brew: 'Simmer 1 cup apple cider gently for 5 minutes until fragrant', swapBase: 'warmed apple juice or store-bought cider', m: [92, 42, 68, 72] },
+            { label: 'Golden Turmeric Oat Milk', temp: 'Sun-Spiced & Silky · Caffeine-Free', desc: 'golden turmeric whisked with velvety oat milk and black pepper', brew: 'Whisk 1/2 tsp turmeric and a pinch of black pepper into steaming oat milk', swapBase: 'warm milk with 1/4 tsp turmeric and honey', m: [90, 24, 72, 54] },
+            { label: 'Steamed Vanilla Oat Steamer', temp: 'Cloud-Soft · Caffeine-Free', desc: 'frothy micro-steamed oat milk infused with pure vanilla', brew: 'Warm and froth 8 oz oat milk with 1/4 tsp vanilla extract', swapBase: 'warm frothed milk of choice + vanilla', m: [96, 16, 66, 78] }
+          ],
+          flavors: [
+            { label: 'Cinnamon & Wild Honey', note: 'sweet Ceylon cinnamon and raw golden honey', add: 'whisk in 1/4 tsp cinnamon and 1 tsp honey', swapAdd: 'cinnamon and honey or sugar', cue: 'classic fireside comfort and gentle warmth', m: [14, -8, 4, 10] },
+            { label: 'Cardamom & Brown Sugar', note: 'fragrant crushed cardamom and caramelized brown sugar', add: 'stir in a pinch of cardamom and 1 tsp dark brown sugar', swapAdd: 'brown sugar and a pinch of cinnamon or nutmeg', cue: 'cozy bakery spice and lingering warmth', m: [12, -2, 6, 12] },
+            { label: 'Maple & Roasted Nutmeg', note: 'pure amber maple and freshly grated nutmeg', add: 'sweeten with maple syrup and grate fresh nutmeg on top', swapAdd: 'maple syrup and a light dust of nutmeg or cinnamon', cue: 'cabin-hearth nostalgia and velvet comfort', m: [16, -6, 6, 8] },
+            { label: 'Toasted Almond & Vanilla', note: 'nutty roasted almond and creamy vanilla bean', add: 'add 2 drops of almond extract and pure vanilla', swapAdd: 'almond milk + a drop of vanilla extract', cue: 'plush pastry warmth and swoony softness', m: [12, -10, 4, 16] },
+            { label: 'Candied Ginger & Clove', note: 'zippy candied ginger and warming whole clove', add: 'simmer briefly with a piece of candied ginger and 1 clove', swapAdd: 'a pinch of ground ginger and allspice', cue: 'lively winter spice and crisp depth', m: [4, 12, 8, 6] },
+            { label: 'Spiced Orange Peel', note: 'aromatic caramelized orange zest and mulling spice', add: 'simmer with a strip of fresh orange peel and cinnamon', swapAdd: 'a splash of orange juice and pinch of cinnamon', cue: 'candlelit citrus glow and festive charm', m: [8, 6, 10, 14] },
+            { label: 'Caramelized Pear & Cinnamon', note: 'soft brown-sugar pear and warm cinnamon bark', add: 'stir in 1 tbsp warmed pear puree (or cider) and cinnamon', swapAdd: 'a splash of pear or apple juice and cinnamon', cue: 'autumn orchard sweetness and tender ease', m: [12, -6, 8, 12] }
+          ]
+        }
       ];
 
-      const bases = [
-        { label: 'Kyoto Hojicha', temp: 'Velvet Warm · Low Caffeine', desc: 'fire-roasted green tea leaves with a nutty cocoa finish' },
-        { label: 'Darjeeling First Flush', temp: 'Fragrant & Bright · Medium', desc: 'high-altitude Himalayan muscatel black tea' },
-        { label: 'Ceremonial Uji Matcha', temp: 'Whisked & Luminous · Calm Focus', desc: 'shade-grown first-harvest Japanese green tea' },
-        { label: 'Red Bush Rooibos', temp: 'Steaming · Caffeine-Free', desc: 'sun-cured South African red needles with natural sweetness' },
-        { label: 'Single-Origin Pour-Over', temp: 'Midnight Rich · Bold', desc: 'slow-bloomed Ethiopian washed heirloom coffee' },
-        { label: 'Silver Needle White Tea', temp: 'Delicate & Silky · Light', desc: 'velvety spring-plucked white buds steeped at gentle heat' },
-        { label: 'Formosa Amber Oolong', temp: 'Toasted & Floral · Balanced', desc: 'charcoal-kissed high-mountain rolled oolong' },
-        { label: 'Chamomile & Honeybush', temp: 'Soothing · Caffeine-Free', desc: 'golden Egyptian chamomile blossoms with sweet honeybush' },
-        { label: 'Assam Golden Tip Chai', temp: 'Fireside Spiced · Bold', desc: 'malty full-bodied Assam simmered with whole masala spices' },
-        { label: 'Genmaicha Matcha-Iri', temp: 'Savory & Cozy · Gentle', desc: 'sencha green tea blended with roasted brown rice kernels' },
-        { label: 'Smoked Lapsang Souchong', temp: 'Fireside Hot · Smoky', desc: 'Wuyi mountain black tea dried over fragrant pinewood embers' },
-        { label: 'Velvet Cacao Tisane', temp: 'Dessert Warm · Caffeine-Free', desc: 'roasted Ecuadorian cacao husks brewed to a silky amber broth' },
-        { label: 'Earl Grey Crème', temp: 'Aromatic & Plush · Medium', desc: 'Ceylon black tea scented with cold-pressed Calabrian bergamot' },
-        { label: 'Hibiscus & Rosehip', temp: 'Ruby Mulled · Caffeine-Free', desc: 'tangy crimson hibiscus calyxes steeped with wild rosehips' },
-        { label: 'Spiced Apple Cider Brew', temp: 'Orchard Warm · Caffeine-Free', desc: 'pressed orchard cider infused with mulling spices and citrus peel' },
-        { label: 'Cortado Espresso', temp: 'Rich & Velvet · Bold', desc: 'double ristretto balanced with warm micro-foamed milk' },
-        { label: 'Kukicha Twig Tea', temp: 'Toasty & Mild · Low Caffeine', desc: 'sweet roasted stems of Japanese gyokuro tea' },
-        { label: 'Peppermint & Cacao Leaf', temp: 'Crisp & Cool · Caffeine-Free', desc: 'garden peppermint steeped alongside dark roasted cacao shells' },
-        { label: 'Pu-erh Aged Reserve', temp: 'Earthy & Deep · Grounding', desc: 'cellar-aged Yunnan dark tea with notes of damp forest floor' },
-        { label: 'Golden Turmeric Milk', temp: 'Warming · Caffeine-Free', desc: 'heirloom turmeric root whisked with warm oat milk and black pepper' }
+      const noteTemplates = [
+        (baseDesc, flavorNote) => `Built on ${baseDesc}, rounded out with ${flavorNote}.`,
+        (baseDesc, flavorNote) => `Pairs ${baseDesc} with ${flavorNote} for a slow, lingering finish.`,
+        (baseDesc, flavorNote) => `A fragrant pour of ${baseDesc} brightened by ${flavorNote}.`,
+        (baseDesc, flavorNote) => `Blends ${baseDesc} alongside ${flavorNote} in a balanced evening cup.`
       ];
 
       const seenCupNames = new Set(SENSORY_CUPS.map(c => c.name.toLowerCase()));
-      for (let i = 0; i < infusions.length && SENSORY_CUPS.length < 500; i++) {
-        for (let b = 0; b < bases.length && SENSORY_CUPS.length < 500; b++) {
-          const name = `${infusions[i]} ${bases[b].label}`;
-          const key = name.toLowerCase();
-          if (seenCupNames.has(key)) continue;
-          seenCupNames.add(key);
-          SENSORY_CUPS.push({
-            id: SENSORY_CUPS.length + 1,
-            name,
-            temp: bases[b].temp,
-            note: `Crafted from ${bases[b].desc}, layered with notes of ${infusions[i].toLowerCase()}.`
+      families.forEach(family => {
+        family.bases.forEach((base, bIdx) => {
+          family.flavors.forEach((flavor, fIdx) => {
+            if (SENSORY_CUPS.length >= 200) return;
+            const name = `${flavor.label} ${base.label}`;
+            const key = name.toLowerCase();
+            if (seenCupNames.has(key)) return;
+            seenCupNames.add(key);
+
+            const tmpl = noteTemplates[(bIdx + fIdx) % noteTemplates.length];
+            SENSORY_CUPS.push({
+              id: SENSORY_CUPS.length + 1,
+              name,
+              temp: base.temp,
+              note: tmpl(base.desc, flavor.note),
+              isTea: family.isTea,
+              isCoffee: family.isCoffee,
+              caffeineFree: family.caffeineFree,
+              coziness: clampMood(base.m[0] + flavor.m[0]),
+              suspense: clampMood(base.m[1] + flavor.m[1]),
+              wonder: clampMood(base.m[2] + flavor.m[2]),
+              romance: clampMood(base.m[3] + flavor.m[3]),
+              moodCue: flavor.cue,
+              recipe: `${base.brew}; ${flavor.add}.`,
+              pantrySwap: `${base.swapBase.charAt(0).toUpperCase() + base.swapBase.slice(1)} + ${flavor.swapAdd}.`
+            });
           });
-        }
-      }
+        });
+      });
     })();
 
     function normalizeBookTitle(title) {
@@ -694,16 +917,53 @@
         .replace(/(^-|-$)/g, '');
     }
 
-    function getDrinkForBook(book) {
-      if (!book) return SENSORY_CUPS[0];
-      const idx = Math.abs(
-        (book.cupIndex || 0) +
-        (book.title ? book.title.length * 17 : 0) +
-        (book.pages || 300) * 3 +
-        (book.coziness || 50) * 5 +
-        (book.wonder || 50) * 7
-      ) % SENSORY_CUPS.length;
-      return SENSORY_CUPS[idx];
+    function getDrinkPoolForFilter(filterKey) {
+      if (filterKey === 'caffeine-free') return SENSORY_CUPS.filter(c => c.caffeineFree);
+      if (filterKey === 'tea') return SENSORY_CUPS.filter(c => c.isTea);
+      if (filterKey === 'coffee') return SENSORY_CUPS.filter(c => c.isCoffee);
+      return SENSORY_CUPS;
+    }
+
+    function getDrinkForBook(book, swapOffset = 0, filterOverride = null) {
+      const filterKey = filterOverride || (typeof state !== 'undefined' && state.drinkFilter) || 'any';
+      const pool = getDrinkPoolForFilter(filterKey);
+      const list = pool.length > 0 ? pool : SENSORY_CUPS;
+      if (!book) return list[0];
+
+      const bC = Number(book.coziness) || 60;
+      const bS = Number(book.suspense) || 50;
+      const bW = Number(book.wonder) || 60;
+      const bR = Number(book.romance) || 50;
+      const bookKey = `${book.title || ''}|${book.author || ''}`;
+
+      const ranked = list.map(cup => {
+        const dist =
+          Math.abs(cup.coziness - bC) +
+          Math.abs(cup.suspense - bS) +
+          Math.abs(cup.wonder - bW) +
+          Math.abs(cup.romance - bR);
+        // Subtle deterministic jitter (0..11) keeps neighboring books varied while preserving strong mood alignment
+        const tie = (hashBookSeed(`${bookKey}|cup-${cup.id}`) % 12);
+        return { cup, rankScore: dist + tie };
+      }).sort((a, b) => a.rankScore - b.rankScore);
+
+      const topWindowSize = Math.min(12, ranked.length);
+      const safeIdx = ((swapOffset % topWindowSize) + topWindowSize) % topWindowSize;
+      return ranked[safeIdx].cup;
+    }
+
+    function buildDrinkFitReason(book, cup) {
+      if (!book || !cup) return '';
+      const moods = [
+        { key: 'coziness', val: Number(book.coziness) || 50, phrase: 'fireside coziness' },
+        { key: 'suspense', val: Number(book.suspense) || 50, phrase: 'high-stakes intrigue' },
+        { key: 'wonder', val: Number(book.wonder) || 50, phrase: 'imaginative wonder' },
+        { key: 'romance', val: Number(book.romance) || 50, phrase: 'slow-burn yearning' }
+      ].sort((a, b) => b.val - a.val);
+
+      const topMood = moods[0].phrase;
+      const settingShort = String(book.setting || 'its world').split('·')[0].trim();
+      return `Matched to ${book.title}’s ${topMood} (${moods[0].val}%) in ${settingShort} — bringing ${cup.moodCue} to your reading session.`;
     }
 
     // =========================================================================
@@ -1492,6 +1752,8 @@
       blindDateActive: false,
       blindDateRevealed: true,
       moodCardStyle: 'scene',
+      drinkFilter: 'any',
+      drinkSwapOffset: 0,
       supportCup: 'matcha',
       candlelight: true
     };
@@ -2208,7 +2470,7 @@
       if (!current) return;
 
       const score = computeBookScore(current);
-      const drink = getDrinkForBook(current);
+      const drink = getDrinkForBook(current, state.drinkSwapOffset);
       const isWrapped = state.blindDateActive && !state.blindDateRevealed;
       const authorCount = getAuthorDirectory().length;
 
@@ -2311,6 +2573,19 @@
         }).join('');
       }
 
+      // Update Sensory Cup preference pills & card content
+      ['any', 'caffeine-free', 'tea', 'coffee'].forEach(f => {
+        const btn = document.getElementById(`drinkFilter-${f}`);
+        if (!btn) return;
+        if (state.drinkFilter === f) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = '#191410';
+        } else {
+          btn.style.background = 'var(--bg-card)';
+          btn.style.color = 'var(--text-main)';
+        }
+      });
+
       const drinkBadgeEl = document.getElementById('featuredDrinkBadge');
       if (drinkBadgeEl) {
         drinkBadgeEl.textContent = `Sensory Cup #${String(drink.id).padStart(3, '0')} of ${SENSORY_CUPS.length}`;
@@ -2318,6 +2593,17 @@
       document.getElementById('featuredDrinkName').textContent = drink.name;
       document.getElementById('featuredDrinkTemp').textContent = drink.temp;
       document.getElementById('featuredDrinkNote').textContent = drink.note;
+
+      const drinkFitEl = document.getElementById('featuredDrinkFit');
+      if (drinkFitEl) {
+        drinkFitEl.textContent = isWrapped
+          ? `Matched to your mystery read’s mood — bringing ${drink.moodCue} to your reading session.`
+          : buildDrinkFitReason(current, drink);
+      }
+      const drinkRecipeEl = document.getElementById('featuredDrinkRecipe');
+      if (drinkRecipeEl) drinkRecipeEl.textContent = drink.recipe || '';
+      const drinkSwapEl = document.getElementById('featuredDrinkSwap');
+      if (drinkSwapEl) drinkSwapEl.textContent = drink.pantrySwap || '';
 
       const isSaved = state.savedIds.includes(current.id);
       document.getElementById('saveShelfLabel').textContent = isSaved ? 'Saved on Nightstand' : 'Save to Nightstand';
@@ -2383,6 +2669,7 @@
       state.blindDateActive = false;
       state.blindDateRevealed = true;
       state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
 
       const ranked = getRankedBooks();
       if (ranked.length > 0) {
@@ -2424,6 +2711,7 @@
       state.blindDateActive = false;
       state.blindDateRevealed = true;
       state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
       const ranked = getRankedBooks();
       if (ranked.length > 0) {
         const nextPick = ranked.find(r => r.book.id !== prevBookId) || ranked[0];
@@ -2438,6 +2726,7 @@
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) clearBtn.classList.toggle('hidden', !val);
       state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
       const ranked = getRankedBooks();
       if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
       renderWorkspace();
@@ -2452,6 +2741,7 @@
     function setReadingPace(pace) {
       state.pace = pace;
       state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
       const ranked = getRankedBooks();
       if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
       renderWorkspace();
@@ -2475,6 +2765,7 @@
       state.blindDateActive = false;
       state.blindDateRevealed = true;
       state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
       const ranked = getRankedBooks();
       if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
       renderWorkspace();
@@ -2484,13 +2775,26 @@
       state.selectedBookId = id;
       state.blindDateActive = false;
       state.blindDateRevealed = true;
+      state.drinkSwapOffset = 0;
+      renderWorkspace();
+    }
+
+    function setDrinkFilter(filter) {
+      const valid = ['any', 'caffeine-free', 'tea', 'coffee'];
+      state.drinkFilter = valid.includes(filter) ? filter : 'any';
+      state.drinkSwapOffset = 0;
+      renderWorkspace();
+    }
+
+    function swapSensoryCup() {
+      state.drinkSwapOffset = (state.drinkSwapOffset + 1) % 12;
       renderWorkspace();
     }
 
     function stepShelfPage(delta) {
       const current = getCurrentBook();
       const shelfItems = getRankedBooks().filter(r => r.book.id !== (current && current.id));
-      const maxPage = Math.max(0, Math.ceil(shelfItems.length / 3) - 1);
+      const maxPage = Math.max(1, Math.ceil(shelfItems.length / 3)) - 1;
       state.shelfPage = Math.max(0, Math.min(maxPage, state.shelfPage + delta));
       renderWorkspace();
     }
@@ -2500,6 +2804,7 @@
       const list = pool.length > 0 ? pool : BOOKS_CATALOG;
       const pick = list[Math.floor(Math.random() * list.length)];
       state.selectedBookId = pick.id;
+      state.drinkSwapOffset = 0;
       state.blindDateActive = true;
       state.blindDateRevealed = false;
       renderWorkspace();
@@ -2653,7 +2958,7 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const book = getCurrentBook();
-      const drink = getDrinkForBook(book);
+      const drink = getDrinkForBook(book, state.drinkSwapOffset);
       const [c1, c2, c3] = book.palette || ['#231D18', '#4A3A2E', '#E3B05C'];
       const W = canvas.width;
       const H = canvas.height;
@@ -3078,6 +3383,8 @@
     window.setReadingPace = setReadingPace;
     window.selectSubNiche = selectSubNiche;
     window.selectBookById = selectBookById;
+    window.setDrinkFilter = setDrinkFilter;
+    window.swapSensoryCup = swapSensoryCup;
     window.stepShelfPage = stepShelfPage;
     window.startBlindDate = startBlindDate;
     window.unwrapBlindDateBook = unwrapBlindDateBook;
