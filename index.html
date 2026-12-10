@@ -626,6 +626,9 @@
         <button onclick="setMoodCardStyle('matchbook')" id="cardStyle-matchbook" class="card-style-btn px-3.5 py-2 rounded-2xl text-xs font-semibold transition">
           🔥 Midnight Matchbook
         </button>
+        <button onclick="setMoodCardStyle('bookmark')" id="cardStyle-bookmark" class="card-style-btn px-3.5 py-2 rounded-2xl text-xs font-semibold transition">
+          🔖 Printable Bookmark
+        </button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
@@ -3322,6 +3325,148 @@
         ctx.fillStyle = c3;
         ctx.font = 'bold 26px Inter, sans-serif';
         ctx.fillText('Tune your next read at NOCTURNE NOOKERY', W / 2, H - 84);
+      }
+      if (state.moodCardStyle === 'bookmark') {
+        ctx.clearRect(0, 0, W, H);
+        // Printable Bookmark: 2:6 vertical bookmark centered on 1080x1350 sheet with crop marks
+        ctx.fillStyle = '#EFE6D5';
+        ctx.fillRect(0, 0, W, H);
+
+        const bmW = 420;
+        const bmH = 1190;
+        const bmX = (W - bmW) / 2;
+        const bmY = (H - bmH) / 2;
+
+        // Subtle cut/crop marks
+        ctx.strokeStyle = 'rgba(60, 42, 30, 0.35)';
+        ctx.lineWidth = 2;
+        const m = 18;
+        [[bmX, bmY, -1, -1], [bmX + bmW, bmY, 1, -1], [bmX, bmY + bmH, -1, 1], [bmX + bmW, bmY + bmH, 1, 1]].forEach(([cx, cy, dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dx * 6, cy);
+          ctx.lineTo(cx + dx * (6 + m), cy);
+          ctx.moveTo(cx, cy + dy * 6);
+          ctx.lineTo(cx, cy + dy * (6 + m));
+          ctx.stroke();
+        });
+
+        // Bookmark body with book-unique gradient
+        const bmGrad = ctx.createLinearGradient(bmX, bmY, bmX, bmY + bmH);
+        bmGrad.addColorStop(0, c1);
+        bmGrad.addColorStop(0.55, c2);
+        bmGrad.addColorStop(1, '#1A130F');
+        ctx.fillStyle = bmGrad;
+        ctx.fillRect(bmX, bmY, bmW, bmH);
+
+        // Inner gold/accent border
+        ctx.strokeStyle = c3;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bmX + 18, bmY + 18, bmW - 36, bmH - 36);
+
+        // Hole punch guide at top
+        ctx.beginPath();
+        ctx.arc(W / 2, bmY + 56, 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#EFE6D5';
+        ctx.fill();
+        ctx.strokeStyle = c3;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Deterministic book-unique constellation emblem
+        let seed = 0;
+        const seedStr = `${book.title}|${book.author}`;
+        for (let i = 0; i < seedStr.length; i++) seed = ((seed << 5) - seed + seedStr.charCodeAt(i)) | 0;
+        const rand = (n) => {
+          seed = (seed * 1664525 + 1013904223) | 0;
+          return ((seed >>> 0) % 1000) / 1000 * n;
+        };
+
+        const emCx = W / 2;
+        const emCy = bmY + 175;
+        ctx.strokeStyle = 'rgba(250, 244, 234, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(emCx, emCy, 66, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2 + rand(0.6);
+          const rad = 22 + rand(36);
+          pts.push([emCx + Math.cos(ang) * rad, emCy + Math.sin(ang) * rad]);
+        }
+        ctx.strokeStyle = c3;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        pts.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+        ctx.closePath();
+        ctx.stroke();
+        pts.forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#FAF4EA';
+          ctx.fill();
+        });
+
+        // Book Title & Author
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FAF4EA';
+        ctx.font = 'bold 34px Georgia, serif';
+        const bmTitleLines = wrapCanvasLines(ctx, book.title, bmW - 72).slice(0, 3);
+        let yCursor = bmY + 295;
+        bmTitleLines.forEach(line => {
+          ctx.fillText(line, W / 2, yCursor);
+          yCursor += 42;
+        });
+
+        ctx.fillStyle = c3;
+        ctx.font = '600 22px Inter, sans-serif';
+        ctx.fillText(book.author.toUpperCase(), W / 2, yCursor + 16);
+
+        // Unique Mood DNA bars
+        const moods = [
+          ['Coziness', book.coziness],
+          ['Intrigue', book.suspense],
+          ['Wonder', book.wonder],
+          ['Romance', book.romance]
+        ];
+        let barY = yCursor + 76;
+        const barW = bmW - 96;
+        const barX = bmX + 48;
+        moods.forEach(([label, val]) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#E5DAC8';
+          ctx.font = '600 17px Inter, sans-serif';
+          ctx.fillText(`${label}`, barX, barY);
+          ctx.textAlign = 'right';
+          ctx.fillText(`${val}%`, barX + barW, barY);
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.fillRect(barX, barY + 10, barW, 8);
+          ctx.fillStyle = c3;
+          ctx.fillRect(barX, barY + 10, barW * (Math.max(0, Math.min(100, val)) / 100), 8);
+          barY += 46;
+        });
+
+        // Sensory Cup Pairing box
+        const cupY = barY + 24;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillRect(bmX + 34, cupY, bmW - 68, 128);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = c3;
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('PAIRED SENSORY CUP', W / 2, cupY + 34);
+        ctx.fillStyle = '#FAF4EA';
+        ctx.font = 'bold 22px Georgia, serif';
+        const bmCupLines = wrapCanvasLines(ctx, drink.name, bmW - 96).slice(0, 2);
+        bmCupLines.forEach((l, i) => ctx.fillText(l, W / 2, cupY + 68 + i * 28));
+
+        // Reading log footer
+        ctx.fillStyle = '#E5DAC8';
+        ctx.font = '18px Inter, sans-serif';
+        ctx.fillText('Page _______  ·  Date _______', W / 2, bmY + bmH - 86);
+        ctx.fillStyle = c3;
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('NOCTURNE NOOKERY', W / 2, bmY + bmH - 46);
       }
     }
 
