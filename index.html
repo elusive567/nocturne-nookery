@@ -359,9 +359,18 @@
               </div>
             </div>
 
-            <div class="pt-2 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold" style="color: var(--text-muted);">Nonfiction</span>
-              <button onclick="selectSubNiche('nonfiction')" id="niche-nonfiction" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">📚 Explore Nonfiction</button>
+            <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold" style="color: var(--text-muted);">Nonfiction</span>
+                <button onclick="selectSubNiche('nonfiction')" id="niche-nonfiction" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold surface-subtle transition">📚 All Nonfiction</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="selectSubNiche('nf-memoir')" id="niche-nf-memoir" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">📖 Memoir &amp; Bio</button>
+                <button onclick="selectSubNiche('nf-psychology')" id="niche-nf-psychology" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🧠 Psychology &amp; Growth</button>
+                <button onclick="selectSubNiche('nf-history')" id="niche-nf-history" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🏛️ History &amp; True Crime</button>
+                <button onclick="selectSubNiche('nf-science')" id="niche-nf-science" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🔭 Science &amp; Nature</button>
+                <button onclick="selectSubNiche('nf-business')" id="niche-nf-business" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">💼 Business &amp; Philosophy</button>
+              </div>
             </div>
           </div>
         </section>
@@ -655,7 +664,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-09-nonfiction-v6',
+      catalogDate: '2026-12-09-nf-subniches-v7',
       useOnlySpreadsheetBooks: true
     };
 
@@ -2614,7 +2623,7 @@
       });
 
       // Update sub-niche pills
-      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance'].forEach(n => {
+      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance', 'nf-memoir', 'nf-psychology', 'nf-history', 'nf-science', 'nf-business'].forEach(n => {
         const btn = document.getElementById(`niche-${n}`);
         if (!btn) return;
         if (state.subNiche === n) {
@@ -2876,6 +2885,16 @@
         state.dials = { coziness: 38, suspense: 95, wonder: 32, romance: 24 };
       } else if (state.subNiche === 'slow-burn-romance') {
         state.dials = { coziness: 84, suspense: 36, wonder: 62, romance: 94 };
+      } else if (state.subNiche === 'nf-memoir') {
+        state.dials = { coziness: 78, suspense: 42, wonder: 76, romance: 44 };
+      } else if (state.subNiche === 'nf-psychology') {
+        state.dials = { coziness: 68, suspense: 48, wonder: 84, romance: 28 };
+      } else if (state.subNiche === 'nf-history') {
+        state.dials = { coziness: 56, suspense: 68, wonder: 82, romance: 22 };
+      } else if (state.subNiche === 'nf-science') {
+        state.dials = { coziness: 54, suspense: 52, wonder: 94, romance: 18 };
+      } else if (state.subNiche === 'nf-business') {
+        state.dials = { coziness: 62, suspense: 46, wonder: 74, romance: 16 };
       }
       state.blindDateActive = false;
       state.blindDateRevealed = true;
