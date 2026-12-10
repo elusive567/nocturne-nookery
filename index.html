@@ -425,6 +425,18 @@
                 <button onclick="selectSubNiche('nf-business')" id="niche-nf-business" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">💼 Business &amp; Philosophy</button>
               </div>
             </div>
+            <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold" style="color: var(--text-muted);">Seasonal &amp; Daily Picks</span>
+                <button onclick="selectDailyPick()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold transition" style="background: var(--accent); color: var(--accent-ink);">📅 Book of the Day</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="applySeasonalPreset('autumn')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">🍂 Autumn &amp; Rainy</button>
+                <button onclick="applySeasonalPreset('winter')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">❄️ Cozy Winter</button>
+                <button onclick="applySeasonalPreset('summer')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">☀️ Beach &amp; Summer</button>
+                <button onclick="applySeasonalPreset('bookclub')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">💬 Book Club Picks</button>
+              </div>
+            </div>
           </div>
         </section>
       </aside>
@@ -557,6 +569,9 @@
             <button onclick="openMoodCardModal()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
               🎴 Mood Card
             </button>
+            <button onclick="findMoreLikeThis()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition" title="Tune dials to match this book's exact mood">
+              ✨ More Like This
+            </button>
           </div>
         </section>
       </div>
@@ -647,9 +662,12 @@
         <div id="savedShelfList" class="space-y-3"></div>
       </div>
 
-      <div class="pt-4 border-t border-black/10 dark:border-white/10 flex gap-2">
-        <button onclick="exportNightstandList()" class="flex-1 py-2.5 px-4 rounded-2xl text-xs font-semibold surface-subtle hover:opacity-90">
-          📋 Copy Reading List
+      <div class="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-2">
+        <button onclick="exportNightstandList()" class="flex-1 py-2.5 px-3 rounded-2xl text-xs font-semibold surface-subtle hover:opacity-90">
+          📋 Copy List
+        </button>
+        <button onclick="copyNightstandShareLink()" class="flex-1 py-2.5 px-3 rounded-2xl text-xs font-semibold surface-subtle hover:opacity-90">
+          🔗 Share Link
         </button>
         <button onclick="toggleShelfDrawer()" class="py-2.5 px-4 rounded-2xl text-xs font-semibold" style="background: var(--accent); color: var(--accent-ink);">
           Done
@@ -757,7 +775,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-09-harry-potter-v12',
+      catalogDate: '2026-12-10-features-v13',
       useOnlySpreadsheetBooks: true
     };
 
@@ -3972,6 +3990,7 @@
             const parsed = parseCSVText(csvText);
             if (parsed.length > 0) {
               applyCSVBooks(parsed);
+              applyUrlParams();
               return;
             }
           }
@@ -3986,6 +4005,7 @@
         state.selectedBookId = ranked[pickIdx].book.id;
       }
       renderWorkspace();
+      applyUrlParams();
       warmInitialCoverPool();
     }
 
@@ -4332,6 +4352,134 @@
     window.toggleAmbiencePanel = toggleAmbiencePanel;
     window.toggleAmbiencePlayback = toggleAmbiencePlayback;
     window.selectAmbiencePreset = selectAmbiencePreset;
+    function selectDailyPick() {
+      if (!BOOKS_CATALOG.length) return;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const idx = hashBookSeed(`daily-pick-${todayKey}`) % BOOKS_CATALOG.length;
+      const pick = BOOKS_CATALOG[idx];
+      state.subNiche = 'all';
+      state.search = '';
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.value = '';
+      state.dials = {
+        coziness: pick.coziness,
+        suspense: pick.suspense,
+        wonder: pick.wonder,
+        romance: pick.romance
+      };
+      state.selectedBookId = pick.id;
+      state.blindDateActive = false;
+      state.blindDateRevealed = true;
+      state.drinkSwapOffset = 0;
+      renderWorkspace();
+      showToast(`📅 Today's Pick (${todayKey}): ${pick.title}`);
+    }
+
+    function applySeasonalPreset(season) {
+      state.subNiche = 'all';
+      state.blindDateActive = false;
+      state.blindDateRevealed = true;
+      state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
+      const searchEl = document.getElementById('searchInput');
+      if (season === 'autumn') {
+        state.dials = { coziness: 88, suspense: 62, wonder: 74, romance: 56 };
+        state.search = '';
+        if (searchEl) searchEl.value = '';
+        showToast('🍂 Tuned for Autumn & Rainy Nights');
+      } else if (season === 'winter') {
+        state.dials = { coziness: 96, suspense: 34, wonder: 76, romance: 64 };
+        state.search = '';
+        if (searchEl) searchEl.value = '';
+        showToast('❄️ Tuned for Cozy Winter Reads');
+      } else if (season === 'summer') {
+        state.dials = { coziness: 82, suspense: 28, wonder: 58, romance: 90 };
+        state.search = '';
+        if (searchEl) searchEl.value = '';
+        showToast('☀️ Tuned for Beach & Summer Reads');
+      } else if (season === 'bookclub') {
+        state.dials = { coziness: 72, suspense: 52, wonder: 74, romance: 58 };
+        state.search = 'book club';
+        if (searchEl) searchEl.value = 'book club';
+        showToast('💬 Showing Book Club Picks');
+      }
+      const ranked = getRankedBooks();
+      if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
+      renderWorkspace();
+    }
+
+    function findMoreLikeThis() {
+      const book = getCurrentBook();
+      if (!book) return;
+      state.subNiche = 'all';
+      state.search = '';
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) searchEl.value = '';
+      state.dials = {
+        coziness: book.coziness,
+        suspense: book.suspense,
+        wonder: book.wonder,
+        romance: book.romance
+      };
+      state.shelfPage = 0;
+      state.drinkSwapOffset = 0;
+      renderWorkspace();
+      showToast(`✨ Tuned dials to match "${book.title}" — check the shelf below!`);
+    }
+
+    function copyNightstandShareLink() {
+      if (!state.savedIds.length) {
+        showToast('Save at least 1 book to your Nightstand first!');
+        return;
+      }
+      const url = `${window.location.origin}${window.location.pathname}?shelf=${encodeURIComponent(state.savedIds.join(','))}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('🔗 Shareable Nightstand link copied!');
+        }).catch(() => showToast(url));
+      } else {
+        showToast(url);
+      }
+    }
+
+    function applyUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const niche = params.get('niche');
+        const mood = params.get('mood');
+        const shelf = params.get('shelf');
+        if (shelf) {
+          const ids = shelf.split(',').map(s => s.trim()).filter(Boolean);
+          const validIds = ids.filter(id => BOOKS_CATALOG.some(b => b.id === id));
+          if (validIds.length > 0) {
+            state.savedIds = Array.from(new Set([...validIds, ...state.savedIds]));
+            renderWorkspace();
+            const modal = document.getElementById('shelfDrawerModal');
+            if (modal && modal.classList.contains('hidden')) toggleShelfDrawer();
+            showToast(`📚 Loaded ${validIds.length} shared Nightstand book${validIds.length === 1 ? '' : 's'}!`);
+            return;
+          }
+        }
+        if (niche) {
+          selectSubNiche(niche);
+          return;
+        }
+        if (mood === 'rainy' || mood === 'autumn') {
+          applySeasonalPreset('autumn');
+        } else if (mood === 'winter') {
+          applySeasonalPreset('winter');
+        } else if (mood === 'summer') {
+          applySeasonalPreset('summer');
+        } else if (mood === 'bookclub') {
+          applySeasonalPreset('bookclub');
+        }
+      } catch (e) {}
+    }
+
+    window.selectDailyPick = selectDailyPick;
+    window.applySeasonalPreset = applySeasonalPreset;
+    window.findMoreLikeThis = findMoreLikeThis;
+    window.copyNightstandShareLink = copyNightstandShareLink;
     window.setAmbienceVolume = setAmbienceVolume;
 
     function initNocturneNookery() {
