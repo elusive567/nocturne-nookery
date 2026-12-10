@@ -310,29 +310,19 @@
           <div class="flex items-center justify-between">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Reader Keepsakes</span>
-              <h3 class="font-serif-display text-2xl font-bold">Mood Card &amp; Printables</h3>
+              <h3 class="font-serif-display text-2xl font-bold">Mood Card</h3>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-3">
             <!-- Free Shareable Mood Card -->
-            <button onclick="openMoodCardModal()" class="text-left p-4 rounded-2xl surface-subtle hover:opacity-95 transition space-y-1.5">
+            <button onclick="openMoodCardModal()" class="w-full text-left p-4 rounded-2xl surface-subtle hover:opacity-95 transition space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-lg">🎴</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase" style="background: var(--accent-soft); color: var(--accent);">Free</span>
               </div>
               <div class="font-semibold text-sm">Shareable Mood Card</div>
               <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Story Scene, Postcard &amp; Matchbook graphics for Stories.</p>
-            </button>
-
-            <!-- $5 300-DPI Printable Reading Pack -->
-            <button onclick="openPrintablesModal()" class="text-left p-4 rounded-2xl surface-subtle hover:opacity-95 transition space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-lg">📜</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase" style="background: var(--accent); color: #191410;">$5 Pack</span>
-              </div>
-              <div class="font-semibold text-sm">300-DPI Printables</div>
-              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Journal, Bookplate, Reading Bingo &amp; Bookmark.</p>
             </button>
           </div>
         </section>
@@ -524,34 +514,6 @@
           </div>
           <button onclick="downloadMoodCard()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold shadow-md transition hover:scale-[1.01]" style="background: var(--accent); color: #191410;">
             ⬇️ Download PNG Mood Card
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 300-DPI Printable Reading Pack Modal -->
-  <div id="printablesModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="surface-card rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-5 my-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">300-DPI Collector’s Sheet · Landscape</span>
-          <h3 class="font-serif-display text-2xl sm:text-3xl font-bold">Printable Reading Pack</h3>
-        </div>
-        <button onclick="closePrintablesModal()" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
-      </div>
-
-      <div class="bg-black/15 rounded-2xl p-3 flex justify-center">
-        <canvas id="printableCanvas" width="1650" height="1275" class="w-full max-h-[420px] object-contain rounded-xl shadow-lg"></canvas>
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
-        <p class="text-xs" style="color: var(--text-muted);">
-          Includes a custom <strong>Reading Journal &amp; Marginalia</strong> sheet, <strong>Personal Bookplate (“From the Library of”)</strong>, <strong>3×3 Cozy Reading Bingo</strong>, and <strong>Tassel Bookmark</strong> tailored to this book.
-        </p>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <button onclick="downloadPrintableSheet()" class="py-2.5 px-5 rounded-2xl text-xs sm:text-sm font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
-            🖨️ Download High-Res Sheet
           </button>
         </div>
       </div>
@@ -2841,209 +2803,6 @@
     }
 
     // =========================================================================
-    // 8. 300-DPI PRINTABLE READING PACK STUDIO
-    // =========================================================================
-    function buildBookPrintableData(book) {
-      const drink = getDrinkForBook(book);
-      const q1 = Math.max(1, Math.round(book.pages * 0.25));
-      const q2 = Math.max(2, Math.round(book.pages * 0.5));
-      const q3 = Math.max(3, Math.round(book.pages * 0.75));
-      const t0 = (book.tags && book.tags[0]) ? book.tags[0] : 'favorite motif';
-      const t1 = (book.tags && book.tags[1]) ? book.tags[1] : 'hidden clue';
-      return {
-        marginaliaPrompt: `Clues, quotes & reflections from ${book.setting}`,
-        bookplateInscription: `${book.genre} · ${book.year} · Paired with ${drink.name}`,
-        bingoItems: [
-          `Read in ${book.setting.split(',')[0]} mood`,
-          `Sip ${drink.name.split(' ')[0]} brew`,
-          `Note ${t0}`,
-          'Read past midnight',
-          'Candlelight session',
-          `Spot ${t1}`,
-          'Underline 1 favorite line',
-          'Cozy blanket session',
-          `Reach page ${q2}`
-        ],
-        milestones: [`p.${q1}`, `p.${q2}`, `p.${q3}`, `p.${book.pages}`]
-      };
-    }
-
-    function openPrintablesModal() {
-      const modal = document.getElementById('printablesModal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      renderPrintableSheetToCanvas();
-    }
-
-    function closePrintablesModal() {
-      const modal = document.getElementById('printablesModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function renderPrintableSheetToCanvas() {
-      const canvas = document.getElementById('printableCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const book = getCurrentBook();
-      const drink = getDrinkForBook(book);
-      const pData = buildBookPrintableData(book);
-      const [c1, , c3] = book.palette || ['#231D18', '#4F4339', '#B86B35'];
-      const W = canvas.width;
-      const H = canvas.height;
-
-      ctx.fillStyle = '#FAF5EB';
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.strokeStyle = '#C9B9A3';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(30, 30, W - 60, H - 60);
-
-      // PANEL 1: READING JOURNAL
-      ctx.strokeStyle = c1;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(52, 52, 610, H - 104);
-
-      ctx.fillStyle = c1;
-      ctx.textAlign = 'left';
-      ctx.font = 'bold 20px Inter, sans-serif';
-      ctx.fillText('NOCTURNE NOOKERY · ARCHIVAL READING JOURNAL', 84, 102);
-
-      ctx.font = 'bold 42px Georgia, serif';
-      const jTitleLines = wrapCanvasLines(ctx, book.title, 540).slice(0, 2);
-      jTitleLines.forEach((l, idx) => ctx.fillText(l, 84, 156 + idx * 48));
-
-      const afterJTitle = 156 + jTitleLines.length * 48 + 8;
-      ctx.font = 'italic 24px Georgia, serif';
-      ctx.fillStyle = '#5C4E40';
-      ctx.fillText(`by ${book.author} · ${book.pages} pages`, 84, afterJTitle);
-
-      ctx.font = '600 18px Inter, sans-serif';
-      ctx.fillStyle = '#8C5828';
-      ctx.fillText(pData.marginaliaPrompt, 84, afterJTitle + 42);
-
-      ctx.strokeStyle = '#D6C8B4';
-      ctx.lineWidth = 2;
-      for (let y = afterJTitle + 96; y <= H - 110; y += 54) {
-        ctx.beginPath();
-        ctx.moveTo(84, y);
-        ctx.lineTo(630, y);
-        ctx.stroke();
-      }
-
-      // PANEL 2 TOP: PERSONAL BOOKPLATE
-      ctx.strokeStyle = c1;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(690, 52, 530, 520);
-      ctx.strokeStyle = c3;
-      ctx.strokeRect(706, 68, 498, 488);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = c1;
-      ctx.font = 'bold 20px Inter, sans-serif';
-      ctx.fillText('PERSONAL BOOKPLATE', 955, 122);
-      ctx.font = 'italic 44px Georgia, serif';
-      ctx.fillText('From the Library of', 955, 185);
-
-      ctx.strokeStyle = c1;
-      ctx.beginPath();
-      ctx.moveTo(760, 275);
-      ctx.lineTo(1150, 275);
-      ctx.stroke();
-
-      ctx.font = 'bold 26px Georgia, serif';
-      const bpLines = wrapCanvasLines(ctx, book.title, 440).slice(0, 2);
-      bpLines.forEach((l, i) => ctx.fillText(l, 955, 345 + i * 34));
-
-      ctx.font = '16px Inter, sans-serif';
-      ctx.fillStyle = '#5C4E40';
-      const insLines = wrapCanvasLines(ctx, pData.bookplateInscription, 440).slice(0, 2);
-      insLines.forEach((il, ii) => ctx.fillText(il, 955, 435 + ii * 24));
-      ctx.fillText('NOCTURNENOOKERY.COM', 955, 515);
-
-      // PANEL 2 BOTTOM: 3x3 COZY READING BINGO
-      ctx.strokeStyle = c1;
-      ctx.strokeRect(690, 600, 530, H - 652);
-      ctx.fillStyle = c1;
-      ctx.font = 'bold 22px Inter, sans-serif';
-      ctx.fillText('COZY READING RITUAL CHECKLIST', 955, 648);
-
-      const cellW = 156;
-      const cellH = 165;
-      const gridStartX = 721;
-      const gridStartY = 678;
-      pData.bingoItems.forEach((item, idx) => {
-        const col = idx % 3;
-        const row = Math.floor(idx / 3);
-        const cx = gridStartX + col * cellW;
-        const cy = gridStartY + row * cellH;
-        ctx.strokeStyle = '#C2B29B';
-        ctx.strokeRect(cx, cy, cellW, cellH);
-
-        ctx.fillStyle = '#231D18';
-        ctx.font = '600 16px Inter, sans-serif';
-        const bLines = wrapCanvasLines(ctx, item, cellW - 20).slice(0, 3);
-        const startTextY = cy + (cellH / 2) - ((bLines.length - 1) * 11);
-        bLines.forEach((bl, li) => ctx.fillText(bl, cx + cellW / 2, startTextY + li * 22));
-      });
-
-      // PANEL 3: COLLECTOR'S TASSEL BOOKMARK
-      ctx.fillStyle = c1;
-      ctx.fillRect(1250, 52, 348, H - 104);
-      ctx.strokeStyle = c3;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(1268, 70, 312, H - 140);
-
-      ctx.beginPath();
-      ctx.arc(1424, 125, 16, 0, Math.PI * 2);
-      ctx.fillStyle = '#FAF5EB';
-      ctx.fill();
-
-      ctx.fillStyle = c3;
-      ctx.font = 'bold 18px Inter, sans-serif';
-      ctx.fillText('NOCTURNE NOOKERY', 1424, 195);
-
-      ctx.fillStyle = '#FAF4EA';
-      ctx.font = 'bold 34px Georgia, serif';
-      const bmTitleLines = wrapCanvasLines(ctx, book.title, 270).slice(0, 3);
-      bmTitleLines.forEach((l, i) => ctx.fillText(l, 1424, 265 + i * 42));
-
-      const afterBmTitle = 265 + bmTitleLines.length * 42 + 16;
-      ctx.fillStyle = c3;
-      ctx.font = 'italic 20px Georgia, serif';
-      ctx.fillText(book.author, 1424, afterBmTitle);
-
-      ctx.fillStyle = '#FAF4EA';
-      ctx.font = '600 17px Inter, sans-serif';
-      ctx.fillText('SENSORY PAIRING', 1424, afterBmTitle + 75);
-      const drinkBmLines = wrapCanvasLines(ctx, drink.name, 265).slice(0, 2);
-      drinkBmLines.forEach((dl, di) => ctx.fillText(dl, 1424, afterBmTitle + 108 + di * 24));
-
-      ctx.fillStyle = c3;
-      ctx.font = 'bold 18px Inter, sans-serif';
-      ctx.fillText('PAGE MILESTONES', 1424, 690);
-      pData.milestones.forEach((ms, mi) => {
-        ctx.fillStyle = '#FAF4EA';
-        ctx.font = '600 22px Inter, sans-serif';
-        ctx.fillText(`☐  ${ms}`, 1424, 745 + mi * 54);
-      });
-
-      ctx.fillStyle = c3;
-      ctx.font = 'bold 16px Inter, sans-serif';
-      ctx.fillText('NOCTURNENOOKERY.COM', 1424, H - 96);
-    }
-
-    function downloadPrintableSheet() {
-      const canvas = document.getElementById('printableCanvas');
-      if (!canvas) return;
-      const book = getCurrentBook();
-      const link = document.createElement('a');
-      link.download = `nocturne-nookery-printable-${normalizeBookTitle(book.title)}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('🖨️ Printable Reading Pack downloaded');
-    }
-
-    // =========================================================================
     // 9. SUPPORT MODAL & STRIPE DONATION INTEGRATION
     // =========================================================================
     function openSupportModal() {
@@ -3279,9 +3038,6 @@
     window.closeMoodCardModal = closeMoodCardModal;
     window.setMoodCardStyle = setMoodCardStyle;
     window.downloadMoodCard = downloadMoodCard;
-    window.openPrintablesModal = openPrintablesModal;
-    window.closePrintablesModal = closePrintablesModal;
-    window.downloadPrintableSheet = downloadPrintableSheet;
     window.openSupportModal = openSupportModal;
     window.closeSupportModal = closeSupportModal;
     window.selectSupportCup = selectSupportCup;
