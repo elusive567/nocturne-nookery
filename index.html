@@ -231,7 +231,7 @@
             <span class="hidden md:inline" id="ambienceLabel">Ambience</span>
           </button>
 
-          <div id="ambiencePanel" class="hidden absolute right-0 mt-2 w-72 rounded-2xl surface-card p-3.5 shadow-2xl z-50 space-y-3">
+          <div id="ambiencePanel" class="hidden absolute right-0 mt-2 w-80 rounded-2xl surface-card p-3.5 shadow-2xl z-50 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Ambience</span>
               <button id="ambiencePlayBtn" onclick="toggleAmbiencePlayback()" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition" style="background: var(--accent); color: var(--accent-ink);">
@@ -3594,67 +3594,95 @@
         src.start();
         ambienceState.activeNodes.push(src, bp, gain);
       } else if (preset === 'fire') {
-        const src = ctx.createBufferSource();
-        src.buffer = createNoiseBuffer(ctx, 'brown', 5);
-        src.loop = true;
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 340;
-        const gain = ctx.createGain();
-        gain.gain.value = 0.75;
-        src.connect(lp);
-        lp.connect(gain);
-        gain.connect(out);
-        src.start();
-        ambienceState.activeNodes.push(src, lp, gain);
+        // Warm, breathing hearth rumble + organic filtered-noise wood crackles
+        const rumble = ctx.createBufferSource();
+        rumble.buffer = createNoiseBuffer(ctx, 'brown', 6);
+        rumble.loop = true;
+        const rumbleLp = ctx.createBiquadFilter();
+        rumbleLp.type = 'lowpass';
+        rumbleLp.frequency.value = 230;
+        const rumbleGain = ctx.createGain();
+        rumbleGain.gain.value = 0.85;
 
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 0.16;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 0.14;
+        lfo.connect(lfoGain);
+        lfoGain.connect(rumbleGain.gain);
+
+        rumble.connect(rumbleLp);
+        rumbleLp.connect(rumbleGain);
+        rumbleGain.connect(out);
+        rumble.start();
+        lfo.start();
+        ambienceState.activeNodes.push(rumble, rumbleLp, rumbleGain, lfo, lfoGain);
+
+        const crackleBuf = createNoiseBuffer(ctx, 'pink', 1);
         const crackleTimer = setInterval(() => {
-          if (!ambienceState.playing || !ambienceState.ctx) return;
+          if (!ambienceState.playing || !ambienceState.ctx || Math.random() > 0.65) return;
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
+          const burst = ctx.createBufferSource();
+          burst.buffer = crackleBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 750 + Math.random() * 1100;
+          bp.Q.value = 2.2;
           const cg = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1400 + Math.random() * 2200, now);
-          cg.gain.setValueAtTime(0.001, now);
-          cg.gain.exponentialRampToValueAtTime(0.06 + Math.random() * 0.05, now + 0.006);
-          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-          osc.connect(cg);
+          cg.gain.setValueAtTime(0.0001, now);
+          cg.gain.exponentialRampToValueAtTime(0.12 + Math.random() * 0.1, now + 0.004);
+          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.028 + Math.random() * 0.025);
+          burst.connect(bp);
+          bp.connect(cg);
           cg.connect(out);
-          osc.start(now);
-          osc.stop(now + 0.05);
-        }, 280);
+          burst.start(now, Math.random() * 0.6, 0.07);
+        }, 220);
         ambienceState.timers.push(crackleTimer);
       } else if (preset === 'cafe') {
-        const src = ctx.createBufferSource();
-        src.buffer = createNoiseBuffer(ctx, 'brown', 6);
-        src.loop = true;
-        const lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 520;
-        const gain = ctx.createGain();
-        gain.gain.value = 0.55;
-        src.connect(lp);
-        lp.connect(gain);
-        gain.connect(out);
-        src.start();
-        ambienceState.activeNodes.push(src, lp, gain);
+        // Warm bookshop room-tone murmur + gentle ambient pad
+        const room = ctx.createBufferSource();
+        room.buffer = createNoiseBuffer(ctx, 'pink', 6);
+        room.loop = true;
+        const roomLp = ctx.createBiquadFilter();
+        roomLp.type = 'lowpass';
+        roomLp.frequency.value = 420;
+        const roomGain = ctx.createGain();
+        roomGain.gain.value = 0.52;
 
-        const clinkTimer = setInterval(() => {
-          if (!ambienceState.playing || !ambienceState.ctx || Math.random() > 0.45) return;
+        const swell = ctx.createOscillator();
+        swell.frequency.value = 0.11;
+        const swellGain = ctx.createGain();
+        swellGain.gain.value = 0.1;
+        swell.connect(swellGain);
+        swellGain.connect(roomGain.gain);
+
+        room.connect(roomLp);
+        roomLp.connect(roomGain);
+        roomGain.connect(out);
+        room.start();
+        swell.start();
+        ambienceState.activeNodes.push(room, roomLp, roomGain, swell, swellGain);
+
+        const brushBuf = createNoiseBuffer(ctx, 'brown', 1);
+        const brushTimer = setInterval(() => {
+          if (!ambienceState.playing || !ambienceState.ctx || Math.random() > 0.4) return;
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const cg = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(2200 + Math.random() * 900, now);
-          cg.gain.setValueAtTime(0.0001, now);
-          cg.gain.exponentialRampToValueAtTime(0.025, now + 0.01);
-          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-          osc.connect(cg);
-          cg.connect(out);
-          osc.start(now);
-          osc.stop(now + 0.28);
-        }, 1600);
-        ambienceState.timers.push(clinkTimer);
+          const b = ctx.createBufferSource();
+          b.buffer = brushBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 620 + Math.random() * 260;
+          bp.Q.value = 1.1;
+          const bg = ctx.createGain();
+          bg.gain.setValueAtTime(0.0001, now);
+          bg.gain.exponentialRampToValueAtTime(0.06, now + 0.08);
+          bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          b.connect(bp);
+          bp.connect(bg);
+          bg.connect(out);
+          b.start(now, Math.random() * 0.5, 0.28);
+        }, 1800);
+        ambienceState.timers.push(brushTimer);
       } else if (preset === 'piano') {
         // Warm, slow generative felt-piano chords in D minor / F major
         const chords = [
