@@ -38,6 +38,18 @@
       --accent-ink: #1C130E;
     }
 
+    body.neon {
+      --bg-page: #110F1B;
+      --bg-card: #191628;
+      --bg-subtle: #231F36;
+      --text-main: #F4F1FF;
+      --text-muted: #ABA2C9;
+      --border-soft: rgba(167, 139, 250, 0.24);
+      --accent: #A78BFA;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --accent-ink: #110E1D;
+    }
+
     body {
       background-color: var(--bg-page);
       background-image:
@@ -58,6 +70,14 @@
         radial-gradient(circle at 50% 45%, transparent 45%, rgba(20, 12, 8, 0.28) 100%);
     }
 
+    body.neon {
+      background-image:
+        radial-gradient(ellipse 70% 50% at 14% 10%, rgba(56, 189, 248, 0.13), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 86% 84%, rgba(232, 121, 249, 0.12), transparent 62%),
+        radial-gradient(ellipse 50% 40% at 50% 0%, rgba(167, 139, 250, 0.10), transparent 68%),
+        radial-gradient(circle at 50% 45%, transparent 45%, rgba(7, 5, 14, 0.45) 100%);
+    }
+
     .font-serif-display {
       font-family: 'Cormorant Garamond', Georgia, serif;
     }
@@ -66,6 +86,10 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-soft);
       box-shadow: 0 10px 30px -12px rgba(25, 18, 12, 0.12);
+    }
+
+    body.neon .surface-card {
+      box-shadow: 0 10px 32px -12px rgba(8, 6, 18, 0.55), 0 0 18px -6px rgba(167, 139, 250, 0.14);
     }
 
     .surface-subtle {
@@ -629,6 +653,9 @@
         </button>
         <button onclick="setMoodCardStyle('bookmark')" id="cardStyle-bookmark" class="card-style-btn px-3.5 py-2 rounded-2xl text-xs font-semibold transition">
           🔖 Printable Bookmark
+        </button>
+        <button onclick="setMoodCardStyle('neon')" id="cardStyle-neon" class="card-style-btn px-3.5 py-2 rounded-2xl text-xs font-semibold transition">
+          ⚡ Neon Glow
         </button>
       </div>
 
@@ -1888,6 +1915,7 @@
       drinkFilter: 'any',
       drinkSwapOffset: 0,
       supportCup: 'matcha',
+      theme: 'candlelight',
       candlelight: true
     };
 
@@ -1895,8 +1923,10 @@
       const storedShelf = JSON.parse(localStorage.getItem('nocturne_nookery_shelf') || '[]');
       if (Array.isArray(storedShelf)) state.savedIds = storedShelf;
       const storedTheme = localStorage.getItem('nocturne_nookery_theme');
-      if (storedTheme === 'daylight') state.candlelight = false;
-      else if (storedTheme === 'candlelight') state.candlelight = true;
+      if (['daylight', 'candlelight', 'neon'].includes(storedTheme)) {
+        state.theme = storedTheme;
+        state.candlelight = storedTheme === 'candlelight';
+      }
       const storedDrink = localStorage.getItem('nocturne_nookery_drink_filter');
       if (['any', 'caffeine-free', 'tea', 'coffee'].includes(storedDrink)) {
         state.drinkFilter = storedDrink;
@@ -3173,7 +3203,7 @@
     function startMoodCardAnimation() {
       if (moodCardAnimId) cancelAnimationFrame(moodCardAnimId);
       const modal = document.getElementById('moodCardModal');
-      if (!modal || modal.classList.contains('hidden') || state.moodCardStyle !== 'scene') return;
+      if (!modal || modal.classList.contains('hidden') || (state.moodCardStyle !== 'scene' && state.moodCardStyle !== 'neon')) return;
       renderMoodCardCanvas();
       moodCardAnimId = requestAnimationFrame(startMoodCardAnimation);
     }
@@ -3197,7 +3227,7 @@
     function setMoodCardStyle(style) {
       if (style === 'matchbook') style = 'scene';
       state.moodCardStyle = style;
-      ['scene', 'postcard', 'bookmark'].forEach(s => {
+      ['scene', 'postcard', 'bookmark', 'neon'].forEach(s => {
         const btn = document.getElementById(`cardStyle-${s}`);
         if (!btn) return;
         if (s === style) {
@@ -3212,7 +3242,7 @@
         cancelAnimationFrame(moodCardAnimId);
         moodCardAnimId = null;
       }
-      if (style === 'scene') {
+      if (style === 'scene' || style === 'neon') {
         startMoodCardAnimation();
       } else {
         renderMoodCardCanvas();
@@ -3535,6 +3565,149 @@
         ctx.font = 'bold 16px Inter, sans-serif';
         ctx.fillText('NOCTURNE NOOKERY', W / 2, bmY + bmH - 46);
       }
+      if (state.moodCardStyle === 'neon') {
+        const t = performance.now() * 0.001;
+        ctx.clearRect(0, 0, W, H);
+
+        // Deep midnight indigo-obsidian base
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#0D0B18');
+        bgGrad.addColorStop(0.5, '#151126');
+        bgGrad.addColorStop(1, '#090812');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle animated neon mist (cyan + soft violet + rose)
+        const glows = [
+          { x: W * 0.22 + Math.sin(t * 0.45) * 65, y: H * 0.20 + Math.cos(t * 0.35) * 50, r: 380, col: 'rgba(56, 189, 248, 0.16)' },
+          { x: W * 0.80 + Math.cos(t * 0.40) * 70, y: H * 0.46 + Math.sin(t * 0.50) * 60, r: 400, col: 'rgba(192, 132, 252, 0.16)' },
+          { x: W * 0.45 + Math.sin(t * 0.55 + 1.2) * 80, y: H * 0.82 + Math.cos(t * 0.42) * 45, r: 360, col: 'rgba(244, 114, 182, 0.12)' }
+        ];
+        glows.forEach(g => {
+          const rg = ctx.createRadialGradient(g.x, g.y, 10, g.x, g.y, g.r);
+          rg.addColorStop(0, g.col);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Delicate glowing neon hairline border
+        ctx.save();
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#A78BFA';
+        ctx.shadowBlur = 18;
+        ctx.strokeRect(52, 52, W - 104, H - 104);
+        ctx.restore();
+
+        // Secondary subtle cyan inner corner accents
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#38BDF8';
+        ctx.shadowBlur = 12;
+        ctx.strokeRect(68, 68, W - 136, H - 136);
+        ctx.restore();
+
+        // Top badge
+        ctx.textAlign = 'center';
+        ctx.save();
+        ctx.fillStyle = '#38BDF8';
+        ctx.shadowColor = '#38BDF8';
+        ctx.shadowBlur = 14;
+        ctx.font = 'bold 22px Inter, sans-serif';
+        ctx.fillText('✦  NOCTURNE NOOKERY  ·  NEON EDITION  ✦', W / 2, 146);
+        ctx.restore();
+
+        // Subtle glowing crescent moon emblem
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(W / 2, 265, 62, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#C084FC';
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+        ctx.font = '56px Georgia, serif';
+        ctx.fillStyle = '#F4F1FF';
+        ctx.fillText('☾', W / 2, 284);
+        ctx.restore();
+
+        // Book Title
+        ctx.fillStyle = '#FAF8FF';
+        ctx.font = 'bold 64px Georgia, serif';
+        const nTitleLines = wrapCanvasLines(ctx, book.title, W - 190).slice(0, 3);
+        let ny = 420;
+        nTitleLines.forEach(line => {
+          ctx.fillText(line, W / 2, ny);
+          ny += 76;
+        });
+
+        // Author & Setting
+        ctx.save();
+        ctx.fillStyle = '#C4B5FD';
+        ctx.shadowColor = 'rgba(167, 139, 250, 0.5)';
+        ctx.shadowBlur = 10;
+        ctx.font = 'italic 32px Georgia, serif';
+        ctx.fillText(`${book.author}  ·  ${cleanSetting}`, W / 2, ny + 18);
+        ctx.restore();
+
+        // Subtle neon mood readout strip
+        const barY = ny + 90;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.fillRect(100, barY, W - 200, 120);
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(100, barY, W - 200, 120);
+
+        const stats = [
+          ['COZY', `${book.coziness}%`, '#38BDF8'],
+          ['INTRIGUE', `${book.suspense}%`, '#C084FC'],
+          ['WONDER', `${book.wonder}%`, '#F472B6'],
+          ['ROMANCE', `${book.romance}%`, '#A78BFA']
+        ];
+        const colW = (W - 200) / 4;
+        stats.forEach(([lbl, val, col], i) => {
+          const cx = 100 + colW * i + colW / 2;
+          ctx.fillStyle = '#9D95B8';
+          ctx.font = '600 17px Inter, sans-serif';
+          ctx.fillText(lbl, cx, barY + 42);
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 10;
+          ctx.font = 'bold 30px Inter, sans-serif';
+          ctx.fillText(val, cx, barY + 88);
+          ctx.restore();
+        });
+
+        // Paired Sensory Cup card
+        const cupBoxY = barY + 155;
+        ctx.fillStyle = 'rgba(18, 15, 32, 0.72)';
+        ctx.fillRect(100, cupBoxY, W - 200, 185);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
+        ctx.shadowBlur = 12;
+        ctx.strokeRect(100, cupBoxY, W - 200, 185);
+        ctx.restore();
+
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText(`PAIRED SENSORY CUP  ·  #${String(drink.id).padStart(3, '0')}`, W / 2, cupBoxY + 52);
+        ctx.fillStyle = '#FAF8FF';
+        ctx.font = 'bold 30px Georgia, serif';
+        const nCupLines = wrapCanvasLines(ctx, drink.name, W - 260).slice(0, 2);
+        nCupLines.forEach((l, i) => ctx.fillText(l, W / 2, cupBoxY + 106 + i * 38));
+
+        // Footer
+        ctx.fillStyle = 'rgba(196, 181, 253, 0.85)';
+        ctx.font = '600 22px Inter, sans-serif';
+        ctx.fillText('nocturnenookery.com  ·  Atmospheric Book & Cup Tuner', W / 2, H - 104);
+      }
     }
 
     function downloadMoodCard() {
@@ -3614,20 +3787,33 @@
     // 10. THEME & TOAST UTILITIES
     // =========================================================================
     function applyTheme() {
-      document.body.classList.toggle('candlelight', state.candlelight);
+      const t = state.theme || (state.candlelight ? 'candlelight' : 'daylight');
+      document.body.classList.toggle('candlelight', t === 'candlelight');
+      document.body.classList.toggle('neon', t === 'neon');
       const btn = document.getElementById('themeToggleBtn');
       if (btn) {
-        btn.innerHTML = state.candlelight
-          ? '☀️ <span class="hidden md:inline">Daylight</span>'
-          : '🕯️ <span class="hidden md:inline">Candlelight</span>';
+        if (t === 'candlelight') {
+          btn.innerHTML = '⚡ <span class="hidden md:inline">Neon</span>';
+          btn.title = 'Switch to Subtle Neon Mode';
+        } else if (t === 'neon') {
+          btn.innerHTML = '☀️ <span class="hidden md:inline">Daylight</span>';
+          btn.title = 'Switch to Daylight Mode';
+        } else {
+          btn.innerHTML = '🕯️ <span class="hidden md:inline">Candlelight</span>';
+          btn.title = 'Switch to Candlelight Mode';
+        }
       }
     }
 
     function toggleCandlelight() {
-      state.candlelight = !state.candlelight;
+      const order = ['candlelight', 'neon', 'daylight'];
+      const cur = state.theme || (state.candlelight ? 'candlelight' : 'daylight');
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      state.theme = next;
+      state.candlelight = next === 'candlelight';
       applyTheme();
       try {
-        localStorage.setItem('nocturne_nookery_theme', state.candlelight ? 'candlelight' : 'daylight');
+        localStorage.setItem('nocturne_nookery_theme', next);
       } catch (e) {}
     }
 
