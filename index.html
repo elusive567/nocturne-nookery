@@ -108,6 +108,29 @@
 
     .font-serif-display {
       font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.015em;
+    }
+
+    .book-spine-sheen {
+      box-shadow: 0 18px 34px -12px rgba(10, 6, 4, 0.55), 0 4px 10px -2px rgba(10, 6, 4, 0.35);
+    }
+
+    .book-spine-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(90deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.05) 4%,
+        rgba(0, 0, 0, 0.22) 7.5%,
+        rgba(255, 255, 255, 0.06) 11%,
+        transparent 24%,
+        transparent 94%,
+        rgba(0, 0, 0, 0.16) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      z-index: 2;
     }
 
     .surface-card {
@@ -414,45 +437,44 @@
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold" style="color: var(--text-muted);">Curated Sub-Niches</span>
-                <button id="resetNicheBtn" onclick="selectSubNiche('all')" class="hidden text-[11px] font-semibold underline" style="color: var(--accent);">Clear filter</button>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="inline-flex rounded-xl p-0.5 surface-subtle" role="tablist" aria-label="Curated collections">
+                  <button id="catTab-fiction" onclick="switchCategoryTab('fiction')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition" style="background: var(--accent); color: var(--accent-ink);">Fiction</button>
+                  <button id="catTab-nonfiction" onclick="switchCategoryTab('nonfiction')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition" style="color: var(--text-muted);">Nonfiction</button>
+                  <button id="catTab-seasonal" onclick="switchCategoryTab('seasonal')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition" style="color: var(--text-muted);">Seasonal</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="resetNicheBtn" onclick="selectSubNiche('all')" class="hidden text-[11px] font-semibold underline" style="color: var(--accent);">Clear</button>
+                  <button onclick="selectDailyPick()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold transition whitespace-nowrap" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-soft);">✦ Daily Pick</button>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="selectSubNiche('cozy-mystery')" id="niche-cozy-mystery" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🔍 Cozy Mysteries</button>
-                <button onclick="selectSubNiche('translated-healing')" id="niche-translated-healing" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🍵 Translated Healing</button>
-                <button onclick="selectSubNiche('literary-horror')" id="niche-literary-horror" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🕯️ Literary Horror</button>
-                <button onclick="selectSubNiche('queer-romantasy')" id="niche-queer-romantasy" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">✨ Queer Romantasy</button>
-                <button onclick="selectSubNiche('twisty-thrillers')" id="niche-twisty-thrillers" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">⚡ Twisty Thrillers</button>
-                <button onclick="selectSubNiche('slow-burn-romance')" id="niche-slow-burn-romance" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌹 Slow-Burn Romance</button>
-                <button onclick="selectSubNiche('ya')" id="niche-ya" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌟 Young Adult (YA)</button>
-              </div>
-            </div>
 
-            <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold" style="color: var(--text-muted);">Nonfiction</span>
-                <button onclick="selectSubNiche('nonfiction')" id="niche-nonfiction" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold surface-subtle transition">📚 All Nonfiction</button>
+              <div id="catPanel-fiction" class="flex flex-wrap gap-1.5">
+                <button onclick="selectSubNiche('cozy-mystery')" id="niche-cozy-mystery" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Cozy Mysteries</button>
+                <button onclick="selectSubNiche('translated-healing')" id="niche-translated-healing" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Translated Healing</button>
+                <button onclick="selectSubNiche('literary-horror')" id="niche-literary-horror" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Literary Horror</button>
+                <button onclick="selectSubNiche('queer-romantasy')" id="niche-queer-romantasy" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Queer Romantasy</button>
+                <button onclick="selectSubNiche('twisty-thrillers')" id="niche-twisty-thrillers" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Twisty Thrillers</button>
+                <button onclick="selectSubNiche('slow-burn-romance')" id="niche-slow-burn-romance" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Slow-Burn Romance</button>
+                <button onclick="selectSubNiche('ya')" id="niche-ya" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Young Adult (YA)</button>
+                <button onclick="selectSubNiche('book-club')" id="niche-book-club" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Book Club Picks</button>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="selectSubNiche('nf-memoir')" id="niche-nf-memoir" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">📖 Memoir &amp; Bio</button>
-                <button onclick="selectSubNiche('nf-psychology')" id="niche-nf-psychology" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🧠 Psychology &amp; Growth</button>
-                <button onclick="selectSubNiche('nf-history')" id="niche-nf-history" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🏛️ History &amp; True Crime</button>
-                <button onclick="selectSubNiche('nf-science')" id="niche-nf-science" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🔭 Science &amp; Nature</button>
-                <button onclick="selectSubNiche('nf-business')" id="niche-nf-business" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">💼 Business &amp; Philosophy</button>
+
+              <div id="catPanel-nonfiction" class="hidden flex flex-wrap gap-1.5">
+                <button onclick="selectSubNiche('nonfiction')" id="niche-nonfiction" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold surface-subtle transition">All Nonfiction</button>
+                <button onclick="selectSubNiche('nf-memoir')" id="niche-nf-memoir" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Memoir &amp; Bio</button>
+                <button onclick="selectSubNiche('nf-psychology')" id="niche-nf-psychology" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Psychology &amp; Growth</button>
+                <button onclick="selectSubNiche('nf-history')" id="niche-nf-history" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">History &amp; True Crime</button>
+                <button onclick="selectSubNiche('nf-science')" id="niche-nf-science" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Science &amp; Nature</button>
+                <button onclick="selectSubNiche('nf-business')" id="niche-nf-business" class="niche-pill px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle transition">Business &amp; Philosophy</button>
               </div>
-            </div>
-            <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold" style="color: var(--text-muted);">Seasonal &amp; Daily Picks</span>
-                <button onclick="selectDailyPick()" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold transition" style="background: var(--accent); color: var(--accent-ink);">📅 Book of the Day</button>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="applySeasonalPreset('autumn')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">🍂 Autumn &amp; Rainy</button>
-                <button onclick="applySeasonalPreset('winter')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">❄️ Cozy Winter</button>
-                <button onclick="applySeasonalPreset('summer')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">☀️ Beach &amp; Summer</button>
-                <button onclick="selectSubNiche('book-club')" id="niche-book-club" class="niche-pill px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">💬 Book Club Picks</button>
+
+              <div id="catPanel-seasonal" class="hidden flex flex-wrap gap-1.5">
+                <button onclick="applySeasonalPreset('autumn')" class="px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle hover:opacity-90 transition">Autumn &amp; Rainy</button>
+                <button onclick="applySeasonalPreset('winter')" class="px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle hover:opacity-90 transition">Cozy Winter</button>
+                <button onclick="applySeasonalPreset('summer')" class="px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle hover:opacity-90 transition">Beach &amp; Summer</button>
+                <button onclick="selectSubNiche('book-club')" class="px-2.5 py-1 rounded-xl text-[11px] font-medium surface-subtle hover:opacity-90 transition">Book Club Picks</button>
               </div>
             </div>
           </div>
@@ -467,7 +489,7 @@
           <div class="flex flex-row items-start gap-4 sm:gap-5">
             <!-- Cover / Blind Date Parcel -->
             <div class="w-24 sm:w-32 md:w-36 shrink-0 flex flex-col items-center">
-              <div id="featuredCoverContainer" class="w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-xl relative cover-loading-frame" data-active-cover-key="the-shadow-of-the-wind__carlos-ruiz-zaf-n">
+              <div id="featuredCoverContainer" class="w-full aspect-[2/3] rounded-2xl overflow-hidden relative cover-loading-frame book-spine-sheen" data-active-cover-key="the-shadow-of-the-wind__carlos-ruiz-zaf-n">
                 <img data-real-cover="true" src="https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg" alt="The Shadow of the Wind by Carlos Ruiz Zafón book cover" loading="eager" decoding="async" fetchpriority="high" onload="this.parentElement.classList.remove('cover-loading-frame')" class="absolute inset-0 w-full h-full object-cover" />
               </div>
               <div id="blindDateActionBar" class="hidden mt-2.5 w-full flex gap-1.5">
@@ -495,7 +517,7 @@
                 <h2 id="featuredTitle" class="font-serif-display text-2xl sm:text-3xl font-bold leading-tight">
                   The Shadow of the Wind
                 </h2>
-                <p id="featuredAuthor" class="text-xs sm:text-sm italic mt-0.5" style="color: var(--text-muted);">
+                <p id="featuredAuthor" class="font-serif-display text-sm sm:text-base italic mt-0.5" style="color: var(--text-muted);">
                   by Carlos Ruiz Zafón · Barcelona, 1945 (2001)
                 </p>
                 <p id="featuredAcclaim" class="text-xs font-semibold mt-1" style="color: var(--accent);">
@@ -4559,23 +4581,43 @@
     }
 
     const READING_GUIDES = [
-      { key: 'cozy-mystery', label: '🔍 Cozy Mysteries', url: '/cozy-mystery-books.html', dials: [90, 64, 46, 44], type: 'niche' },
-      { key: 'nonfiction', label: '📚 Nonfiction', url: '/best-nonfiction-books.html', dials: [60, 48, 82, 20], type: 'niche' },
-      { key: 'rainy', label: '🍂 Rainy Day Reads', url: '/rainy-day-reads.html', dials: [88, 62, 74, 56], type: 'season', season: 'autumn' },
-      { key: 'book-club', label: '💬 Book Club Picks', url: '/book-club-picks.html', dials: [72, 54, 74, 58], type: 'niche' },
-      { key: 'ya', label: '🌟 Young Adult (YA)', url: '/young-adult-books.html', dials: [68, 74, 86, 72], type: 'niche' },
-      { key: 'slow-burn-romance', label: '🌹 Slow-Burn Romance', url: '/slow-burn-romance-books.html', dials: [84, 36, 62, 94], type: 'niche' },
-      { key: 'twisty-thrillers', label: '⚡ Twisty Thrillers', url: '/twisty-thriller-books.html', dials: [38, 95, 32, 24], type: 'niche' },
-      { key: 'nf-psychology', label: '🧠 Psychology & Mindset', url: '/books-for-anxiety-and-mindset.html', dials: [68, 48, 84, 28], type: 'niche' },
-      { key: 'translated-healing', label: '🍵 Translated Healing', url: '/translated-healing-books.html', dials: [95, 18, 72, 48], type: 'niche' }
+      { key: 'cozy-mystery', label: 'Cozy Mysteries', url: '/cozy-mystery-books.html', dials: [90, 64, 46, 44], type: 'niche' },
+      { key: 'nonfiction', label: 'Nonfiction', url: '/best-nonfiction-books.html', dials: [60, 48, 82, 20], type: 'niche' },
+      { key: 'rainy', label: 'Rainy Day Reads', url: '/rainy-day-reads.html', dials: [88, 62, 74, 56], type: 'season', season: 'autumn' },
+      { key: 'book-club', label: 'Book Club Picks', url: '/book-club-picks.html', dials: [72, 54, 74, 58], type: 'niche' },
+      { key: 'ya', label: 'Young Adult (YA)', url: '/young-adult-books.html', dials: [68, 74, 86, 72], type: 'niche' },
+      { key: 'slow-burn-romance', label: 'Slow-Burn Romance', url: '/slow-burn-romance-books.html', dials: [84, 36, 62, 94], type: 'niche' },
+      { key: 'twisty-thrillers', label: 'Twisty Thrillers', url: '/twisty-thriller-books.html', dials: [38, 95, 32, 24], type: 'niche' },
+      { key: 'nf-psychology', label: 'Psychology & Mindset', url: '/books-for-anxiety-and-mindset.html', dials: [68, 48, 84, 28], type: 'niche' },
+      { key: 'translated-healing', label: 'Translated Healing', url: '/translated-healing-books.html', dials: [95, 18, 72, 48], type: 'niche' }
     ];
+
+    function switchCategoryTab(tab) {
+      ['fiction', 'nonfiction', 'seasonal'].forEach(t => {
+        const panel = document.getElementById(`catPanel-${t}`);
+        const btn = document.getElementById(`catTab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          if (t === tab) {
+            btn.style.background = 'var(--accent)';
+            btn.style.color = 'var(--accent-ink)';
+          } else {
+            btn.style.background = 'transparent';
+            btn.style.color = 'var(--text-muted)';
+          }
+        }
+      });
+    }
 
     function applySyncedGuide(key) {
       const g = READING_GUIDES.find(item => item.key === key);
       if (!g) return;
       if (g.type === 'season') {
+        switchCategoryTab('seasonal');
         applySeasonalPreset(g.season);
       } else {
+        if (g.key === 'nonfiction' || g.key.startsWith('nf-')) switchCategoryTab('nonfiction');
+        else switchCategoryTab('fiction');
         selectSubNiche(g.key);
       }
     }
@@ -4615,7 +4657,7 @@
           const styleStr = isActive
             ? 'background: var(--accent); color: var(--accent-ink);'
             : 'background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-soft);';
-          return `<span class="inline-flex w-full sm:w-auto items-center justify-between rounded-xl overflow-hidden text-[11px] font-semibold" style="${styleStr}">
+          return `<span class="inline-flex w-full sm:w-auto items-center justify-between rounded-xl overflow-hidden text-[11px] font-medium" style="${styleStr}">
             <button onclick="applySyncedGuide('${g.key}')" class="px-2.5 py-1.5 sm:py-1 text-left flex-1 hover:opacity-85 transition">${g.label}</button>
             <a href="${g.url}" title="Open ${g.label} Guide Page" class="px-2 py-1.5 sm:py-1 opacity-75 hover:opacity-100 border-l border-current/20">↗</a>
           </span>`;
@@ -4623,6 +4665,7 @@
       }
     }
 
+    window.switchCategoryTab = switchCategoryTab;
     window.applySyncedGuide = applySyncedGuide;
     window.selectDailyPick = selectDailyPick;
     window.applySeasonalPreset = applySeasonalPreset;
