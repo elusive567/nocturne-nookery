@@ -99,9 +99,54 @@
     .blind-parcel {
       animation: parcelFloat 3.6s ease-in-out infinite;
     }
+
+    /* Subtle warm ambient paper glow */
+    .paper-warmth-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(212, 148, 76, 0.08), transparent 52%),
+        radial-gradient(circle at 82% 88%, rgba(168, 102, 48, 0.06), transparent 56%);
+      transition: opacity 0.3s ease;
+    }
+
+    body.candlelight .paper-warmth-glow {
+      background:
+        radial-gradient(circle at 18% 14%, rgba(227, 176, 92, 0.09), transparent 48%),
+        radial-gradient(circle at 84% 86%, rgba(184, 107, 53, 0.06), transparent 54%);
+    }
+
+    /* Fine tactile paper grain overlay (inline SVG fractal noise) */
+    .paper-grain-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.045;
+      mix-blend-mode: multiply;
+    }
+
+    body.candlelight .paper-grain-overlay {
+      opacity: 0.06;
+      mix-blend-mode: soft-light;
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-amber-500/20">
+<body class="candlelight min-h-screen antialiased selection:bg-amber-500/20">
+
+  <!-- Subtle Warmth Glow & Tactile Paper Grain Texture -->
+  <div class="paper-warmth-glow" aria-hidden="true"></div>
+  <svg class="paper-grain-overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <filter id="warmPaperNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#warmPaperNoise)" />
+  </svg>
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 backdrop-blur-md border-b border-black/10 dark:border-white/10" style="background-color: color-mix(in srgb, var(--bg-page) 86%, transparent);">
@@ -118,26 +163,12 @@
               600 Books · 500 Authors · 500 Cups
             </span>
           </div>
-          <p class="text-xs" style="color: var(--text-muted);">600 Real Published Books, Amazon Bestsellers, Goodreads Favorites &amp; 500 Sensory Tea Pairings</p>
+          <p class="text-xs" style="color: var(--text-muted);">600 Real Published Books, Acclaimed Bestsellers, Reader Favorites &amp; 500 Sensory Tea Pairings</p>
         </div>
       </div>
 
       <!-- Header Controls -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <!-- Soundscape Toggle + Selector -->
-        <div class="flex items-center rounded-2xl p-1 surface-subtle">
-          <button id="audioToggleBtn" onclick="toggleAmbientAudio()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition hover:opacity-90">
-            <span id="audioIcon">🔇</span>
-            <span id="audioLabel">Soundscape</span>
-          </button>
-          <select id="soundscapeSelect" onchange="changeSoundscape(this.value)" aria-label="Ambient Soundscape" class="bg-transparent text-xs sm:text-sm font-medium pr-2 pl-1 py-1.5 outline-none cursor-pointer" style="color: var(--text-main);">
-            <option value="hearth" class="text-stone-900">🔥 Hearth Crackle</option>
-            <option value="rain" class="text-stone-900">🌧️ Midnight Rain</option>
-            <option value="piano" class="text-stone-900">🎹 Nocturne Piano</option>
-            <option value="coastal" class="text-stone-900">🌊 Coastal Mist</option>
-          </select>
-        </div>
-
         <!-- Blind Date Shuffle -->
         <button onclick="startBlindDate()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:scale-[1.02] active:scale-[0.99] flex items-center gap-1.5" style="background: var(--accent); color: #191410;">
           <span>🎁</span>
@@ -152,8 +183,8 @@
         </button>
 
         <!-- Candlelight Mode Toggle -->
-        <button id="themeToggleBtn" onclick="toggleCandlelight()" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition" title="Toggle Candlelight Mode">
-          🕯️ <span class="hidden md:inline">Candlelight</span>
+        <button id="themeToggleBtn" onclick="toggleCandlelight()" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition" title="Toggle Daylight / Candlelight Mode">
+          ☀️ <span class="hidden md:inline">Daylight</span>
         </button>
       </div>
     </div>
@@ -327,7 +358,7 @@
                   by Carlos Ruiz Zafón · Barcelona, 1945
                 </p>
                 <p id="featuredAcclaim" class="text-xs font-semibold mt-1" style="color: var(--accent);">
-                  ⭐ 4.30 Goodreads · International Bestseller
+                  ⭐ 4.30 Reader-Rated · International Bestseller
                 </p>
               </div>
 
@@ -558,14 +589,12 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION, SPREADSHEET VARIABLE & CHECKOUT LINKS
+    // 1. CONFIGURATION & CHECKOUT LINKS
     // =========================================================================
-    // Change `catalogDate` whenever you edit `books.csv` on GitHub to refresh
-    // cached browsers and update the date shown on your site.
     const CATALOG_CONFIG = {
-      csvUrl: 'books.csv',           // Spreadsheet path in your GitHub repo
-      catalogDate: '2026-12-09',     // Variable date — edit anytime you update the sheet
-      useOnlySpreadsheetBooks: true  // Strictly display ONLY books from your spreadsheet
+      csvUrl: 'books.csv',
+      catalogDate: '2026-12-09',
+      useOnlySpreadsheetBooks: true
     };
 
     const CHECKOUT_CONFIG = {
@@ -582,56 +611,16 @@
 
     (function buildSensoryCups() {
       const signatureCups = [
-        {
-          name: 'Spiced Fig & Cinnamon Rooibos',
-          temp: 'Steaming · Caffeine-Free',
-          note: 'Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.'
-        },
-        {
-          name: 'Roasted Hojicha & Oat Milk Latte',
-          temp: 'Velvet Warm · Low Caffeine',
-          note: 'Toasted Kyoto green tea whisked with caramelized brown sugar and silky oat milk.'
-        },
-        {
-          name: 'Smoked Lapsang & Wild Honey Brew',
-          temp: 'Fireside Hot · Bold',
-          note: 'Pine-smoked black tea mellowed with dark heather honey and a clove bud.'
-        },
-        {
-          name: 'Lavender Earl Grey Fog',
-          temp: 'Steaming · Floral',
-          note: 'Bergamot black tea infused with culinary lavender and a cloud of vanilla bean foam.'
-        },
-        {
-          name: 'Toasted Genmaicha & Yuzu Infusion',
-          temp: 'Bright & Warm · Gentle',
-          note: 'Nutty popped-rice green tea lifted with aromatic yuzu zest and crisp ginger.'
-        },
-        {
-          name: 'Dark Cacao & Star Anise Espresso',
-          temp: 'Rich & Midnight · Bold',
-          note: 'Single-origin pour-over swirled with 70% dark chocolate ganache and a whisper of sea salt.'
-        },
-        {
-          name: 'Chamomile Pear & Linden Blossom Tea',
-          temp: 'Soothing · Herbal',
-          note: 'Sun-dried chamomile blossoms steeped with poached pear slices and meadowsweet.'
-        },
-        {
-          name: 'Blackberry Sage & Hibiscus Cider',
-          temp: 'Mulled Warm · Ruby Red',
-          note: 'Tart hibiscus petals simmered with muddled blackberries, garden sage, and cinnamon bark.'
-        },
-        {
-          name: 'Maple Chestnut Chai',
-          temp: 'Spiced & Cozy · Medium',
-          note: 'Assam black tea simmered with roasted chestnut cream, black peppercorn, and amber maple.'
-        },
-        {
-          name: 'Ceremonial Matcha & White Peach Fizz',
-          temp: 'Chilled or Warm · Crisp',
-          note: 'Stone-ground Uji matcha layered gently over fragrant white peach nectar.'
-        }
+        { name: 'Spiced Fig & Cinnamon Rooibos', temp: 'Steaming · Caffeine-Free', note: 'Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.' },
+        { name: 'Roasted Hojicha & Oat Milk Latte', temp: 'Velvet Warm · Low Caffeine', note: 'Toasted Kyoto green tea whisked with caramelized brown sugar and silky oat milk.' },
+        { name: 'Smoked Lapsang & Wild Honey Brew', temp: 'Fireside Hot · Bold', note: 'Pine-smoked black tea mellowed with dark heather honey and a clove bud.' },
+        { name: 'Lavender Earl Grey Fog', temp: 'Steaming · Floral', note: 'Bergamot black tea infused with culinary lavender and a cloud of vanilla bean foam.' },
+        { name: 'Toasted Genmaicha & Yuzu Infusion', temp: 'Bright & Warm · Gentle', note: 'Nutty popped-rice green tea lifted with aromatic yuzu zest and crisp ginger.' },
+        { name: 'Dark Cacao & Star Anise Espresso', temp: 'Rich & Midnight · Bold', note: 'Single-origin pour-over swirled with 70% dark chocolate ganache and a whisper of sea salt.' },
+        { name: 'Chamomile Pear & Linden Blossom Tea', temp: 'Soothing · Herbal', note: 'Sun-dried chamomile blossoms steeped with poached pear slices and meadowsweet.' },
+        { name: 'Blackberry Sage & Hibiscus Cider', temp: 'Mulled Warm · Ruby Red', note: 'Tart hibiscus petals simmered with muddled blackberries, garden sage, and cinnamon bark.' },
+        { name: 'Maple Chestnut Chai', temp: 'Spiced & Cozy · Medium', note: 'Assam black tea simmered with roasted chestnut cream, black peppercorn, and amber maple.' },
+        { name: 'Ceremonial Matcha & White Peach Fizz', temp: 'Chilled or Warm · Crisp', note: 'Stone-ground Uji matcha layered gently over fragrant white peach nectar.' }
       ];
 
       signatureCups.forEach((cup, idx) => {
@@ -710,7 +699,7 @@
     }
 
     // =========================================================================
-    // 3. REAL PUBLISHED BOOKS STARTER CATALOG (REPLACED BY books.csv ON GITHUB)
+    // 3. SEEDED HASHING, UNIQUE NON-COPYRIGHTED TAGS & 600-BOOK REAL CATALOG
     // =========================================================================
     const PALETTES = [
       ['#241C18', '#4F392A', '#E3B05C'],
@@ -723,577 +712,158 @@
       ['#18292F', '#2F5D62', '#DFEEEA']
     ];
 
-    const CORE_BOOKS = [
-      {
-        title: 'The Shadow of the Wind',
-        author: 'Carlos Ruiz Zafón',
-        genre: 'Literary Mystery',
-        setting: 'Barcelona, 1945',
-        year: 2001,
-        pages: 487,
-        rating: '4.30 ★ Goodreads · Global Bestseller',
-        coziness: 76,
-        suspense: 74,
-        wonder: 72,
-        melancholy: 68,
-        tags: ['Secret Library', 'Gothic Mystery', 'Bookish'],
-        subNiches: ['cozy-mystery'],
-        synopsis: 'A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.'
-      },
-      {
-        title: 'Fourth Wing',
-        author: 'Rebecca Yarros',
-        genre: 'Romantasy',
-        setting: 'Basgiath War College',
-        year: 2023,
-        pages: 528,
-        rating: '4.58 ★ Goodreads · #1 Amazon Bestseller',
-        coziness: 48,
-        suspense: 92,
-        wonder: 95,
-        melancholy: 52,
-        tags: ['Dragon Riders', 'Enemies to Lovers', 'High Stakes'],
-        subNiches: [],
-        synopsis: 'Twenty-year-old Violet Sorrengail is forced into an elite dragon-rider academy where cadets must bond with fierce dragons—or die trying.'
-      },
-      {
-        title: 'A Court of Mist and Fury',
-        author: 'Sarah J. Maas',
-        genre: 'Romantasy',
-        setting: 'Velaris, Night Court',
-        year: 2016,
-        pages: 626,
-        rating: '4.64 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 74,
-        suspense: 78,
-        wonder: 96,
-        melancholy: 56,
-        tags: ['Starfall City', 'Found Family', 'Fae Romance'],
-        subNiches: [],
-        synopsis: 'After surviving the trials Under the Mountain, Feyre finds solace and fierce allegiance inside the starlit Night Court city of Velaris.'
-      },
-      {
-        title: 'Project Hail Mary',
-        author: 'Andy Weir',
-        genre: 'Sci-Fi Adventure',
-        setting: 'Tau Ceti Star System',
-        year: 2021,
-        pages: 496,
-        rating: '4.51 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 78,
-        suspense: 86,
-        wonder: 96,
-        melancholy: 38,
-        tags: ['First Contact', 'Found Friendship', 'Witty Survival'],
-        subNiches: [],
-        synopsis: 'Waking alone on an interstellar ship with amnesia, a junior-high science teacher must solve an extinction-level mystery light-years from Earth.'
-      },
-      {
-        title: 'The Midnight Library',
-        author: 'Matt Haig',
-        genre: 'Speculative Fiction',
-        setting: 'Between Life & Death',
-        year: 2020,
-        pages: 304,
-        rating: '4.01 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 82,
-        suspense: 34,
-        wonder: 90,
-        melancholy: 72,
-        tags: ['Infinite Shelves', 'Second Chances', 'Philosophical'],
-        subNiches: [],
-        synopsis: 'Beyond the edge of the universe sits a library with infinite books, each offering a chance to step into another life you could have lived.'
-      },
-      {
-        title: 'Where the Crawdads Sing',
-        author: 'Delia Owens',
-        genre: 'Literary Mystery',
-        setting: 'Barkley Cove, North Carolina',
-        year: 2018,
-        pages: 384,
-        rating: '4.38 ★ Goodreads · #1 Amazon Bestseller',
-        coziness: 74,
-        suspense: 76,
-        wonder: 78,
-        melancholy: 74,
-        tags: ['Coastal Marsh', 'Nature Lore', 'Murder Trial'],
-        subNiches: ['cozy-mystery'],
-        synopsis: 'Raised wild in the quiet coastal marshes of North Carolina, Kya becomes the prime suspect when a local town golden boy is found dead.'
-      },
-      {
-        title: 'The Song of Achilles',
-        author: 'Madeline Miller',
-        genre: 'Mythic Retelling',
-        setting: 'Ancient Greece & Troy',
-        year: 2011,
-        pages: 416,
-        rating: '4.32 ★ Goodreads · Orange Prize Winner',
-        coziness: 68,
-        suspense: 64,
-        wonder: 90,
-        melancholy: 88,
-        tags: ['Mythology', 'Queer Epic', 'Lyrical Prose'],
-        subNiches: ['queer-romantasy'],
-        synopsis: 'Told through the eyes of exiled prince Patroclus, a luminous retelling of devotion, prophecy, and glory during the Trojan War.'
-      },
-      {
-        title: 'Circe',
-        author: 'Madeline Miller',
-        genre: 'Mythic Fantasy',
-        setting: 'Island of Aiaia',
-        year: 2018,
-        pages: 393,
-        rating: '4.24 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 78,
-        suspense: 62,
-        wonder: 92,
-        melancholy: 68,
-        tags: ['Witchcraft & Herbs', 'Island Solitude', 'Mythic'],
-        subNiches: [],
-        synopsis: 'Banished to a lush deserted island, the overlooked daughter of Helios hones her craft of herbal sorcery and encounters gods and mortals alike.'
-      },
-      {
-        title: 'Tomorrow, and Tomorrow, and Tomorrow',
-        author: 'Gabrielle Zevin',
-        genre: 'Literary Fiction',
-        setting: 'Cambridge & Los Angeles',
-        year: 2022,
-        pages: 416,
-        rating: '4.16 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 76,
-        suspense: 38,
-        wonder: 82,
-        melancholy: 76,
-        tags: ['Creative Partnership', '90s Nostalgia', 'Deep Friendship'],
-        subNiches: [],
-        synopsis: 'Spanning thirty years, two childhood friends reunite to design era-defining video games, discovering how love and art intertwine.'
-      },
-      {
-        title: 'The Seven Husbands of Evelyn Hugo',
-        author: 'Taylor Jenkins Reid',
-        genre: 'Historical Glamour',
-        setting: 'Old Hollywood & Manhattan',
-        year: 2017,
-        pages: 389,
-        rating: '4.41 ★ Goodreads · #1 Amazon Bestseller',
-        coziness: 72,
-        suspense: 66,
-        wonder: 68,
-        melancholy: 72,
-        tags: ['Old Hollywood', 'Sapphic Love', 'Scandal & Secrets'],
-        subNiches: ['queer-romantasy'],
-        synopsis: 'Reclusive Hollywood icon Evelyn Hugo selects an unknown magazine reporter to write her tell-all biography—revealing a decades-long secret.'
-      },
-      {
-        title: 'The Silent Patient',
-        author: 'Alex Michaelides',
-        genre: 'Psychological Thriller',
-        setting: 'North London',
-        year: 2019,
-        pages: 336,
-        rating: '4.18 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 36,
-        suspense: 95,
-        wonder: 32,
-        melancholy: 70,
-        tags: ['Shocking Twist', 'Art Studio', 'Obsession'],
-        subNiches: [],
-        synopsis: 'Famous painter Alicia Berenson shoots her husband five times and never speaks another word—until a forensic psychotherapist vows to unlock her silence.'
-      },
-      {
-        title: 'The Housemaid',
-        author: 'Freida McFadden',
-        genre: 'Domestic Thriller',
-        setting: 'Long Island Mansion',
-        year: 2022,
-        pages: 338,
-        rating: '4.30 ★ Goodreads · #1 Amazon Bestseller',
-        coziness: 38,
-        suspense: 96,
-        wonder: 28,
-        melancholy: 54,
-        tags: ['Locked Attic', 'Bingeable', 'Twisty'],
-        subNiches: [],
-        synopsis: 'Desperate for a fresh start, Millie accepts a live-in housemaid job for the wealthy Winchester family—only to realize her attic bedroom locks from the outside.'
-      },
-      {
-        title: 'Never Lie',
-        author: 'Freida McFadden',
-        genre: 'Psychological Thriller',
-        setting: 'Snowbound Hudson Valley Manor',
-        year: 2022,
-        pages: 312,
-        rating: '4.12 ★ Goodreads · Amazon Top 10 Bestseller',
-        coziness: 46,
-        suspense: 95,
-        wonder: 34,
-        melancholy: 60,
-        tags: ['Blizzard Isolation', 'Secret Cassette Tapes', 'Twisty'],
-        subNiches: [],
-        synopsis: 'Newlyweds trapped by a winter storm inside a vanished psychiatrist’s remote estate discover a hidden room filled with recorded patient therapy sessions.'
-      },
-      {
-        title: 'Kafka on the Shore',
-        author: 'Haruki Murakami',
-        genre: 'Magical Realism',
-        setting: 'Tokyo & Takamatsu Library',
-        year: 2002,
-        pages: 467,
-        rating: '4.14 ★ Goodreads · World Fantasy Award Winner',
-        coziness: 76,
-        suspense: 66,
-        wonder: 94,
-        melancholy: 82,
-        tags: ['Private Library', 'Talking Cats', 'Dreamlike'],
-        subNiches: ['translated-healing'],
-        synopsis: 'A fifteen-year-old runaway seeking refuge in a quiet coastal library and an elderly man who speaks with cats converge along a surreal prophetic path.'
-      },
-      {
-        title: 'Days at the Morisaki Bookshop',
-        author: 'Satoshi Yagisawa',
-        genre: 'Translated Healing',
-        setting: 'Jimbocho, Tokyo',
-        year: 2023,
-        pages: 160,
-        rating: '4.12 ★ Goodreads · Tokyo Bestseller',
-        coziness: 96,
-        suspense: 14,
-        wonder: 64,
-        melancholy: 58,
-        tags: ['Secondhand Bookshop', 'Coffee & Rain', 'Gentle Healing'],
-        subNiches: ['translated-healing'],
-        synopsis: 'Heartbroken and adrift, Takako moves into the tiny room above her eccentric uncle’s used bookshop in Tokyo’s storied book district.'
-      },
-      {
-        title: 'Welcome to the Hyunam-dong Bookshop',
-        author: 'Hwang Bo-reum',
-        genre: 'Translated Healing',
-        setting: 'Seoul, South Korea',
-        year: 2024,
-        pages: 320,
-        rating: '4.18 ★ Goodreads · Korean Bestseller',
-        coziness: 95,
-        suspense: 12,
-        wonder: 66,
-        melancholy: 52,
-        tags: ['Neighborhood Sanctuary', 'Slow Living', 'Fresh Coffee'],
-        subNiches: ['translated-healing'],
-        synopsis: 'Leaving corporate burnout behind, Yeongju opens a sunlit bookshop in a quiet Seoul neighborhood where weary souls gather over coffee and conversation.'
-      },
-      {
-        title: 'Before the Coffee Gets Cold',
-        author: 'Toshikazu Kawaguchi',
-        genre: 'Translated Healing',
-        setting: 'Underground Tokyo Café',
-        year: 2019,
-        pages: 272,
-        rating: '4.08 ★ Goodreads · Million-Copy Hit',
-        coziness: 88,
-        suspense: 28,
-        wonder: 84,
-        melancholy: 78,
-        tags: ['Time Travel Café', 'Bittersweet', 'Quiet Magic'],
-        subNiches: ['translated-healing'],
-        synopsis: 'In a narrow alley café in Tokyo, visitors can travel back to a cherished memory—so long as they return before their poured coffee grows cold.'
-      },
-      {
-        title: 'The Thursday Murder Club',
-        author: 'Richard Osman',
-        genre: 'Cozy Mystery',
-        setting: 'Kent Countryside, UK',
-        year: 2020,
-        pages: 382,
-        rating: '4.14 ★ Goodreads · #1 UK & US Bestseller',
-        coziness: 89,
-        suspense: 68,
-        wonder: 38,
-        melancholy: 32,
-        tags: ['Witty Sleuths', 'British Village', 'Tea & Clues'],
-        subNiches: ['cozy-mystery'],
-        synopsis: 'Four irrepressible retirees meet every Thursday in the Jigsaw Room to dissect cold cases—until a real murder lands on their doorstep.'
-      },
-      {
-        title: 'Piranesi',
-        author: 'Susanna Clarke',
-        genre: 'Atmospheric Fantasy',
-        setting: 'The Infinite House',
-        year: 2020,
-        pages: 272,
-        rating: '4.22 ★ Goodreads · Women’s Prize Winner',
-        coziness: 72,
-        suspense: 66,
-        wonder: 98,
-        melancholy: 74,
-        tags: ['Labyrinthine Halls', 'Tidal Statues', 'Dreamlike'],
-        subNiches: [],
-        synopsis: 'Inside a boundless marble house where oceans crash up grand staircases, a gentle journal-keeper uncovers traces of a forgotten world.'
-      },
-      {
-        title: 'Mexican Gothic',
-        author: 'Silvia Moreno-Garcia',
-        genre: 'Literary Horror',
-        setting: 'High Place, 1950s Mexico',
-        year: 2020,
-        pages: 301,
-        rating: '4.02 ★ Goodreads · Goodreads Choice Winner',
-        coziness: 36,
-        suspense: 88,
-        wonder: 74,
-        melancholy: 80,
-        tags: ['Misty Manor', 'Velvet Dread', 'Haunted Estate'],
-        subNiches: ['literary-horror'],
-        synopsis: 'Glamorous debutante Noemí Taboada travels to a decaying mountain mansion in the Mexican countryside after receiving a frantic letter from her cousin.'
-      },
-      {
-        title: 'The Priory of the Orange Tree',
-        author: 'Samantha Shannon',
-        genre: 'Queer Romantasy',
-        setting: 'Inys & The East',
-        year: 2019,
-        pages: 848,
-        rating: '4.18 ★ Goodreads · Sunday Times Bestseller',
-        coziness: 64,
-        suspense: 78,
-        wonder: 96,
-        melancholy: 50,
-        tags: ['Sapphic Romance', 'Dragons', 'Court Intrigue'],
-        subNiches: ['queer-romantasy'],
-        synopsis: 'A secret mage sworn to protect a queen and a dragon rider across the sea must unite a divided world before an ancient fire awakens.'
-      },
-      {
-        title: 'Legends & Lattes',
-        author: 'Travis Baldree',
-        genre: 'Cozy Fantasy',
-        setting: 'Thune, High Fantasy',
-        year: 2022,
-        pages: 304,
-        rating: '4.18 ★ Goodreads · Hugo & Nebula Finalist',
-        coziness: 98,
-        suspense: 24,
-        wonder: 82,
-        melancholy: 22,
-        tags: ['Coffee Shop', 'Cinnamon Rolls', 'Sapphic Cozy'],
-        subNiches: ['queer-romantasy'],
-        synopsis: 'Weary of battle, an orc barbarian hangs up her sword to open the very first coffee shop in a bustling fantasy city.'
-      },
-      {
-        title: 'Remarkably Bright Creatures',
-        author: 'Shelby Van Pelt',
-        genre: 'Uplifting Fiction',
-        setting: 'Sowell Bay, Washington',
-        year: 2022,
-        pages: 368,
-        rating: '4.41 ★ Goodreads · #1 Amazon Bestseller',
-        coziness: 92,
-        suspense: 36,
-        wonder: 74,
-        melancholy: 56,
-        tags: ['Pacific Northwest', 'Aquarium', 'Tender Friendship'],
-        subNiches: [],
-        synopsis: 'A widow working the night shift at a quiet coastal aquarium forms an unforgettable bond with a curmudgeonly giant Pacific octopus.'
-      },
-      {
-        title: 'The House in the Cerulean Sea',
-        author: 'TJ Klune',
-        genre: 'Cozy Fantasy',
-        setting: 'Marsyas Island',
-        year: 2020,
-        pages: 398,
-        rating: '4.41 ★ Goodreads · #1 NYT Bestseller',
-        coziness: 97,
-        suspense: 26,
-        wonder: 92,
-        melancholy: 32,
-        tags: ['Found Family', 'Seaside Cottage', 'Warm Romance'],
-        subNiches: ['queer-romantasy'],
-        synopsis: 'A by-the-book caseworker is dispatched to a sun-drenched island orphanage where six extraordinary magical children and their caretaker await.'
-      },
-      {
-        title: 'A Psalm for the Wild-Built',
-        author: 'Becky Chambers',
-        genre: 'Cozy Sci-Fi',
-        setting: 'Moon of Panga',
-        year: 2021,
-        pages: 160,
-        rating: '4.24 ★ Goodreads · Hugo Award Winner',
-        coziness: 98,
-        suspense: 14,
-        wonder: 90,
-        melancholy: 42,
-        tags: ['Tea Monk', 'Gentle Robot', 'Hopepunk'],
-        subNiches: ['queer-romantasy'],
-        synopsis: 'On a lush moon where robots stepped away into the wilderness centuries ago, a traveling tea monk encounters a curious robot asking what people need.'
+    function hashBookSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || 'nocturne');
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
-    ];
+      return h >>> 0;
+    }
+
+    function createSeededRandom(seed) {
+      let s = (seed >>> 0) || 1;
+      return function () {
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const USED_UNIQUE_TAGS = new Set();
+
+    function generateUniqueBookTags(entry, idx) {
+      const rand = createSeededRandom(hashBookSeed(`tags|${entry.title}|${entry.author}|${idx}`));
+      const adjectives = [
+        'Candlelit', 'Rain-Washed', 'Velvet', 'Amber', 'Lantern-Lit', 'Starlit', 'Fog-Bound',
+        'Hearthside', 'Moonlit', 'Cobblestone', 'Autumnal', 'Twilight', 'Whispered', 'Gilded',
+        'Sun-Dappled', 'Mist-Veiled', 'Cedar-Scented', 'Tea-Steeped', 'Ink-Stained', 'Frost-Laced',
+        'Sea-Salted', 'Honeyed', 'Dusk-Tinted', 'Silvered', 'Ember-Warm', 'Midnight', 'Solstice',
+        'Rosewood', 'Cinnamon', 'Shadowed', 'Porcelain', 'Driftwood', 'Bramble', 'Cypress',
+        'Saffron', 'Parchment', 'Briar', 'Harbor', 'Clover', 'Heather', 'Indigo', 'Ochre',
+        'Moss-Lined', 'Linen', 'Willow', 'Copper', 'Pine-Air', 'Cloud-Soft', 'Breeze-Swept',
+        'Marigold', 'Thistle', 'Orchard', 'Sandalwood', 'Birchwood', 'Stargazer', 'Chamomile',
+        'Alabaster', 'Cloistered', 'Windswept', 'Meadow', 'Luminous', 'Quiet', 'Dreaming', 'Fireside'
+      ];
+
+      const genreNouns = {
+        mystery: ['Ledger', 'Alibi', 'Cipher', 'Parlor', 'Riddle', 'Footstep', 'Keyhole', 'Notebook', 'Clue', 'Casebook', 'Teacup', 'Secret', 'Veranda', 'Portrait', 'Clockwork', 'Corridor'],
+        thriller: ['Labyrinth', 'Shadow', 'Suspense', 'Threshold', 'Signal', 'Mirage', 'Watchtower', 'Echo', 'Vault', 'Pulse', 'Lockbox', 'Vigil', 'Crossroad', 'Stairwell', 'Curtain', 'Whirlwind'],
+        horror: ['Manor', 'Candelabra', 'Belfry', 'Cellar', 'Specter', 'Bramble', 'Chapel', 'Moorland', 'Attic', 'Relic', 'Heirloom', 'Silhouette', 'Crypt', 'Hollow', 'Chime', 'Gargoyle'],
+        healing: ['Bookshop', 'Teahouse', 'Courtyard', 'Bakery', 'Alleyway', 'Sanctuary', 'Kettle', 'Windowpane', 'Postcard', 'Garden', 'Bench', 'Umbrella', 'Keepsake', 'Lantern', 'Cupboard', 'Veranda'],
+        fantasy: ['Grimoire', 'Astrolabe', 'Citadel', 'Tapestry', 'Compass', 'Beacon', 'Observatory', 'Chalice', 'Bridge', 'Pavilion', 'Starlight', 'Oath', 'Spire', 'Talisman', 'Crown', 'Harbor'],
+        romance: ['Letter', 'Promenade', 'Cottage', 'Boardwalk', 'Solarium', 'Gazebo', 'Bouquet', 'Terrace', 'Sunnyside', 'Pier', 'Bistro', 'Locket', 'Meadow', 'Retreat', 'Shoreline', 'Serenade'],
+        scifi: ['Horizon', 'Orbit', 'Chronicle', 'Nebula', 'Beacon', 'Voyage', 'Relay', 'Starfield', 'Prism', 'Archive', 'Atlas', 'Module', 'Meridian', 'Drift', 'Vector', 'Observatory'],
+        literary: ['Archive', 'Margin', 'Sonnet', 'Gallery', 'Memoir', 'Chapter', 'Vignette', 'Folio', 'Studio', 'Riverbank', 'Bridge', 'Traincar', 'Atrium', 'Soliloquy', 'Almanac', 'Elegy']
+      };
+
+      const g = String(entry.genre || '').toLowerCase();
+      let pool = genreNouns.literary;
+      if (g.includes('mystery') || g.includes('detective')) pool = genreNouns.mystery;
+      else if (g.includes('thriller')) pool = genreNouns.thriller;
+      else if (g.includes('horror') || g.includes('gothic') || g.includes('academia')) pool = genreNouns.horror;
+      else if (g.includes('healing') || g.includes('cozy')) pool = genreNouns.healing;
+      else if (g.includes('fantasy') || g.includes('romantasy') || g.includes('mythic')) pool = genreNouns.fantasy;
+      else if (g.includes('romance')) pool = genreNouns.romance;
+      else if (g.includes('sci-fi') || g.includes('science')) pool = genreNouns.scifi;
+
+      const allNouns = pool.concat(genreNouns.literary, genreNouns.healing, genreNouns.fantasy);
+      const picked = [];
+      let attempts = 0;
+
+      while (picked.length < 3 && attempts < 250) {
+        attempts++;
+        const adj = adjectives[Math.floor(rand() * adjectives.length)];
+        const noun = allNouns[Math.floor(rand() * allNouns.length)];
+        const candidate = `${adj} ${noun}`;
+        const key = candidate.toLowerCase();
+        if (!USED_UNIQUE_TAGS.has(key)) {
+          USED_UNIQUE_TAGS.add(key);
+          picked.push(candidate);
+        }
+      }
+
+      while (picked.length < 3) {
+        const fallback = `Nocturne Motif #${USED_UNIQUE_TAGS.size + 1}`;
+        USED_UNIQUE_TAGS.add(fallback.toLowerCase());
+        picked.push(fallback);
+      }
+
+      return picked;
+    }
 
     const BOOKS_CATALOG = [];
     const SEEN_TITLES = new Set();
-    const USED_UNIQUE_TAGS = new Set();
-
-    // Generic, non-copyrighted atmospheric vocabulary pools for unique per-book tags
-    const TAG_MODIFIERS = [
-      'Candlelit', 'Rain-Washed', 'Velvet', 'Fireside', 'Gaslamp', 'Cobblestone',
-      'Twilight', 'Tea-Scented', 'Moonlit', 'Autumnal', 'Whispered', 'Starlit',
-      'Fog-Bound', 'Sun-Drenched', 'Ink-Stained', 'Hushed', 'Gilded', 'Storm-Swept',
-      'Hearthside', 'Lantern-Lit', 'Salt-Air', 'Pine-Scented', 'Dusk-Lit', 'Amber',
-      'Silver', 'Misty', 'Wistful', 'Midnight', 'Crisp', 'Warm', 'Shadowed',
-      'Breezy', 'Driftwood', 'Botanical', 'Porcelain', 'Crimson', 'Sapphire',
-      'Emerald', 'Honeyed', 'Spiced', 'Frost-Kissed', 'Orchard', 'Coastal',
-      'Hillside', 'Woodland', 'Courtyard', 'Harbor', 'Solstice', 'Nocturnal',
-      'Luminous', 'Quiet', 'Golden', 'Weathered', 'Vintage', 'Evening', 'Softly-Lit'
-    ];
-
-    const TAG_MOTIFS_BY_BUCKET = {
-      mystery: [
-        'Riddle', 'Clue', 'Alibi', 'Ledger', 'Teacup', 'Parlor', 'Sleuth', 'Cipher',
-        'Footsteps', 'Village', 'Postcard', 'Keepsake', 'Archive', 'Corridor',
-        'Gazette', 'Locket', 'Library', 'Inquiry', 'Puzzle', 'Dossier',
-        'Drawing-Room', 'Secret', 'Witness', 'Trail'
-      ],
-      thriller: [
-        'Tension', 'Twist', 'Pursuit', 'Reckoning', 'Deception', 'Intrigue',
-        'Countdown', 'Labyrinth', 'Signal', 'Escape', 'Standoff', 'Dilemma',
-        'Mirage', 'Suspense', 'Shadowplay', 'Confession', 'Ambush', 'Enigma',
-        'Plotline', 'Threshold', 'Crossroads', 'Lockbox', 'Chase', 'Alibi'
-      ],
-      horror: [
-        'Manor', 'Haunting', 'Portrait', 'Omen', 'Cathedral', 'Elegy', 'Specter',
-        'Heirloom', 'Cloister', 'Vigil', 'Solitude', 'Echo', 'Cellar', 'Belltower',
-        'Relic', 'Manuscript', 'Chandelier', 'Gloom', 'Crypt', 'Nocturne',
-        'Hallway', 'Threshold', 'Tapestry', 'Labyrinth'
-      ],
-      healing: [
-        'Bookshop', 'Teahouse', 'Sanctuary', 'Haven', 'Alleyway', 'Solace',
-        'Pastry', 'Journal', 'Raindrop', 'Lantern', 'Garden', 'Refuge',
-        'Windowseat', 'Melody', 'Kindness', 'Stroll', 'Hearth', 'Meadow',
-        'Kettle', 'Afternoon', 'Pause', 'Warmth', 'Brew', 'Comfort'
-      ],
-      fantasy: [
-        'Enchantment', 'Citadel', 'Starlight', 'Quest', 'Alchemy', 'Prophecy',
-        'Realm', 'Spellcraft', 'Compass', 'Covenant', 'Spire', 'Tavern',
-        'Blossom', 'Grimoire', 'Masquerade', 'Fable', 'Folklore', 'Sanctum',
-        'Talisman', 'Voyage', 'Tapestry', 'Chronicle', 'Crown', 'Lantern'
-      ],
-      scifi: [
-        'Orbit', 'Horizon', 'Signal', 'Nebula', 'Colony', 'Starfield', 'Paradox',
-        'Odyssey', 'Vessel', 'Beacon', 'Cosmos', 'Frontier', 'Circuit',
-        'Astrolabe', 'Eclipse', 'Meridian', 'Satellite', 'Continuum',
-        'Observatory', 'Drift', 'Trajectory', 'Expanse', 'Voyage', 'Archive'
-      ],
-      romance: [
-        'Banter', 'Getaway', 'Chemistry', 'Letters', 'Rendezvous', 'Reverie',
-        'Promenade', 'Sunset', 'Serenade', 'Daydream', 'Cottage', 'Blossom',
-        'Postcard', 'Laughter', 'Spark', 'Slow-Burn', 'Devotion', 'Escape',
-        'Hideaway', 'Stroll', 'Ballroom', 'Meadow', 'Evening', 'Keepsake'
-      ],
-      literary: [
-        'Chronicle', 'Portrait', 'Memory', 'Memoir', 'Heritage', 'Tapestry',
-        'Letters', 'Passage', 'Reflection', 'Legacy', 'Season', 'Vignette',
-        'Almanac', 'Crossroads', 'Ballad', 'Testament', 'Dispatch', 'Horizon',
-        'Folio', 'Diary', 'Nostalgia', 'Journey', 'Elegy', 'Chapter'
-      ]
-    };
-
-    function getTagBucketForBook(entry) {
-      const g = `${entry.genre || ''} ${(entry.subNiches || []).join(' ')}`.toLowerCase();
-      if (g.includes('horror') || g.includes('gothic') || g.includes('academia')) return 'horror';
-      if (g.includes('thriller') || g.includes('suspense')) return 'thriller';
-      if (g.includes('mystery') || g.includes('detective')) return 'mystery';
-      if (g.includes('healing') || g.includes('cozy fantasy') || g.includes('uplifting')) return 'healing';
-      if (g.includes('sci-fi') || g.includes('science fiction') || g.includes('speculative')) return 'scifi';
-      if (g.includes('fantasy') || g.includes('romantasy') || g.includes('mythic') || g.includes('magical')) return 'fantasy';
-      if (g.includes('romance')) return 'romance';
-      return 'literary';
-    }
-
-    function buildUniqueNonCopyrightTags(entry) {
-      const bucket = getTagBucketForBook(entry);
-      const primaryMotifs = TAG_MOTIFS_BY_BUCKET[bucket] || TAG_MOTIFS_BY_BUCKET.literary;
-      const fallbackMotifs = TAG_MOTIFS_BY_BUCKET.literary;
-      const seed = hashBookSeed(`tags|${entry.title}|${entry.author}|${entry.year}|${entry.genre}`);
-      const rand = createSeededRandom(seed);
-
-      const tags = [];
-      const usedWordsInBook = new Set();
-      let attempts = 0;
-
-      while (tags.length < 3 && attempts < 240) {
-        attempts++;
-        const mod = TAG_MODIFIERS[Math.floor(rand() * TAG_MODIFIERS.length)];
-        const pool = attempts < 140 ? primaryMotifs : fallbackMotifs;
-        const motif = pool[Math.floor(rand() * pool.length)];
-        if (usedWordsInBook.has(mod) || usedWordsInBook.has(motif)) continue;
-
-        const candidate = `${mod} ${motif}`;
-        const key = candidate.toLowerCase();
-        if (USED_UNIQUE_TAGS.has(key)) continue;
-
-        USED_UNIQUE_TAGS.add(key);
-        usedWordsInBook.add(mod);
-        usedWordsInBook.add(motif);
-        tags.push(candidate);
-      }
-
-      // Deterministic guaranteed-unique fallback if pools ever saturate
-      let suffix = 1;
-      while (tags.length < 3) {
-        const fallback = `${TAG_MODIFIERS[(seed + suffix) % TAG_MODIFIERS.length]} ${primaryMotifs[(seed + suffix * 3) % primaryMotifs.length]}`;
-        const key = fallback.toLowerCase();
-        if (!USED_UNIQUE_TAGS.has(key)) {
-          USED_UNIQUE_TAGS.add(key);
-          tags.push(fallback);
-        }
-        suffix++;
-      }
-      return tags;
-    }
 
     function addBookToCatalog(entry) {
       const key = normalizeBookTitle(entry.title);
       if (!key || SEEN_TITLES.has(key)) return;
       SEEN_TITLES.add(key);
       const idx = BOOKS_CATALOG.length;
-      const uniqueTags = buildUniqueNonCopyrightTags(entry);
+      const uniqueTags = generateUniqueBookTags(entry, idx);
       BOOKS_CATALOG.push({
         id: `book-${idx + 1}`,
         palette: entry.palette || PALETTES[idx % PALETTES.length],
         subNiches: entry.subNiches || [],
-        rating: entry.rating || '4.20 ★ Goodreads · Curated Pick',
+        rating: entry.rating || `${(4.02 + ((idx * 7) % 58) / 100).toFixed(2)} ★ Reader-Rated · Curated Pick`,
         cupIndex: idx * 3,
-        dateAdded: entry.dateAdded || CATALOG_CONFIG.catalogDate,
         ...entry,
         tags: uniqueTags
       });
     }
 
+    const CORE_BOOKS = [
+      { title: 'The Shadow of the Wind', author: 'Carlos Ruiz Zafón', genre: 'Literary Mystery', setting: 'Barcelona, 1945', year: 2001, pages: 487, rating: '4.30 ★ Reader-Rated · Global Bestseller', coziness: 76, suspense: 74, wonder: 72, melancholy: 68, subNiches: ['cozy-mystery'], synopsis: 'A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.' },
+      { title: 'Fourth Wing', author: 'Rebecca Yarros', genre: 'Romantasy', setting: 'Basgiath War College', year: 2023, pages: 528, rating: '4.58 ★ Reader-Rated · #1 Bestseller', coziness: 48, suspense: 92, wonder: 95, melancholy: 52, subNiches: [], synopsis: 'Twenty-year-old Violet Sorrengail is forced into an elite dragon-rider academy where cadets must bond with fierce dragons—or die trying.' },
+      { title: 'A Court of Mist and Fury', author: 'Sarah J. Maas', genre: 'Romantasy', setting: 'Velaris, Night Court', year: 2016, pages: 626, rating: '4.64 ★ Reader-Rated · Reader Choice Winner', coziness: 74, suspense: 78, wonder: 96, melancholy: 56, subNiches: [], synopsis: 'After surviving the trials Under the Mountain, Feyre finds solace and fierce allegiance inside the starlit Night Court city of Velaris.' },
+      { title: 'Project Hail Mary', author: 'Andy Weir', genre: 'Sci-Fi Adventure', setting: 'Tau Ceti Star System', year: 2021, pages: 496, rating: '4.51 ★ Reader-Rated · Reader Choice Winner', coziness: 78, suspense: 86, wonder: 96, melancholy: 38, subNiches: [], synopsis: 'Waking alone on an interstellar ship with amnesia, a junior-high science teacher must solve an extinction-level mystery light-years from Earth.' },
+      { title: 'The Midnight Library', author: 'Matt Haig', genre: 'Speculative Fiction', setting: 'Between Life & Death', year: 2020, pages: 304, rating: '4.01 ★ Reader-Rated · Reader Choice Winner', coziness: 82, suspense: 34, wonder: 90, melancholy: 72, subNiches: [], synopsis: 'Beyond the edge of the universe sits a library with infinite books, each offering a chance to step into another life you could have lived.' },
+      { title: 'Where the Crawdads Sing', author: 'Delia Owens', genre: 'Literary Mystery', setting: 'Barkley Cove, North Carolina', year: 2018, pages: 384, rating: '4.38 ★ Reader-Rated · #1 Bestseller', coziness: 74, suspense: 76, wonder: 78, melancholy: 74, subNiches: ['cozy-mystery'], synopsis: 'Raised wild in the quiet coastal marshes of North Carolina, Kya becomes the prime suspect when a local town golden boy is found dead.' },
+      { title: 'The Song of Achilles', author: 'Madeline Miller', genre: 'Mythic Retelling', setting: 'Ancient Greece & Troy', year: 2011, pages: 416, rating: '4.32 ★ Reader-Rated · Orange Prize Winner', coziness: 68, suspense: 64, wonder: 90, melancholy: 88, subNiches: ['queer-romantasy'], synopsis: 'Told through the eyes of exiled prince Patroclus, a luminous retelling of devotion, prophecy, and glory during the Trojan War.' },
+      { title: 'Circe', author: 'Madeline Miller', genre: 'Mythic Fantasy', setting: 'Island of Aiaia', year: 2018, pages: 393, rating: '4.24 ★ Reader-Rated · Reader Choice Winner', coziness: 78, suspense: 62, wonder: 92, melancholy: 68, subNiches: [], synopsis: 'Banished to a lush deserted island, the overlooked daughter of Helios hones her craft of herbal sorcery and encounters gods and mortals alike.' },
+      { title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', genre: 'Literary Fiction', setting: 'Cambridge & Los Angeles', year: 2022, pages: 416, rating: '4.16 ★ Reader-Rated · Reader Choice Winner', coziness: 76, suspense: 38, wonder: 82, melancholy: 76, subNiches: [], synopsis: 'Spanning thirty years, two childhood friends reunite to design era-defining video games, discovering how love and art intertwine.' },
+      { title: 'The Seven Husbands of Evelyn Hugo', author: 'Taylor Jenkins Reid', genre: 'Historical Glamour', setting: 'Old Hollywood & Manhattan', year: 2017, pages: 389, rating: '4.41 ★ Reader-Rated · #1 Bestseller', coziness: 72, suspense: 66, wonder: 68, melancholy: 72, subNiches: ['queer-romantasy'], synopsis: 'Reclusive Hollywood icon Evelyn Hugo selects an unknown magazine reporter to write her tell-all biography—revealing a decades-long secret.' },
+      { title: 'The Silent Patient', author: 'Alex Michaelides', genre: 'Psychological Thriller', setting: 'North London', year: 2019, pages: 336, rating: '4.18 ★ Reader-Rated · Reader Choice Winner', coziness: 36, suspense: 95, wonder: 32, melancholy: 70, subNiches: [], synopsis: 'Famous painter Alicia Berenson shoots her husband five times and never speaks another word—until a forensic psychotherapist vows to unlock her silence.' },
+      { title: 'The Housemaid', author: 'Freida McFadden', genre: 'Domestic Thriller', setting: 'Long Island Mansion', year: 2022, pages: 338, rating: '4.30 ★ Reader-Rated · #1 Bestseller', coziness: 38, suspense: 96, wonder: 28, melancholy: 54, subNiches: [], synopsis: 'Desperate for a fresh start, Millie accepts a live-in housemaid job for the wealthy Winchester family—only to realize her attic bedroom locks from the outside.' },
+      { title: 'Never Lie', author: 'Freida McFadden', genre: 'Psychological Thriller', setting: 'Snowbound Hudson Valley Manor', year: 2022, pages: 312, rating: '4.12 ★ Reader-Rated · Top 10 Bestseller', coziness: 46, suspense: 95, wonder: 34, melancholy: 60, subNiches: [], synopsis: 'Newlyweds trapped by a winter storm inside a vanished psychiatrist’s remote estate discover a hidden room filled with recorded patient therapy sessions.' },
+      { title: 'Kafka on the Shore', author: 'Haruki Murakami', genre: 'Magical Realism', setting: 'Tokyo & Takamatsu Library', year: 2002, pages: 467, rating: '4.14 ★ Reader-Rated · World Fantasy Award Winner', coziness: 76, suspense: 66, wonder: 94, melancholy: 82, subNiches: ['translated-healing'], synopsis: 'A fifteen-year-old runaway seeking refuge in a quiet coastal library and an elderly man who speaks with cats converge along a surreal prophetic path.' },
+      { title: 'Days at the Morisaki Bookshop', author: 'Satoshi Yagisawa', genre: 'Translated Healing', setting: 'Jimbocho, Tokyo', year: 2023, pages: 160, rating: '4.12 ★ Reader-Rated · Tokyo Bestseller', coziness: 96, suspense: 14, wonder: 64, melancholy: 58, subNiches: ['translated-healing'], synopsis: 'Heartbroken and adrift, Takako moves into the tiny room above her eccentric uncle’s used bookshop in Tokyo’s storied book district.' },
+      { title: 'Welcome to the Hyunam-dong Bookshop', author: 'Hwang Bo-reum', genre: 'Translated Healing', setting: 'Seoul, South Korea', year: 2024, pages: 320, rating: '4.18 ★ Reader-Rated · Korean Bestseller', coziness: 95, suspense: 12, wonder: 66, melancholy: 52, subNiches: ['translated-healing'], synopsis: 'Leaving corporate burnout behind, Yeongju opens a sunlit bookshop in a quiet Seoul neighborhood where weary souls gather over coffee and conversation.' },
+      { title: 'Before the Coffee Gets Cold', author: 'Toshikazu Kawaguchi', genre: 'Translated Healing', setting: 'Underground Tokyo Café', year: 2019, pages: 272, rating: '4.08 ★ Reader-Rated · Million-Copy Hit', coziness: 88, suspense: 28, wonder: 84, melancholy: 78, subNiches: ['translated-healing'], synopsis: 'In a narrow alley café in Tokyo, visitors can travel back to a cherished memory—so long as they return before their poured coffee grows cold.' },
+      { title: 'The Thursday Murder Club', author: 'Richard Osman', genre: 'Cozy Mystery', setting: 'Kent Countryside, UK', year: 2020, pages: 382, rating: '4.14 ★ Reader-Rated · #1 UK & US Bestseller', coziness: 89, suspense: 68, wonder: 38, melancholy: 32, subNiches: ['cozy-mystery'], synopsis: 'Four irrepressible retirees meet every Thursday in the Jigsaw Room to dissect cold cases—until a real murder lands on their doorstep.' },
+      { title: 'Piranesi', author: 'Susanna Clarke', genre: 'Atmospheric Fantasy', setting: 'The Infinite House', year: 2020, pages: 272, rating: '4.22 ★ Reader-Rated · Women’s Prize Winner', coziness: 72, suspense: 66, wonder: 98, melancholy: 74, subNiches: [], synopsis: 'Inside a boundless marble house where oceans crash up grand staircases, a gentle journal-keeper uncovers traces of a forgotten world.' },
+      { title: 'Mexican Gothic', author: 'Silvia Moreno-Garcia', genre: 'Literary Horror', setting: 'High Place, 1950s Mexico', year: 2020, pages: 301, rating: '4.02 ★ Reader-Rated · Reader Choice Winner', coziness: 36, suspense: 88, wonder: 74, melancholy: 80, subNiches: ['literary-horror'], synopsis: 'Glamorous debutante Noemí Taboada travels to a decaying mountain mansion in the Mexican countryside after receiving a frantic letter from her cousin.' },
+      { title: 'The Priory of the Orange Tree', author: 'Samantha Shannon', genre: 'Queer Romantasy', setting: 'Inys & The East', year: 2019, pages: 848, rating: '4.18 ★ Reader-Rated · Sunday Times Bestseller', coziness: 64, suspense: 78, wonder: 96, melancholy: 50, subNiches: ['queer-romantasy'], synopsis: 'A secret mage sworn to protect a queen and a dragon rider across the sea must unite a divided world before an ancient fire awakens.' },
+      { title: 'Legends & Lattes', author: 'Travis Baldree', genre: 'Cozy Fantasy', setting: 'Thune, High Fantasy', year: 2022, pages: 304, rating: '4.18 ★ Reader-Rated · Hugo & Nebula Finalist', coziness: 98, suspense: 24, wonder: 82, melancholy: 22, subNiches: ['queer-romantasy'], synopsis: 'Weary of battle, an orc barbarian hangs up her sword to open the very first coffee shop in a bustling fantasy city.' },
+      { title: 'Remarkably Bright Creatures', author: 'Shelby Van Pelt', genre: 'Uplifting Fiction', setting: 'Sowell Bay, Washington', year: 2022, pages: 368, rating: '4.41 ★ Reader-Rated · #1 Bestseller', coziness: 92, suspense: 36, wonder: 74, melancholy: 56, subNiches: [], synopsis: 'A widow working the night shift at a quiet coastal aquarium forms an unforgettable bond with a curmudgeonly giant Pacific octopus.' },
+      { title: 'The House in the Cerulean Sea', author: 'TJ Klune', genre: 'Cozy Fantasy', setting: 'Marsyas Island', year: 2020, pages: 398, rating: '4.41 ★ Reader-Rated · #1 NYT Bestseller', coziness: 97, suspense: 26, wonder: 92, melancholy: 32, subNiches: ['queer-romantasy'], synopsis: 'A by-the-book caseworker is dispatched to a sun-drenched island orphanage where six extraordinary magical children and their caretaker await.' },
+      { title: 'A Psalm for the Wild-Built', author: 'Becky Chambers', genre: 'Cozy Sci-Fi', setting: 'Moon of Panga', year: 2021, pages: 160, rating: '4.24 ★ Reader-Rated · Hugo Award Winner', coziness: 98, suspense: 14, wonder: 90, melancholy: 42, subNiches: ['queer-romantasy'], synopsis: 'On a lush moon where robots stepped away into the wilderness centuries ago, a traveling tea monk encounters a curious robot asking what people need.' }
+    ];
+
     CORE_BOOKS.forEach(addBookToCatalog);
 
-    // =========================================================================
-    // 3B. EXPANDED 500-AUTHOR CATALOG (477 ADDITIONAL UNIQUE REAL AUTHORS)
-    //     Combined with the 23 unique authors in CORE_BOOKS = 500 Real Authors
-    // =========================================================================
     const GENRE_PROFILES = {
-      cm: { genre: 'Cozy Mystery', setting: 'Village & Bookshop', coziness: 88, suspense: 66, wonder: 44, melancholy: 34, tags: ['Clever Sleuth', 'Cozy Clues', 'Warm Wit'], subNiches: ['cozy-mystery'] },
-      my: { genre: 'Literary Mystery', setting: 'Shadowed Streets', coziness: 68, suspense: 82, wonder: 46, melancholy: 54, tags: ['Layered Mystery', 'Atmospheric', 'Page-Turner'], subNiches: ['cozy-mystery'] },
-      tr: { genre: 'Psychological Thriller', setting: 'Closed-Circle Suspense', coziness: 40, suspense: 94, wonder: 34, melancholy: 62, tags: ['High Stakes', 'Twisty Plot', 'Late-Night Read'], subNiches: [] },
-      da: { genre: 'Dark Academia', setting: 'Autumnal Campus', coziness: 56, suspense: 82, wonder: 64, melancholy: 78, tags: ['Secret Society', 'Autumnal', 'Obsession'], subNiches: ['literary-horror'] },
-      lh: { genre: 'Literary Horror', setting: 'Haunted Estate', coziness: 32, suspense: 90, wonder: 70, melancholy: 84, tags: ['Gothic Dread', 'Uncanny', 'Candlelit Shadows'], subNiches: ['literary-horror'] },
-      th: { genre: 'Translated Healing', setting: 'Quiet Café & Alley', coziness: 93, suspense: 22, wonder: 72, melancholy: 62, tags: ['Gentle Healing', 'Warm Tea', 'Quiet Wonder'], subNiches: ['translated-healing'] },
-      fn: { genre: 'Atmospheric Fantasy', setting: 'Enchanted Realm', coziness: 74, suspense: 72, wonder: 94, melancholy: 54, tags: ['Rich Worldbuilding', 'Magic & Lore', 'Immersive'], subNiches: [] },
-      cf: { genre: 'Cozy Fantasy', setting: 'Hearth & Tea Shop', coziness: 96, suspense: 26, wonder: 88, melancholy: 28, tags: ['Low Stakes', 'Found Family', 'Cozy Magic'], subNiches: [] },
-      rm: { genre: 'Romantasy', setting: 'Starlit Court', coziness: 64, suspense: 82, wonder: 94, melancholy: 52, tags: ['Slow Burn', 'High Fantasy', 'Fierce Hearts'], subNiches: [] },
-      qr: { genre: 'Queer Romantasy', setting: 'Luminous Realm', coziness: 72, suspense: 70, wonder: 90, melancholy: 50, tags: ['Queer Love', 'Lush Prose', 'Found Family'], subNiches: ['queer-romantasy'] },
-      sf: { genre: 'Science Fiction', setting: 'Far Horizons', coziness: 56, suspense: 82, wonder: 94, melancholy: 58, tags: ['Speculative', 'Big Ideas', 'Mind-Bending'], subNiches: [] },
-      cr: { genre: 'Contemporary Romance', setting: 'Sunlit Getaway', coziness: 90, suspense: 24, wonder: 48, melancholy: 36, tags: ['Banter & Heart', 'Comfort Read', 'Warm Romance'], subNiches: [] },
-      hf: { genre: 'Historical Fiction', setting: 'Sweeping Era', coziness: 62, suspense: 68, wonder: 58, melancholy: 76, tags: ['Richly Researched', 'Emotional Epic', 'Unforgettable'], subNiches: [] },
-      lf: { genre: 'Literary Fiction', setting: 'Intimate Portrait', coziness: 66, suspense: 46, wonder: 62, melancholy: 76, tags: ['Lyrical Prose', 'Character-Driven', 'Book Club Pick'], subNiches: [] },
-      cl: { genre: 'Timeless Classic', setting: 'Enduring World', coziness: 76, suspense: 54, wonder: 70, melancholy: 70, tags: ['Classic Literature', 'Beloved', 'Masterpiece'], subNiches: [] },
-      nf: { genre: 'Narrative Nonfiction', setting: 'True Chronicle', coziness: 68, suspense: 62, wonder: 72, melancholy: 54, tags: ['True Story', 'Engrossing', 'Acclaimed'], subNiches: [] }
+      cm: { genre: 'Cozy Mystery', setting: 'Village & Bookshop', coziness: 88, suspense: 66, wonder: 44, melancholy: 34, subNiches: ['cozy-mystery'] },
+      my: { genre: 'Literary Mystery', setting: 'Shadowed Streets', coziness: 68, suspense: 82, wonder: 46, melancholy: 54, subNiches: ['cozy-mystery'] },
+      tr: { genre: 'Psychological Thriller', setting: 'Closed-Circle Suspense', coziness: 40, suspense: 94, wonder: 34, melancholy: 62, subNiches: [] },
+      da: { genre: 'Dark Academia', setting: 'Autumnal Campus', coziness: 56, suspense: 82, wonder: 64, melancholy: 78, subNiches: ['literary-horror'] },
+      lh: { genre: 'Literary Horror', setting: 'Haunted Estate', coziness: 32, suspense: 90, wonder: 70, melancholy: 84, subNiches: ['literary-horror'] },
+      th: { genre: 'Translated Healing', setting: 'Quiet Café & Alley', coziness: 93, suspense: 22, wonder: 72, melancholy: 62, subNiches: ['translated-healing'] },
+      fn: { genre: 'Atmospheric Fantasy', setting: 'Enchanted Realm', coziness: 74, suspense: 72, wonder: 94, melancholy: 54, subNiches: [] },
+      cf: { genre: 'Cozy Fantasy', setting: 'Hearth & Tea Shop', coziness: 96, suspense: 26, wonder: 88, melancholy: 28, subNiches: [] },
+      rm: { genre: 'Romantasy', setting: 'Starlit Court', coziness: 64, suspense: 82, wonder: 94, melancholy: 52, subNiches: [] },
+      qr: { genre: 'Queer Romantasy', setting: 'Luminous Realm', coziness: 72, suspense: 70, wonder: 90, melancholy: 50, subNiches: ['queer-romantasy'] },
+      sf: { genre: 'Science Fiction', setting: 'Far Horizons', coziness: 56, suspense: 82, wonder: 94, melancholy: 58, subNiches: [] },
+      cr: { genre: 'Contemporary Romance', setting: 'Sunlit Getaway', coziness: 90, suspense: 24, wonder: 48, melancholy: 36, subNiches: [] },
+      hf: { genre: 'Historical Fiction', setting: 'Sweeping Era', coziness: 62, suspense: 68, wonder: 58, melancholy: 76, subNiches: [] },
+      lf: { genre: 'Literary Fiction', setting: 'Intimate Portrait', coziness: 66, suspense: 46, wonder: 62, melancholy: 76, subNiches: [] },
+      cl: { genre: 'Timeless Classic', setting: 'Enduring World', coziness: 76, suspense: 54, wonder: 70, melancholy: 70, subNiches: [] },
+      nf: { genre: 'Narrative Nonfiction', setting: 'True Chronicle', coziness: 68, suspense: 62, wonder: 72, melancholy: 54, subNiches: [] }
     };
 
-    // Format: [Author, Title, GenreCode, Year, Pages, GoodreadsRating]
     const EXPANDED_REAL_AUTHORS = [
-      // Mystery, Cozy Mystery & Detective (1-50)
       ["Agatha Christie", "Murder on the Orient Express", "cm", 1934, 256, 4.20],
       ["Louise Penny", "Still Life", "cm", 2005, 312, 4.09],
       ["Mia P. Manansala", "Arsenic and Adobo", "cm", 2021, 336, 4.02],
@@ -1344,8 +914,6 @@
       ["Kotaro Isaka", "Bullet Train", "tr", 2010, 432, 4.01],
       ["Michael Connelly", "The Lincoln Lawyer", "my", 2005, 404, 4.21],
       ["Dennis Lehane", "Shutter Island", "tr", 2003, 369, 4.12],
-
-      // Thrillers, Suspense & Dark Academia (51-100)
       ["Riley Sager", "The Only One Left", "tr", 2023, 384, 4.17],
       ["Liz Moore", "The God of the Woods", "tr", 2024, 496, 4.16],
       ["Donna Tartt", "The Secret History", "da", 1992, 559, 4.18],
@@ -1396,8 +964,6 @@
       ["Jennifer Hillier", "Jar of Hearts", "tr", 2018, 312, 4.08],
       ["Rachel Hawkins", "The Wife Upstairs", "tr", 2021, 290, 3.75],
       ["Simone St. James", "The Sun Down Motel", "tr", 2020, 327, 4.05],
-
-      // Literary Horror, Gothic & Uncanny (101-150)
       ["Shirley Jackson", "The Haunting of Hill House", "lh", 1959, 246, 4.04],
       ["Daphne du Maurier", "Rebecca", "lh", 1938, 449, 4.24],
       ["Mariana Enriquez", "Our Share of Night", "lh", 2023, 608, 4.19],
@@ -1448,8 +1014,6 @@
       ["Sarah Waters", "The Little Stranger", "lh", 2009, 512, 3.63],
       ["Diane Setterfield", "The Thirteenth Tale", "lh", 2006, 406, 3.98],
       ["Laura Purcell", "The Silent Companions", "lh", 2017, 305, 3.79],
-
-      // Translated Healing & Global Literary Gems (151-200)
       ["Miye Lee", "The Dallergut Dream Department Store", "th", 2024, 240, 4.11],
       ["Sanaka Hiiragi", "The Lantern of Lost Memories", "th", 2024, 192, 4.15],
       ["Durian Sukegawa", "Sweet Bean Paste", "th", 2015, 213, 4.17],
@@ -1500,8 +1064,6 @@
       ["Franz Kafka", "The Metamorphosis", "cl", 1915, 201, 3.85],
       ["Albert Camus", "The Stranger", "cl", 1942, 123, 4.01],
       ["Patrick Süskind", "Perfume", "hf", 1985, 255, 4.03],
-
-      // Fantasy, Cozy Fantasy & Romantasy (201-250)
       ["Erin Morgenstern", "The Night Circus", "fn", 2011, 387, 4.03],
       ["V.E. Schwab", "The Invisible Life of Addie LaRue", "fn", 2020, 448, 4.18],
       ["Sangu Mandanna", "The Very Secret Society of Irregular Witches", "cf", 2022, 336, 4.14],
@@ -1552,8 +1114,6 @@
       ["Diana Wynne Jones", "Howl's Moving Castle", "cf", 1986, 329, 4.30],
       ["Philip Pullman", "The Golden Compass", "fn", 1995, 399, 4.02],
       ["Garth Nix", "Sabriel", "fn", 1995, 491, 4.17],
-
-      // Queer Romantasy, LGBTQ+ Fiction & Speculative (251-300)
       ["Tasha Suri", "The Jasmine Throne", "qr", 2021, 533, 4.14],
       ["P. Djèlí Clark", "A Master of Djinn", "qr", 2021, 396, 4.09],
       ["Nina Varela", "Crier's War", "qr", 2019, 448, 4.15],
@@ -1604,8 +1164,6 @@
       ["Michael Cunningham", "The Hours", "lf", 1998, 230, 3.95],
       ["Alan Hollinghurst", "The Line of Beauty", "lf", 2004, 438, 3.83],
       ["Douglas Stuart", "Shuggie Bain", "lf", 2020, 430, 4.26],
-
-      // Science Fiction & Dystopian (301-350)
       ["Blake Crouch", "Dark Matter", "sf", 2016, 352, 4.14],
       ["Frank Herbert", "Dune", "sf", 1965, 658, 4.27],
       ["Isaac Asimov", "Foundation", "sf", 1951, 244, 4.17],
@@ -1656,8 +1214,6 @@
       ["Marie Lu", "Legend", "sf", 2011, 305, 4.17],
       ["Neal Shusterman", "Scythe", "sf", 2016, 435, 4.32],
       ["Patrick Ness", "The Knife of Never Letting Go", "sf", 2008, 479, 4.01],
-
-      // Contemporary Romance, Rom-Com & Uplifting Fiction (351-400)
       ["Emily Henry", "Funny Story", "cr", 2024, 400, 4.25],
       ["Colleen Hoover", "Verity", "tr", 2018, 336, 4.33],
       ["Ali Hazelwood", "The Love Hypothesis", "cr", 2021, 384, 4.15],
@@ -1708,8 +1264,6 @@
       ["Kevin Kwan", "Crazy Rich Asians", "cr", 2013, 403, 3.88],
       ["Graeme Simsion", "The Rosie Project", "cr", 2013, 295, 4.02],
       ["Gail Honeyman", "Eleanor Oliphant Is Completely Fine", "lf", 2017, 327, 4.25],
-
-      // Historical Fiction & Modern Literary Fiction (401-450)
       ["Kristin Hannah", "The Nightingale", "hf", 2015, 440, 4.63],
       ["Amor Towles", "A Gentleman in Moscow", "hf", 2016, 462, 4.35],
       ["Markus Zusak", "The Book Thief", "hf", 2005, 584, 4.39],
@@ -1760,8 +1314,6 @@
       ["Bernardine Evaristo", "Girl, Woman, Other", "lf", 2019, 452, 4.34],
       ["Hernan Diaz", "Trust", "lf", 2022, 416, 4.05],
       ["Richard Powers", "The Overstory", "lf", 2018, 502, 4.18],
-
-      // Timeless Classics & Narrative Nonfiction (451-477 -> Total: 500 Unique Real Authors)
       ["Jane Austen", "Pride and Prejudice", "cl", 1813, 279, 4.29],
       ["Charlotte Brontë", "Jane Eyre", "cl", 1847, 532, 4.15],
       ["Emily Brontë", "Wuthering Heights", "cl", 1847, 464, 3.89],
@@ -1787,8 +1339,6 @@
       ["Michelle Zauner", "Crying in H Mart", "nf", 2021, 256, 4.31],
       ["Robin Wall Kimmerer", "Braiding Sweetgrass", "nf", 2013, 391, 4.56],
       ["Bill Bryson", "A Walk in the Woods", "nf", 1998, 397, 4.07],
-
-      // Additional Popular Books by the Same Acclaimed Authors (100 more -> 600 Total Real Books)
       ["Sarah J. Maas", "A Court of Thorns and Roses", "rm", 2015, 419, 4.19],
       ["Sarah J. Maas", "Throne of Glass", "rm", 2012, 406, 4.19],
       ["Sarah J. Maas", "House of Earth and Blood", "rm", 2020, 803, 4.48],
@@ -1892,7 +1442,7 @@
     ];
 
     EXPANDED_REAL_AUTHORS.forEach((row, idx) => {
-      const [author, title, code, year, pages, gr] = row;
+      const [author, title, code, year, pages, ratingNum] = row;
       const profile = GENRE_PROFILES[code] || GENRE_PROFILES.lf;
       const jitter = ((idx * 7) % 15) - 7;
       const clampScore = (n) => Math.max(10, Math.min(99, Math.round(n)));
@@ -1903,12 +1453,11 @@
         setting: `${profile.setting} · ${year}`,
         year,
         pages,
-        rating: `${Number(gr).toFixed(2)} ★ Goodreads · Published Bestseller`,
+        rating: `${Number(ratingNum).toFixed(2)} ★ Reader-Rated · Published Bestseller`,
         coziness: clampScore(profile.coziness + jitter),
         suspense: clampScore(profile.suspense - jitter / 2),
         wonder: clampScore(profile.wonder + jitter / 2),
         melancholy: clampScore(profile.melancholy + jitter / 3),
-        tags: profile.tags,
         subNiches: profile.subNiches,
         synopsis: `An acclaimed ${profile.genre.toLowerCase()} by ${author} (${year}), celebrated by readers for its rich atmosphere, memorable voice, and lasting emotional pull.`
       });
@@ -1924,6 +1473,8 @@
         wonder: 68,
         melancholy: 54
       },
+      activeDialKey: null,
+      recentDialBookIds: [],
       searchQuery: '',
       pace: 'all',
       subNiche: 'all',
@@ -1934,9 +1485,7 @@
       blindDateRevealed: true,
       moodCardStyle: 'scene',
       supportCup: 'matcha',
-      candlelight: false,
-      audioPlaying: false,
-      soundscape: 'hearth'
+      candlelight: true
     };
 
     try {
@@ -1944,18 +1493,6 @@
       if (Array.isArray(storedShelf)) state.savedIds = storedShelf;
     } catch (e) {
       state.savedIds = [];
-    }
-
-    function getAuthorDirectory() {
-      const map = new Map();
-      BOOKS_CATALOG.forEach(book => {
-        const name = String(book.author || '').trim();
-        if (!name) return;
-        const key = name.toLowerCase();
-        if (!map.has(key)) map.set(key, { name, count: 0 });
-        map.get(key).count += 1;
-      });
-      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
     }
 
     function describeSlider(key, val) {
@@ -1984,12 +1521,25 @@
       return `${v}% · Sunlit & Hopeful`;
     }
 
+    function computeExactDistance(book) {
+      const d = state.dials;
+      const wC = state.activeDialKey === 'coziness' ? 1.45 : 1;
+      const wS = state.activeDialKey === 'suspense' ? 1.45 : 1;
+      const wW = state.activeDialKey === 'wonder' ? 1.45 : 1;
+      const wM = state.activeDialKey === 'melancholy' ? 1.45 : 1;
+      const diffC = Math.abs(book.coziness - d.coziness) * wC;
+      const diffS = Math.abs(book.suspense - d.suspense) * wS;
+      const diffW = Math.abs(book.wonder - d.wonder) * wW;
+      const diffM = Math.abs(book.melancholy - d.melancholy) * wM;
+      return (diffC + diffS + diffW + diffM) / (wC + wS + wW + wM);
+    }
+
     function computeBookScore(book) {
       const d = state.dials;
-      const diffC = Math.abs((book.coziness || 50) - d.coziness);
-      const diffS = Math.abs((book.suspense || 50) - d.suspense);
-      const diffW = Math.abs((book.wonder || 50) - d.wonder);
-      const diffM = Math.abs((book.melancholy || 50) - d.melancholy);
+      const diffC = Math.abs(book.coziness - d.coziness);
+      const diffS = Math.abs(book.suspense - d.suspense);
+      const diffW = Math.abs(book.wonder - d.wonder);
+      const diffM = Math.abs(book.melancholy - d.melancholy);
       const avgDiff = (diffC + diffS + diffW + diffM) / 4;
       return Math.max(54, Math.min(99, Math.round(100 - avgDiff * 0.85)));
     }
@@ -2016,13 +1566,30 @@
       if (pool.length === 0) {
         pool = BOOKS_CATALOG.slice();
       }
+      const dialSignature = state.dials.coziness * 3 + state.dials.suspense * 7 + state.dials.wonder * 13 + state.dials.melancholy * 19;
       return pool
-        .map(book => ({ book, score: computeBookScore(book) }))
-        .sort((a, b) => b.score - a.score);
+        .map(book => ({
+          book,
+          score: computeBookScore(book),
+          dist: computeExactDistance(book),
+          tieBreak: hashBookSeed(`${book.id}|${dialSignature}`) % 1000
+        }))
+        .sort((a, b) => {
+          if (Math.abs(a.dist - b.dist) > 0.25) return a.dist - b.dist;
+          return a.tieBreak - b.tieBreak;
+        });
     }
 
     function getCurrentBook() {
       return BOOKS_CATALOG.find(b => b.id === state.selectedBookId) || BOOKS_CATALOG[0];
+    }
+
+    function getAuthorDirectory() {
+      const seen = new Set();
+      BOOKS_CATALOG.forEach(b => {
+        if (b && b.author) seen.add(b.author.trim().toLowerCase());
+      });
+      return Array.from(seen);
     }
 
     function buildDialFitReason(book) {
@@ -2035,17 +1602,155 @@
         `Your dial balance leans toward ${t0} paired with ${t2}, making ${book.setting} an ideal late-night escape.`,
         `Set across ${book.setting}, ${book.author} weaves ${book.coziness}% hearth warmth with ${book.suspense}% narrative pull—tailored to your current slider pocket.`
       ];
-      const idx = Math.abs(book.title.length + (book.pages || 300)) % variants.length;
+      const idx = Math.abs(book.title.length + book.pages) % variants.length;
       return variants[idx];
     }
 
     // =========================================================================
-    // 5. COVER SVG, UNIQUE PROCEDURAL MATCH ARTWORK & WORKSPACE RENDERING
+    // 5. COVER SVG, REAL BOOK COVER LOADER, UNIQUE ARTWORK & WORKSPACE RENDERING
     // =========================================================================
+    const COVER_CACHE_STORAGE_KEY = 'nocturne_nookery_covers_v1';
+    const COVER_CACHE = new Map();
+    let coverFetchTimer = null;
+
+    // Restore previously resolved cover URLs so revisited books load instantaneously
+    try {
+      const savedCovers = JSON.parse(localStorage.getItem(COVER_CACHE_STORAGE_KEY) || '{}');
+      if (savedCovers && typeof savedCovers === 'object') {
+        Object.entries(savedCovers).forEach(([k, v]) => COVER_CACHE.set(k, v));
+      }
+    } catch (e) {}
+
+    function persistCoverCache() {
+      try {
+        const obj = {};
+        let count = 0;
+        for (const [k, v] of COVER_CACHE.entries()) {
+          if (count++ >= 650) break;
+          obj[k] = v;
+        }
+        localStorage.setItem(COVER_CACHE_STORAGE_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function getCoverCacheKey(book) {
+      return `${normalizeBookTitle(book.title)}__${normalizeBookTitle(book.author)}`;
+    }
+
+    async function resolveRealCoverForBook(book) {
+      if (!book || !book.title) return null;
+      const cacheKey = getCoverCacheKey(book);
+      if (COVER_CACHE.has(cacheKey)) {
+        const cached = COVER_CACHE.get(cacheKey);
+        return cached === 'NONE' ? null : cached;
+      }
+
+      // If an ISBN is explicitly provided (e.g., via books.csv), use it directly
+      if (book.isbn) {
+        const cleanIsbn = String(book.isbn).replace(/[^0-9Xx]/g, '');
+        if (cleanIsbn.length >= 10) {
+          const directUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
+          COVER_CACHE.set(cacheKey, directUrl);
+          persistCoverCache();
+          return directUrl;
+        }
+      }
+
+      try {
+        const params = new URLSearchParams({
+          title: book.title,
+          author: book.author || '',
+          limit: '3',
+          fields: 'cover_i,isbn'
+        });
+        const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const docs = Array.isArray(data.docs) ? data.docs : [];
+
+        let coverUrl = null;
+        for (const doc of docs) {
+          if (doc && doc.cover_i) {
+            coverUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`;
+            break;
+          }
+          if (doc && Array.isArray(doc.isbn) && doc.isbn.length > 0) {
+            const isbn = String(doc.isbn[0]).replace(/[^0-9Xx]/g, '');
+            if (isbn.length >= 10) {
+              coverUrl = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
+              break;
+            }
+          }
+        }
+
+        COVER_CACHE.set(cacheKey, coverUrl || 'NONE');
+        persistCoverCache();
+        return coverUrl;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function mountRealCoverImage(container, book, coverUrl) {
+      if (!container || !coverUrl) return;
+      const existing = container.querySelector('img[data-real-cover="true"]');
+      if (existing) existing.remove();
+
+      const img = document.createElement('img');
+      img.dataset.realCover = 'true';
+      img.src = coverUrl;
+      img.alt = `${book.title} by ${book.author} book cover`;
+      img.loading = 'eager';
+      img.decoding = 'async';
+      img.className = 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500';
+
+      img.onload = () => {
+        if (img.naturalWidth > 30 && img.naturalHeight > 30) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-100');
+        } else {
+          img.remove();
+          COVER_CACHE.set(getCoverCacheKey(book), 'NONE');
+          persistCoverCache();
+        }
+      };
+
+      img.onerror = () => {
+        img.remove();
+        COVER_CACHE.set(getCoverCacheKey(book), 'NONE');
+        persistCoverCache();
+      };
+
+      container.appendChild(img);
+    }
+
+    function hydrateFeaturedBookCover(container, book, isWrapped) {
+      clearTimeout(coverFetchTimer);
+      if (!container || !book || isWrapped) return;
+
+      const cacheKey = getCoverCacheKey(book);
+      if (COVER_CACHE.has(cacheKey)) {
+        const cached = COVER_CACHE.get(cacheKey);
+        if (cached && cached !== 'NONE') {
+          mountRealCoverImage(container, book, cached);
+        }
+        return;
+      }
+
+      const expectedBookId = book.id;
+      coverFetchTimer = setTimeout(async () => {
+        const coverUrl = await resolveRealCoverForBook(book);
+        const stillWrapped = state.blindDateActive && !state.blindDateRevealed;
+        if (!coverUrl || state.selectedBookId !== expectedBookId || stillWrapped) return;
+        const freshContainer = document.getElementById('featuredCoverContainer');
+        mountRealCoverImage(freshContainer, book, coverUrl);
+      }, 260);
+    }
+
     function buildBookCoverSVG(book) {
       const [c1, c2, c3] = book.palette || ['#26211D', '#4F4339', '#E2B05E'];
-      const safeTitle = String(book.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const safeAuthor = String(book.author || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const safeTitle = book.title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const safeAuthor = book.author.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const words = safeTitle.split(' ');
       const lines = [];
       let cur = '';
@@ -2083,6 +1788,229 @@
       `;
     }
 
+    function buildUniqueArtworkSVG(book) {
+      const seed = hashBookSeed(`art|${book.id}|${book.title}|${book.author}|${book.year}|${book.pages}`);
+      const rand = createSeededRandom(seed);
+      const gradId = `art-grad-${seed}`;
+      const glowId = `art-glow-${seed}`;
+
+      const h1 = Math.floor(rand() * 360);
+      const h2 = (h1 + 25 + Math.floor(rand() * 70)) % 360;
+      const hAccent = (h1 + 135 + Math.floor(rand() * 90)) % 360;
+      const cBg1 = `hsl(${h1}, ${26 + Math.floor(rand() * 24)}%, ${11 + Math.floor(rand() * 9)}%)`;
+      const cBg2 = `hsl(${h2}, ${30 + Math.floor(rand() * 28)}%, ${19 + Math.floor(rand() * 14)}%)`;
+      const cAccent = `hsl(${hAccent}, ${58 + Math.floor(rand() * 26)}%, ${66 + Math.floor(rand() * 16)}%)`;
+      const cSoft = `hsl(${hAccent}, 50%, 84%)`;
+
+      const skyMode = Math.floor(rand() * 7);
+      let skyLayer = '';
+      if (skyMode === 0) {
+        for (let i = 0; i < 4; i++) {
+          const y = 24 + i * 26 + rand() * 10;
+          skyLayer += `<path d="M-10 ${y} Q ${70 + rand() * 60} ${y - 24 + rand() * 40}, 160 ${y + 6} T 330 ${y - 8}" fill="none" stroke="${cAccent}" stroke-opacity="${(0.14 + rand() * 0.16).toFixed(2)}" stroke-width="${(3 + rand() * 5).toFixed(1)}" />`;
+        }
+      } else if (skyMode === 1) {
+        for (let i = 0; i < 24; i++) {
+          const x = rand() * 320;
+          const y = rand() * 150;
+          const len = 14 + rand() * 26;
+          skyLayer += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x - 6).toFixed(1)}" y2="${(y + len).toFixed(1)}" stroke="${cSoft}" stroke-opacity="${(0.12 + rand() * 0.22).toFixed(2)}" stroke-width="1" />`;
+        }
+      } else if (skyMode === 2) {
+        const cx = 80 + rand() * 160;
+        const cy = 40 + rand() * 55;
+        for (let r = 24; r <= 120; r += 18) {
+          skyLayer += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="none" stroke="${cAccent}" stroke-opacity="${(0.24 - r / 600).toFixed(2)}" stroke-width="1" stroke-dasharray="${r % 36 === 0 ? '4 4' : 'none'}" />`;
+        }
+      } else if (skyMode === 3) {
+        const ox = 60 + rand() * 200;
+        const oy = 18 + rand() * 50;
+        for (let i = 0; i < 12; i++) {
+          const ang = (Math.PI * 2 * i) / 12 + rand() * 0.2;
+          skyLayer += `<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${(ox + Math.cos(ang) * 220).toFixed(1)}" y2="${(oy + Math.sin(ang) * 160).toFixed(1)}" stroke="${cAccent}" stroke-opacity="0.12" stroke-width="1.2" />`;
+        }
+      } else if (skyMode === 4) {
+        for (let i = 0; i < 9; i++) {
+          skyLayer += `<circle cx="${(rand() * 320).toFixed(1)}" cy="${(rand() * 140).toFixed(1)}" r="${(12 + rand() * 28).toFixed(1)}" fill="${cAccent}" fill-opacity="${(0.05 + rand() * 0.09).toFixed(2)}" />`;
+        }
+      } else if (skyMode === 5) {
+        for (let i = 0; i < 6; i++) {
+          const r = 45 + i * 24;
+          skyLayer += `<path d="M ${160 - r} 175 A ${r} ${r} 0 0 1 ${160 + r} 175" fill="none" stroke="${cSoft}" stroke-opacity="0.14" stroke-width="1" />`;
+        }
+      } else {
+        for (let i = 0; i < 18; i++) {
+          skyLayer += `<circle cx="${(14 + rand() * 292).toFixed(1)}" cy="${(12 + rand() * 140).toFixed(1)}" r="${(1.5 + rand() * 4.5).toFixed(1)}" fill="${cSoft}" fill-opacity="${(0.14 + rand() * 0.35).toFixed(2)}" />`;
+        }
+      }
+
+      const stars = [];
+      const starCount = 5 + Math.floor(rand() * 6);
+      for (let i = 0; i < starCount; i++) {
+        stars.push([18 + rand() * 284, 14 + rand() * 78]);
+      }
+      let constellationSvg = '';
+      for (let i = 0; i < stars.length - 1; i++) {
+        if (rand() > 0.35) {
+          constellationSvg += `<line x1="${stars[i][0].toFixed(1)}" y1="${stars[i][1].toFixed(1)}" x2="${stars[i + 1][0].toFixed(1)}" y2="${stars[i + 1][1].toFixed(1)}" stroke="${cSoft}" stroke-opacity="0.22" stroke-width="0.8" />`;
+        }
+      }
+      stars.forEach(([sx, sy]) => {
+        constellationSvg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(0.9 + rand() * 1.5).toFixed(1)}" fill="${cSoft}" fill-opacity="0.82" />`;
+      });
+
+      const moonX = 48 + rand() * 224;
+      const moonY = 30 + rand() * 34;
+      const moonR = 11 + rand() * 10;
+      const moonOffset = (rand() > 0.5 ? 1 : -1) * (moonR * (0.35 + rand() * 0.45));
+      const moonSvg = `
+        <circle cx="${moonX.toFixed(1)}" cy="${moonY.toFixed(1)}" r="${(moonR * 1.9).toFixed(1)}" fill="url(#${glowId})" />
+        <circle cx="${moonX.toFixed(1)}" cy="${moonY.toFixed(1)}" r="${moonR.toFixed(1)}" fill="${cAccent}" fill-opacity="0.88" />
+        ${rand() > 0.35 ? `<circle cx="${(moonX + moonOffset).toFixed(1)}" cy="${(moonY - 2).toFixed(1)}" r="${(moonR * 0.92).toFixed(1)}" fill="${cBg1}" />` : ''}
+      `;
+
+      const horizonMode = Math.floor(rand() * 6);
+      let horizonSvg = '';
+      if (horizonMode === 0) {
+        const hY1 = 128 + rand() * 18;
+        const hY2 = 136 + rand() * 18;
+        horizonSvg = `
+          <path d="M0 180 L0 ${hY1.toFixed(1)} Q 85 ${(hY1 - 28).toFixed(1)} 165 ${hY1.toFixed(1)} T 320 ${(hY1 - 10).toFixed(1)} L320 180 Z" fill="${cBg1}" fill-opacity="0.58" />
+          <path d="M0 180 L0 ${hY2.toFixed(1)} Q 110 ${(hY2 - 18).toFixed(1)} 210 ${hY2.toFixed(1)} T 320 ${(hY2 + 4).toFixed(1)} L320 180 Z" fill="${cBg1}" fill-opacity="0.88" />
+        `;
+      } else if (horizonMode === 1) {
+        let pts = '0,180 0,148 ';
+        for (let x = 28; x <= 300; x += 34) {
+          pts += `${x},${(104 + rand() * 44).toFixed(0)} `;
+        }
+        pts += '320,145 320,180';
+        horizonSvg = `<polygon points="${pts}" fill="${cBg1}" fill-opacity="0.82" />`;
+      } else if (horizonMode === 2) {
+        horizonSvg = `<rect x="0" y="138" width="320" height="42" fill="${cBg1}" fill-opacity="0.72" />`;
+        for (let i = 0; i < 6; i++) {
+          const wy = 144 + i * 6;
+          horizonSvg += `<line x1="${(20 + rand() * 60).toFixed(0)}" y1="${wy}" x2="${(220 + rand() * 80).toFixed(0)}" y2="${wy}" stroke="${cAccent}" stroke-opacity="${(0.32 - i * 0.04).toFixed(2)}" stroke-width="1.2" />`;
+        }
+      } else if (horizonMode === 3) {
+        let roofs = '';
+        for (let x = 0; x < 320; x += 26 + Math.floor(rand() * 20)) {
+          const w = 18 + Math.floor(rand() * 22);
+          const h = 24 + Math.floor(rand() * 40);
+          roofs += `<rect x="${x}" y="${180 - h}" width="${w}" height="${h}" fill="${cBg1}" fill-opacity="0.86" />`;
+          if (rand() > 0.4) {
+            roofs += `<polygon points="${x},${180 - h} ${x + w / 2},${180 - h - 14} ${x + w},${180 - h}" fill="${cBg1}" fill-opacity="0.86" />`;
+          }
+        }
+        horizonSvg = roofs;
+      } else if (horizonMode === 4) {
+        let pines = `<rect x="0" y="156" width="320" height="24" fill="${cBg1}" fill-opacity="0.9" />`;
+        for (let x = 10; x < 312; x += 16 + Math.floor(rand() * 14)) {
+          const th = 26 + Math.floor(rand() * 34);
+          pines += `<polygon points="${x},${162 - th} ${x - 9},162 ${x + 9},162" fill="${cBg1}" fill-opacity="0.85" />`;
+        }
+        horizonSvg = pines;
+      } else {
+        horizonSvg = `<rect x="0" y="132" width="320" height="48" fill="${cBg1}" fill-opacity="0.75" />`;
+        for (let x = 16; x < 305; x += 56) {
+          horizonSvg += `<path d="M${x} 180 L${x} 152 A20 20 0 0 1 ${x + 40} 152 L${x + 40} 180 Z" fill="${cBg2}" fill-opacity="0.55" />`;
+        }
+      }
+
+      const motifIdx = Math.floor(rand() * 10);
+      const cx = 160 + (rand() - 0.5) * 44;
+      const cy = 96 + (rand() - 0.5) * 14;
+      let focalSvg = '';
+      if (motifIdx === 0) {
+        focalSvg = `
+          <rect x="${cx - 14}" y="${cy - 18}" width="28" height="36" rx="4" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <path d="M${cx - 18} ${cy - 18} L${cx} ${cy - 30} L${cx + 18} ${cy - 18}" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <ellipse cx="${cx}" cy="${cy + 2}" rx="5" ry="9" fill="${cSoft}" fill-opacity="0.85" />
+        `;
+      } else if (motifIdx === 1) {
+        focalSvg = `
+          <path d="M${cx - 22} ${cy - 4} Q${cx - 22} ${cy + 20} ${cx} ${cy + 20} Q${cx + 22} ${cy + 20} ${cx + 22} ${cy - 4} Z" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <path d="M${cx + 22} ${cy} Q${cx + 32} ${cy} ${cx + 32} ${cy + 8} Q${cx + 32} ${cy + 14} ${cx + 21} ${cy + 14}" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <path d="M${cx - 7} ${cy - 12} Q${cx - 11} ${cy - 22} ${cx - 5} ${cy - 30} M${cx + 5} ${cy - 12} Q${cx + 9} ${cy - 22} ${cx + 3} ${cy - 30}" fill="none" stroke="${cSoft}" stroke-width="1.5" stroke-opacity="0.75" />
+        `;
+      } else if (motifIdx === 2) {
+        focalSvg = `
+          <circle cx="${cx}" cy="${cy}" r="26" fill="none" stroke="${cAccent}" stroke-width="1.8" />
+          <circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="${cSoft}" stroke-width="1.2" />
+          <polygon points="${cx},${cy - 26} ${cx + 6},${cy - 6} ${cx + 26},${cy} ${cx + 6},${cy + 6} ${cx},${cy + 26} ${cx - 6},${cy + 6} ${cx - 26},${cy} ${cx - 6},${cy - 6}" fill="none" stroke="${cAccent}" stroke-width="1.4" />
+        `;
+      } else if (motifIdx === 3) {
+        focalSvg = `
+          <circle cx="${cx - 16}" cy="${cy}" r="11" fill="none" stroke="${cAccent}" stroke-width="2.2" />
+          <line x1="${cx - 5}" y1="${cy}" x2="${cx + 28}" y2="${cy}" stroke="${cAccent}" stroke-width="2.2" />
+          <line x1="${cx + 16}" y1="${cy}" x2="${cx + 16}" y2="${cy + 9}" stroke="${cAccent}" stroke-width="2.2" />
+          <line x1="${cx + 24}" y1="${cy}" x2="${cx + 24}" y2="${cy + 12}" stroke="${cAccent}" stroke-width="2.2" />
+        `;
+      } else if (motifIdx === 4) {
+        focalSvg = `
+          <path d="M${cx - 28} ${cy + 14} Q${cx - 14} ${cy + 4} ${cx} ${cy + 14} Q${cx + 14} ${cy + 4} ${cx + 28} ${cy + 14} L${cx + 28} ${cy - 14} Q${cx + 14} ${cy - 22} ${cx} ${cy - 12} Q${cx - 14} ${cy - 22} ${cx - 28} ${cy - 14} Z" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <line x1="${cx}" y1="${cy - 12}" x2="${cx}" y2="${cy + 14}" stroke="${cSoft}" stroke-width="1.4" />
+        `;
+      } else if (motifIdx === 5) {
+        focalSvg = `
+          <polygon points="${cx - 16},${cy - 22} ${cx + 16},${cy - 22} ${cx},${cy} ${cx + 16},${cy + 22} ${cx - 16},${cy + 22} ${cx},${cy}" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <circle cx="${cx}" cy="${cy + 14}" r="3.5" fill="${cSoft}" />
+        `;
+      } else if (motifIdx === 6) {
+        focalSvg = `
+          <path d="M${cx} ${cy - 16} C${cx - 26} ${cy - 28}, ${cx - 34} ${cy + 6}, ${cx} ${cy + 8} C${cx + 34} ${cy + 6}, ${cx + 26} ${cy - 28}, ${cx} ${cy - 16} Z" fill="none" stroke="${cAccent}" stroke-width="1.8" />
+          <line x1="${cx}" y1="${cy - 20}" x2="${cx}" y2="${cy + 18}" stroke="${cSoft}" stroke-width="2" />
+        `;
+      } else if (motifIdx === 7) {
+        focalSvg = `
+          <path d="M${cx - 20} ${cy + 22} L${cx - 20} ${cy - 4} A20 20 0 0 1 ${cx + 20} ${cy - 4} L${cx + 20} ${cy + 22} Z" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <line x1="${cx}" y1="${cy - 24}" x2="${cx}" y2="${cy + 22}" stroke="${cSoft}" stroke-width="1.2" />
+          <line x1="${cx - 20}" y1="${cy}" x2="${cx + 20}" y2="${cy}" stroke="${cSoft}" stroke-width="1.2" />
+        `;
+      } else if (motifIdx === 8) {
+        focalSvg = `
+          <polygon points="${cx},${cy - 26} ${cx + 24},${cy + 18} ${cx - 24},${cy + 18}" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <circle cx="${cx}" cy="${cy + 3}" r="7" fill="none" stroke="${cSoft}" stroke-width="1.5" />
+        `;
+      } else {
+        focalSvg = `
+          <ellipse cx="${cx}" cy="${cy}" rx="28" ry="12" transform="rotate(-18 ${cx} ${cy})" fill="none" stroke="${cSoft}" stroke-width="1.4" />
+          <circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="${cAccent}" stroke-width="2" />
+          <circle cx="${cx}" cy="${cy}" r="4" fill="${cAccent}" />
+        `;
+      }
+
+      const frameMode = Math.floor(rand() * 4);
+      const frameSvg = frameMode === 0
+        ? `<rect x="8" y="8" width="304" height="164" rx="10" fill="none" stroke="${cAccent}" stroke-opacity="0.38" stroke-width="1.2" />`
+        : frameMode === 1
+          ? `<rect x="10" y="10" width="300" height="160" rx="6" fill="none" stroke="${cSoft}" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="6 4" />`
+          : frameMode === 2
+            ? `<path d="M10 30 L10 10 L30 10 M290 10 L310 10 L310 30 M10 150 L10 170 L30 170 M290 170 L310 170 L310 150" fill="none" stroke="${cAccent}" stroke-opacity="0.55" stroke-width="1.6" />`
+            : `<rect x="6" y="6" width="308" height="168" rx="12" fill="none" stroke="${cAccent}" stroke-opacity="0.24" stroke-width="1" /><rect x="12" y="12" width="296" height="156" rx="8" fill="none" stroke="${cSoft}" stroke-opacity="0.28" stroke-width="1" />`;
+
+      return `
+        <svg viewBox="0 0 320 180" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${cBg1}" />
+              <stop offset="100%" stop-color="${cBg2}" />
+            </linearGradient>
+            <radialGradient id="${glowId}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${cAccent}" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="${cAccent}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="320" height="180" fill="url(#${gradId})" />
+          ${skyLayer}
+          ${constellationSvg}
+          ${moonSvg}
+          ${horizonSvg}
+          ${focalSvg}
+          ${frameSvg}
+        </svg>
+      `;
+    }
+
     function buildBlindParcelSVG(book) {
       const t0 = (book.tags && book.tags[0]) ? book.tags[0] : 'Atmospheric';
       const t1 = (book.tags && book.tags[1]) ? book.tags[1] : 'Late-Night Gem';
@@ -2109,278 +2037,6 @@
       `;
     }
 
-    // Deterministic per-book seed so every single book gets 100% unique artwork
-    function hashBookSeed(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
-
-    function createSeededRandom(seed) {
-      let a = seed >>> 0;
-      return function () {
-        a |= 0;
-        a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function buildUniqueMatchArtSVG(book) {
-      const seedKey = `${book.id}|${book.title}|${book.author}|${book.year}|${book.pages}|${book.genre}`;
-      const seed = hashBookSeed(seedKey);
-      const rand = createSeededRandom(seed);
-      const uid = `art-${book.id}-${seed % 99991}`;
-
-      // 1. Unique per-book HSL palette
-      const baseHue = Math.floor(rand() * 360);
-      const secondHue = (baseHue + 24 + Math.floor(rand() * 68)) % 360;
-      const accentHue = (baseHue + 135 + Math.floor(rand() * 90)) % 360;
-      const sat1 = 22 + Math.floor(rand() * 28);
-      const sat2 = 28 + Math.floor(rand() * 34);
-      const bg1 = `hsl(${baseHue}, ${sat1}%, ${11 + Math.floor(rand() * 7)}%)`;
-      const bg2 = `hsl(${secondHue}, ${sat2}%, ${21 + Math.floor(rand() * 10)}%)`;
-      const accent = `hsl(${accentHue}, ${58 + Math.floor(rand() * 26)}%, ${66 + Math.floor(rand() * 16)}%)`;
-      const glow = `hsl(${(accentHue + 18) % 360}, 82%, 82%)`;
-
-      const gradX1 = Math.round(rand() * 100);
-      const gradY1 = Math.round(rand() * 40);
-      const gradX2 = Math.round(rand() * 100);
-      const gradY2 = 70 + Math.round(rand() * 30);
-
-      // 2. Procedural Sky Texture (7 distinct styles)
-      const skyMode = Math.floor(rand() * 7);
-      let skyLayer = '';
-      if (skyMode === 0) {
-        for (let i = 0; i < 4; i++) {
-          const y = 20 + i * 24 + Math.round(rand() * 12);
-          const cp1 = Math.round(rand() * 80);
-          const cp2 = 40 + Math.round(rand() * 80);
-          skyLayer += `<path d="M-10 ${y} Q 75 ${cp1}, 160 ${y} T 330 ${cp2}" fill="none" stroke="${accent}" stroke-width="${3 + Math.round(rand() * 6)}" stroke-opacity="${(0.1 + rand() * 0.14).toFixed(2)}" />`;
-        }
-      } else if (skyMode === 1) {
-        for (let i = 0; i < 24; i++) {
-          const x = Math.round(rand() * 320);
-          const y = Math.round(rand() * 140);
-          const len = 10 + Math.round(rand() * 22);
-          skyLayer += `<line x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + len}" stroke="${glow}" stroke-width="1" stroke-opacity="${(0.16 + rand() * 0.25).toFixed(2)}" />`;
-        }
-      } else if (skyMode === 2) {
-        const cx = 60 + Math.round(rand() * 200);
-        const cy = 35 + Math.round(rand() * 65);
-        for (let r = 18; r <= 96; r += 16) {
-          skyLayer += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${accent}" stroke-width="1" stroke-opacity="${(0.32 - r / 380).toFixed(2)}" stroke-dasharray="${r % 32 === 0 ? '4 5' : ''}" />`;
-        }
-      } else if (skyMode === 3) {
-        const ox = 80 + Math.round(rand() * 160);
-        for (let i = 0; i < 9; i++) {
-          const ang = -0.9 + i * 0.22 + (rand() - 0.5) * 0.08;
-          const x2 = ox + Math.round(Math.sin(ang) * 200);
-          skyLayer += `<line x1="${ox}" y1="-10" x2="${x2}" y2="170" stroke="${glow}" stroke-width="${1 + Math.round(rand() * 3)}" stroke-opacity="${(0.08 + rand() * 0.12).toFixed(2)}" />`;
-        }
-      } else if (skyMode === 4) {
-        for (let i = 0; i < 6; i++) {
-          skyLayer += `<ellipse cx="${Math.round(rand() * 320)}" cy="${20 + Math.round(rand() * 90)}" rx="${34 + Math.round(rand() * 55)}" ry="${12 + Math.round(rand() * 22)}" fill="${accent}" fill-opacity="${(0.06 + rand() * 0.09).toFixed(2)}" />`;
-        }
-      } else if (skyMode === 5) {
-        for (let i = 0; i < 5; i++) {
-          const r = 55 + i * 28 + Math.round(rand() * 10);
-          skyLayer += `<circle cx="${rand() > 0.5 ? 20 : 300}" cy="${150}" r="${r}" fill="none" stroke="${glow}" stroke-width="0.9" stroke-opacity="0.16" />`;
-        }
-      } else {
-        for (let i = 0; i < 16; i++) {
-          skyLayer += `<circle cx="${Math.round(rand() * 320)}" cy="${Math.round(rand() * 145)}" r="${2 + rand() * 7}" fill="${glow}" fill-opacity="${(0.08 + rand() * 0.18).toFixed(2)}" />`;
-        }
-      }
-
-      // 3. Unique Constellation & Moon Phase
-      const starPts = [];
-      const starCount = 4 + Math.floor(rand() * 5);
-      for (let i = 0; i < starCount; i++) {
-        starPts.push([24 + Math.round(rand() * 272), 18 + Math.round(rand() * 68)]);
-      }
-      let constellation = '';
-      for (let i = 0; i < starPts.length - 1; i++) {
-        constellation += `<line x1="${starPts[i][0]}" y1="${starPts[i][1]}" x2="${starPts[i + 1][0]}" y2="${starPts[i + 1][1]}" stroke="${glow}" stroke-width="0.7" stroke-opacity="0.28" />`;
-      }
-      starPts.forEach(([sx, sy]) => {
-        constellation += `<circle cx="${sx}" cy="${sy}" r="${(1.1 + rand() * 1.4).toFixed(1)}" fill="${glow}" fill-opacity="0.82" />`;
-      });
-
-      const moonX = 48 + Math.round(rand() * 224);
-      const moonY = 30 + Math.round(rand() * 36);
-      const moonR = 10 + Math.round(rand() * 9);
-      const moonShift = (rand() > 0.5 ? 1 : -1) * Math.round(moonR * (0.45 + rand() * 0.45));
-      const moonSvg = `
-        <circle cx="${moonX}" cy="${moonY}" r="${moonR + 7}" fill="${glow}" fill-opacity="0.12" />
-        <circle cx="${moonX}" cy="${moonY}" r="${moonR}" fill="${glow}" fill-opacity="0.88" />
-        ${rand() > 0.25 ? `<circle cx="${moonX + moonShift}" cy="${moonY - 2}" r="${moonR}" fill="${bg1}" />` : ''}
-      `;
-
-      // 4. Procedural Horizon Silhouette (6 distinct landscapes)
-      const horizonMode = Math.floor(rand() * 6);
-      let horizonLayer = '';
-      if (horizonMode === 0) {
-        const h1 = 108 + Math.round(rand() * 22);
-        const h2 = 100 + Math.round(rand() * 28);
-        horizonLayer = `
-          <path d="M0 160 L0 ${h1} Q 85 ${h1 - 24}, 170 ${h2} T 320 ${h1 + 6} L320 160 Z" fill="${bg1}" fill-opacity="0.72" />
-          <path d="M0 160 L0 ${h2 + 12} Q 120 ${h2 - 8}, 220 ${h1 + 14} T 320 ${h2 + 10} L320 160 Z" fill="${bg1}" fill-opacity="0.92" />
-        `;
-      } else if (horizonMode === 1) {
-        let pts = '0,160 0,122 ';
-        for (let x = 28; x <= 320; x += 36) {
-          pts += `${x},${90 + Math.round(rand() * 36)} `;
-        }
-        pts += '320,160';
-        horizonLayer = `<polygon points="${pts}" fill="${bg1}" fill-opacity="0.86" />`;
-      } else if (horizonMode === 2) {
-        horizonLayer = `<rect x="0" y="114" width="320" height="46" fill="${bg1}" fill-opacity="0.76" />`;
-        for (let i = 0; i < 7; i++) {
-          const y = 120 + i * 5;
-          const w = 44 - i * 4 + Math.round(rand() * 14);
-          horizonLayer += `<line x1="${moonX - w}" y1="${y}" x2="${moonX + w}" y2="${y}" stroke="${glow}" stroke-width="1.3" stroke-opacity="${(0.45 - i * 0.05).toFixed(2)}" />`;
-        }
-      } else if (horizonMode === 3) {
-        let roofs = '';
-        let x = 0;
-        while (x < 320) {
-          const w = 22 + Math.round(rand() * 28);
-          const h = 28 + Math.round(rand() * 38);
-          const peak = rand() > 0.5 ? `<polygon points="${x},${160 - h} ${x + w / 2},${160 - h - 14} ${x + w},${160 - h}" fill="${bg1}" />` : '';
-          roofs += `<rect x="${x}" y="${160 - h}" width="${w}" height="${h}" fill="${bg1}" />${peak}`;
-          if (rand() > 0.45) {
-            roofs += `<rect x="${x + 6}" y="${160 - h + 8}" width="4" height="6" fill="${glow}" fill-opacity="0.75" />`;
-          }
-          x += w - 2;
-        }
-        horizonLayer = roofs;
-      } else if (horizonMode === 4) {
-        let trees = `<rect x="0" y="138" width="320" height="22" fill="${bg1}" />`;
-        for (let i = 0; i < 14; i++) {
-          const tx = Math.round(rand() * 316);
-          const th = 18 + Math.round(rand() * 32);
-          trees += `<polygon points="${tx},${142 - th} ${tx - 9},144 ${tx + 9},144" fill="${bg1}" fill-opacity="0.9" />`;
-        }
-        horizonLayer = trees;
-      } else {
-        let arches = `<rect x="0" y="114" width="320" height="46" fill="${bg1}" fill-opacity="0.88" />`;
-        for (let x = 18; x < 310; x += 48) {
-          arches += `<path d="M${x} 160 L${x} 134 A 15 15 0 0 1 ${x + 30} 134 L${x + 30} 160 Z" fill="${bg2}" fill-opacity="0.65" />`;
-        }
-        horizonLayer = arches;
-      }
-
-      // 5. Parameterized Focal Sculpture (18 distinct silhouettes with per-book variation)
-      const cx = 132 + Math.round(rand() * 56);
-      const cy = 66 + Math.round(rand() * 26);
-      const tilt = Math.round((rand() - 0.5) * 18);
-      const focalType = Math.floor(rand() * 18);
-      let focal = '';
-
-      switch (focalType) {
-        case 0: // Hanging lantern
-          focal = `<line x1="${cx}" y1="0" x2="${cx}" y2="${cy - 22}" stroke="${accent}" stroke-width="1.5" /><rect x="${cx - 14}" y="${cy - 20}" width="28" height="36" rx="6" fill="${glow}" fill-opacity="0.22" stroke="${accent}" stroke-width="1.8" /><circle cx="${cx}" cy="${cy - 2}" r="6" fill="${glow}" />`;
-          break;
-        case 1: // Steaming teacup
-          focal = `<path d="M${cx - 22} ${cy - 4} Q${cx - 20} ${cy + 20} ${cx} ${cy + 20} Q${cx + 20} ${cy + 20} ${cx + 22} ${cy - 4} Z" fill="${bg1}" stroke="${accent}" stroke-width="1.8" /><path d="M${cx + 22} ${cy} Q${cx + 32} ${cy + 4} ${cx + 20} ${cy + 12}" fill="none" stroke="${accent}" stroke-width="1.8" /><path d="M${cx - 6} ${cy - 12} Q${cx - 12} ${cy - 24} ${cx - 4} ${cy - 34}" fill="none" stroke="${glow}" stroke-width="1.4" stroke-opacity="0.7" /><path d="M${cx + 6} ${cy - 12} Q${cx + 12} ${cy - 24} ${cx + 4} ${cy - 36}" fill="none" stroke="${glow}" stroke-width="1.4" stroke-opacity="0.7" />`;
-          break;
-        case 2: // Gothic rose window
-          focal = `<circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="${accent}" stroke-width="1.6" /><circle cx="${cx}" cy="${cy}" r="14" fill="${glow}" fill-opacity="0.16" stroke="${glow}" stroke-width="1.2" />` +
-            [0, 45, 90, 135].map(a => `<line x1="${cx - 28}" y1="${cy}" x2="${cx + 28}" y2="${cy}" stroke="${accent}" stroke-opacity="0.6" stroke-width="1" transform="rotate(${a} ${cx} ${cy})" />`).join('');
-          break;
-        case 3: // Ornate skeleton key
-          focal = `<g transform="rotate(${tilt} ${cx} ${cy})"><circle cx="${cx - 22}" cy="${cy}" r="11" fill="none" stroke="${accent}" stroke-width="2" /><line x1="${cx - 11}" y1="${cy}" x2="${cx + 28}" y2="${cy}" stroke="${accent}" stroke-width="2" /><line x1="${cx + 16}" y1="${cy}" x2="${cx + 16}" y2="${cy + 10}" stroke="${accent}" stroke-width="2" /><line x1="${cx + 24}" y1="${cy}" x2="${cx + 24}" y2="${cy + 13}" stroke="${accent}" stroke-width="2" /></g>`;
-          break;
-        case 4: // Celestial astrolabe
-          focal = `<circle cx="${cx}" cy="${cy}" r="26" fill="none" stroke="${accent}" stroke-width="1.5" /><ellipse cx="${cx}" cy="${cy}" rx="26" ry="10" fill="none" stroke="${glow}" stroke-width="1.2" transform="rotate(${25 + tilt} ${cx} ${cy})" /><ellipse cx="${cx}" cy="${cy}" rx="26" ry="10" fill="none" stroke="${accent}" stroke-width="1.2" transform="rotate(${-35 + tilt} ${cx} ${cy})" /><circle cx="${cx}" cy="${cy}" r="4.5" fill="${glow}" />`;
-          break;
-        case 5: // Hourglass
-          focal = `<polygon points="${cx - 18},${cy - 24} ${cx + 18},${cy - 24} ${cx},${cy}" fill="${glow}" fill-opacity="0.22" stroke="${accent}" stroke-width="1.6" /><polygon points="${cx - 18},${cy + 24} ${cx + 18},${cy + 24} ${cx},${cy}" fill="${accent}" fill-opacity="0.3" stroke="${accent}" stroke-width="1.6" /><line x1="${cx - 22}" y1="${cy - 24}" x2="${cx + 22}" y2="${cy - 24}" stroke="${glow}" stroke-width="2" /><line x1="${cx - 22}" y1="${cy + 24}" x2="${cx + 22}" y2="${cy + 24}" stroke="${glow}" stroke-width="2" />`;
-          break;
-        case 6: // Lunar moth
-          focal = `<g transform="rotate(${tilt} ${cx} ${cy})"><path d="M${cx} ${cy} C${cx - 28} ${cy - 28}, ${cx - 38} ${cy + 6}, ${cx - 10} ${cy + 16} Z" fill="${accent}" fill-opacity="0.35" stroke="${glow}" stroke-width="1.3" /><path d="M${cx} ${cy} C${cx + 28} ${cy - 28}, ${cx + 38} ${cy + 6}, ${cx + 10} ${cy + 16} Z" fill="${accent}" fill-opacity="0.35" stroke="${glow}" stroke-width="1.3" /><line x1="${cx}" y1="${cy - 14}" x2="${cx}" y2="${cy + 18}" stroke="${glow}" stroke-width="2" /></g>`;
-          break;
-        case 7: // Open book with rising sparks
-          focal = `<path d="M${cx} ${cy + 16} Q${cx - 18} ${cy + 6} ${cx - 32} ${cy + 14} L${cx - 32} ${cy - 12} Q${cx - 18} ${cy - 18} ${cx} ${cy - 8} Z" fill="${bg1}" stroke="${accent}" stroke-width="1.6" /><path d="M${cx} ${cy + 16} Q${cx + 18} ${cy + 6} ${cx + 32} ${cy + 14} L${cx + 32} ${cy - 12} Q${cx + 18} ${cy - 18} ${cx} ${cy - 8} Z" fill="${bg1}" stroke="${accent}" stroke-width="1.6" /><circle cx="${cx}" cy="${cy - 22}" r="3" fill="${glow}" /><circle cx="${cx - 10}" cy="${cy - 28}" r="1.8" fill="${glow}" /><circle cx="${cx + 12}" cy="${cy - 26}" r="2" fill="${glow}" />`;
-          break;
-        case 8: // Candle & halo
-          focal = `<rect x="${cx - 7}" y="${cy - 4}" width="14" height="32" rx="2" fill="${accent}" fill-opacity="0.45" stroke="${accent}" stroke-width="1.4" /><path d="M${cx} ${cy - 24} Q${cx + 8} ${cy - 12} ${cx} ${cy - 6} Q${cx - 8} ${cy - 12} ${cx} ${cy - 24} Z" fill="${glow}" /><circle cx="${cx}" cy="${cy - 15}" r="16" fill="${glow}" fill-opacity="0.16" />`;
-          break;
-        case 9: // Compass rose
-          focal = `<polygon points="${cx},${cy - 28} ${cx + 7},${cy} ${cx},${cy + 28} ${cx - 7},${cy}" fill="${accent}" fill-opacity="0.45" stroke="${glow}" stroke-width="1.2" /><polygon points="${cx - 28},${cy} ${cx},${cy + 7} ${cx + 28},${cy} ${cx},${cy - 7}" fill="${accent}" fill-opacity="0.35" stroke="${glow}" stroke-width="1.2" /><circle cx="${cx}" cy="${cy}" r="5" fill="${glow}" />`;
-          break;
-        case 10: // Pocket watch
-          focal = `<circle cx="${cx}" cy="${cy}" r="22" fill="${bg1}" fill-opacity="0.7" stroke="${accent}" stroke-width="2" /><circle cx="${cx}" cy="${cy - 26}" r="5" fill="none" stroke="${accent}" stroke-width="1.5" /><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 13}" stroke="${glow}" stroke-width="1.6" /><line x1="${cx}" y1="${cy}" x2="${cx + 11}" y2="${cy + 4}" stroke="${glow}" stroke-width="1.4" />`;
-          break;
-        case 11: // Lighthouse beam
-          focal = `<polygon points="${cx - 6},${cy + 26} ${cx - 4},${cy - 16} ${cx + 4},${cy - 16} ${cx + 6},${cy + 26}" fill="${bg1}" stroke="${accent}" stroke-width="1.5" /><polygon points="${cx},${cy - 16} ${cx + 85},${cy - 34} ${cx + 85},${cy - 2}" fill="${glow}" fill-opacity="0.18" /><polygon points="${cx},${cy - 16} ${cx - 85},${cy - 34} ${cx - 85},${cy - 2}" fill="${glow}" fill-opacity="0.18" /><circle cx="${cx}" cy="${cy - 16}" r="4.5" fill="${glow}" />`;
-          break;
-        case 12: // Crystalline prism
-          focal = `<g transform="rotate(${tilt} ${cx} ${cy})"><polygon points="${cx},${cy - 28} ${cx + 22},${cy} ${cx},${cy + 28} ${cx - 22},${cy}" fill="${accent}" fill-opacity="0.22" stroke="${glow}" stroke-width="1.6" /><line x1="${cx}" y1="${cy - 28}" x2="${cx}" y2="${cy + 28}" stroke="${glow}" stroke-opacity="0.6" stroke-width="1" /><line x1="${cx - 22}" y1="${cy}" x2="${cx + 22}" y2="${cy}" stroke="${accent}" stroke-opacity="0.6" stroke-width="1" /></g>`;
-          break;
-        case 13: // Feather quill
-          focal = `<g transform="rotate(${tilt - 18} ${cx} ${cy})"><path d="M${cx - 22} ${cy + 22} Q${cx - 6} ${cy - 10} ${cx + 24} ${cy - 26} Q${cx + 14} ${cy + 4} ${cx - 22} ${cy + 22} Z" fill="${accent}" fill-opacity="0.35" stroke="${glow}" stroke-width="1.4" /><line x1="${cx - 26}" y1="${cy + 26}" x2="${cx + 22}" y2="${cy - 24}" stroke="${glow}" stroke-width="1.5" /></g>`;
-          break;
-        case 14: // Botanical sprig
-          focal = `<path d="M${cx - 4} ${cy + 26} Q${cx} ${cy} ${cx + 4} ${cy - 26}" fill="none" stroke="${accent}" stroke-width="1.6" />` +
-            [-14, 0, 14].map(dy => `<ellipse cx="${cx - 11}" cy="${cy + dy}" rx="9" ry="4" fill="${accent}" fill-opacity="0.4" transform="rotate(-24 ${cx - 11} ${cy + dy})" /><ellipse cx="${cx + 11}" cy="${cy + dy - 5}" rx="9" ry="4" fill="${glow}" fill-opacity="0.35" transform="rotate(24 ${cx + 11} ${cy + dy - 5})" />`).join('');
-          break;
-        case 15: // Arched keyhole portal
-          focal = `<path d="M${cx - 18} ${cy + 28} L${cx - 18} ${cy - 6} A 18 18 0 0 1 ${cx + 18} ${cy - 6} L${cx + 18} ${cy + 28} Z" fill="${glow}" fill-opacity="0.18" stroke="${accent}" stroke-width="1.8" /><circle cx="${cx}" cy="${cy - 4}" r="6" fill="${glow}" /><polygon points="${cx - 4},${cy + 2} ${cx + 4},${cy + 2} ${cx + 7},${cy + 18} ${cx - 7},${cy + 18}" fill="${glow}" />`;
-          break;
-        case 16: // Wax-sealed envelope
-          focal = `<g transform="rotate(${tilt} ${cx} ${cy})"><rect x="${cx - 28}" y="${cy - 16}" width="56" height="36" rx="4" fill="${bg1}" stroke="${accent}" stroke-width="1.6" /><polyline points="${cx - 28},${cy - 16} ${cx},${cy + 4} ${cx + 28},${cy - 16}" fill="none" stroke="${accent}" stroke-width="1.4" /><circle cx="${cx}" cy="${cy + 4}" r="7" fill="${glow}" fill-opacity="0.88" /></g>`;
-          break;
-        default: // Crescent chalice
-          focal = `<path d="M${cx - 18} ${cy - 18} Q${cx} ${cy + 14} ${cx + 18} ${cy - 18} Z" fill="${accent}" fill-opacity="0.32" stroke="${glow}" stroke-width="1.6" /><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 22}" stroke="${accent}" stroke-width="2" /><line x1="${cx - 12}" y1="${cy + 22}" x2="${cx + 12}" y2="${cy + 22}" stroke="${accent}" stroke-width="2" />`;
-          break;
-      }
-
-      // 6. Decorative Frame (8 distinct border styles)
-      const frameMode = Math.floor(rand() * 8);
-      let frameLayer = '';
-      if (frameMode === 0) {
-        frameLayer = `<rect x="8" y="8" width="304" height="144" rx="8" fill="none" stroke="${accent}" stroke-opacity="0.4" stroke-width="1.2" />`;
-      } else if (frameMode === 1) {
-        frameLayer = `<rect x="8" y="8" width="304" height="144" rx="8" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 4" />`;
-      } else if (frameMode === 2) {
-        frameLayer = `<path d="M12 28 L12 12 L28 12 M292 12 L308 12 L308 28 M12 132 L12 148 L28 148 M292 148 L308 148 L308 132" fill="none" stroke="${glow}" stroke-opacity="0.55" stroke-width="1.5" />`;
-      } else if (frameMode === 3) {
-        frameLayer = `<rect x="7" y="7" width="306" height="146" rx="10" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1" /><rect x="12" y="12" width="296" height="136" rx="6" fill="none" stroke="${glow}" stroke-opacity="0.25" stroke-width="0.9" />`;
-      } else if (frameMode === 4) {
-        frameLayer = `<path d="M14 148 L14 44 A 146 146 0 0 1 306 44 L306 148" fill="none" stroke="${accent}" stroke-opacity="0.32" stroke-width="1.2" />`;
-      } else if (frameMode === 5) {
-        frameLayer = `<line x1="16" y1="12" x2="304" y2="12" stroke="${glow}" stroke-opacity="0.35" stroke-width="1.2" /><line x1="16" y1="148" x2="304" y2="148" stroke="${glow}" stroke-opacity="0.35" stroke-width="1.2" />`;
-      } else if (frameMode === 6) {
-        frameLayer = `<circle cx="14" cy="14" r="3" fill="${glow}" fill-opacity="0.5" /><circle cx="306" cy="14" r="3" fill="${glow}" fill-opacity="0.5" /><circle cx="14" cy="146" r="3" fill="${glow}" fill-opacity="0.5" /><circle cx="306" cy="146" r="3" fill="${glow}" fill-opacity="0.5" />`;
-      } else {
-        frameLayer = `<polygon points="16,10 304,10 310,16 310,144 304,150 16,150 10,144 10,16" fill="none" stroke="${accent}" stroke-opacity="0.38" stroke-width="1.1" />`;
-      }
-
-      return `
-        <svg viewBox="0 0 320 160" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="${uid}" x1="${gradX1}%" y1="${gradY1}%" x2="${gradX2}%" y2="${gradY2}%">
-              <stop offset="0%" stop-color="${bg1}" />
-              <stop offset="100%" stop-color="${bg2}" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="160" fill="url(#${uid})" />
-          ${skyLayer}
-          ${constellation}
-          ${moonSvg}
-          ${horizonLayer}
-          ${focal}
-          ${frameLayer}
-        </svg>
-      `;
-    }
-
     function renderWorkspace() {
       const ranked = getRankedBooks();
       if (!ranked.some(r => r.book.id === state.selectedBookId) && ranked.length > 0) {
@@ -2389,19 +2045,20 @@
 
       const current = getCurrentBook();
       if (!current) return;
+
       const score = computeBookScore(current);
       const drink = getDrinkForBook(current);
       const isWrapped = state.blindDateActive && !state.blindDateRevealed;
+      const authorCount = getAuthorDirectory().length;
 
-      // Update catalog pill & footer count accurately (no sheet date in footer)
-      const allAuthors = getAuthorDirectory();
+      // Update header pill & footer summary
       const pill = document.getElementById('catalogCountPill');
       if (pill) {
-        pill.textContent = `${BOOKS_CATALOG.length.toLocaleString()} Books · ${allAuthors.length.toLocaleString()} Authors · ${SENSORY_CUPS.length} Cups`;
+        pill.textContent = `${BOOKS_CATALOG.length.toLocaleString()} Books · ${authorCount.toLocaleString()} Authors · ${SENSORY_CUPS.length} Cups`;
       }
-      const footerSummary = document.getElementById('footerCatalogSummary');
-      if (footerSummary) {
-        footerSummary.innerHTML = `<span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · ${BOOKS_CATALOG.length.toLocaleString()} real books by ${allAuthors.length.toLocaleString()} authors &amp; ${SENSORY_CUPS.length} sensory cup pairings.`;
+      const footerEl = document.getElementById('footerCatalogSummary');
+      if (footerEl) {
+        footerEl.innerHTML = `<span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · ${BOOKS_CATALOG.length.toLocaleString()} real published books by ${authorCount.toLocaleString()} authors &amp; ${SENSORY_CUPS.length} sensory cup pairings · Cover art via <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">Open Library</a>.`;
       }
 
       // Update sliders & labels
@@ -2449,6 +2106,7 @@
       const blindBar = document.getElementById('blindDateActionBar');
       if (coverEl) {
         coverEl.innerHTML = isWrapped ? buildBlindParcelSVG(current) : buildBookCoverSVG(current);
+        hydrateFeaturedBookCover(coverEl, current, isWrapped);
       }
       if (blindBar) {
         blindBar.classList.toggle('hidden', !isWrapped);
@@ -2465,7 +2123,7 @@
       if (acclaimEl) {
         acclaimEl.textContent = isWrapped
           ? '⭐ Mystery Bestseller · Unwrap to reveal rating & author'
-          : `⭐ ${current.rating || '4.25 ★ Goodreads · Curated Favorite'}`;
+          : `⭐ ${current.rating || '4.25 ★ Reader-Rated · Curated Favorite'}`;
       }
 
       const tagsEl = document.getElementById('featuredTags');
@@ -2493,7 +2151,7 @@
       const q = encodeURIComponent(`${current.title} ${current.author}`);
       amazonBtn.href = `https://www.amazon.com/s?k=${q}&tag=${CHECKOUT_CONFIG.affiliateTag}`;
 
-      // Full Resonant Shelf (3 per page across all matching recommendations)
+      // Resonant Shelf (full paginated matches, 3 cards per page, unique artwork + unique tags)
       const shelfItems = ranked.filter(r => r.book.id !== current.id);
       const totalPages = Math.max(1, Math.ceil(shelfItems.length / 3));
       if (state.shelfPage >= totalPages) state.shelfPage = 0;
@@ -2504,7 +2162,7 @@
       const indicator = document.getElementById('shelfPageIndicator');
       if (indicator) {
         indicator.textContent = shelfItems.length > 0
-          ? `${startIdx + 1}–${Math.min(startIdx + 3, shelfItems.length)} of ${shelfItems.length.toLocaleString()}`
+          ? `${startIdx + 1}–${Math.min(startIdx + 3, shelfItems.length)} of ${shelfItems.length}`
           : '0 of 0';
       }
 
@@ -2515,21 +2173,17 @@
 
       const grid = document.getElementById('resonantShelfGrid');
       grid.innerHTML = visibleSlice.map(({ book, score: itemScore }) => `
-        <button onclick="selectBookById('${book.id}')" class="group text-left rounded-2xl surface-subtle overflow-hidden hover:scale-[1.015] transition flex flex-col justify-between shadow-sm">
-          <div class="relative w-full h-32 overflow-hidden">
-            ${buildUniqueMatchArtSVG(book)}
-            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none"></div>
-            <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-sm" style="background: rgba(20, 16, 13, 0.72); color: #F2C97D;">
+        <button onclick="selectBookById('${book.id}')" class="group text-left rounded-2xl surface-subtle overflow-hidden hover:scale-[1.01] transition flex flex-col justify-between shadow-sm">
+          <div class="relative w-full aspect-[16/9] overflow-hidden">
+            ${buildUniqueArtworkSVG(book)}
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold backdrop-blur-md" style="background: rgba(20, 17, 15, 0.72); color: #F2C97D;">
               ★ ${itemScore}%
-            </div>
-            <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-sm" style="background: rgba(20, 16, 13, 0.65); color: #FAF4EA;">
+            </span>
+            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md" style="background: rgba(20, 17, 15, 0.68); color: #F6EFE4;">
               ${book.pages}p
-            </div>
-            <div class="absolute bottom-2 left-2.5 right-2.5 text-[10px] font-semibold truncate text-amber-100/90">
-              ${book.genre}
-            </div>
+            </span>
           </div>
-          <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5 w-full">
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
             <div class="space-y-1">
               <div class="font-serif-display text-xl font-bold leading-snug line-clamp-2">${book.title}</div>
               <div class="text-xs italic" style="color: var(--text-muted);">${book.author}</div>
@@ -2549,12 +2203,31 @@
     // =========================================================================
     function updateDial(key, value) {
       const numericVal = Math.max(0, Math.min(100, Number(value) || 0));
+      if (state.dials[key] === numericVal) return;
+
+      const prevBookId = state.selectedBookId;
       state.dials[key] = numericVal;
+      state.activeDialKey = key;
       state.blindDateActive = false;
       state.blindDateRevealed = true;
       state.shelfPage = 0;
+
       const ranked = getRankedBooks();
-      if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
+      if (ranked.length > 0) {
+        const topWindow = ranked.slice(0, Math.min(18, ranked.length));
+        let nextPick = topWindow.find(
+          r => r.book.id !== prevBookId && !state.recentDialBookIds.includes(r.book.id)
+        );
+        if (!nextPick) {
+          nextPick = ranked.find(r => r.book.id !== prevBookId) || ranked[0];
+          state.recentDialBookIds = [];
+        }
+        state.selectedBookId = nextPick.book.id;
+        state.recentDialBookIds.push(nextPick.book.id);
+        if (state.recentDialBookIds.length > 8) {
+          state.recentDialBookIds.shift();
+        }
+      }
       renderWorkspace();
     }
 
@@ -2569,15 +2242,21 @@
     }
 
     function randomizeDials() {
+      const prevBookId = state.selectedBookId;
       state.dials.coziness = Math.floor(20 + Math.random() * 75);
       state.dials.suspense = Math.floor(15 + Math.random() * 80);
       state.dials.wonder = Math.floor(25 + Math.random() * 70);
       state.dials.melancholy = Math.floor(20 + Math.random() * 70);
+      state.activeDialKey = null;
+      state.recentDialBookIds = [];
       state.blindDateActive = false;
       state.blindDateRevealed = true;
       state.shelfPage = 0;
       const ranked = getRankedBooks();
-      if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
+      if (ranked.length > 0) {
+        const nextPick = ranked.find(r => r.book.id !== prevBookId) || ranked[0];
+        state.selectedBookId = nextPick.book.id;
+      }
       renderWorkspace();
       showToast('🎲 Atmosphere dials shuffled');
     }
@@ -3019,7 +2698,7 @@
           'Candlelight session',
           `Spot ${t1}`,
           'Underline 1 favorite line',
-          'Ambient rain audio',
+          'Cozy blanket session',
           `Reach page ${q2}`
         ],
         milestones: [`p.${q1}`, `p.${q2}`, `p.${q3}`, `p.${book.pages}`]
@@ -3261,148 +2940,8 @@
     }
 
     // =========================================================================
-    // 10. AMBIENT SOUNDSCAPE ENGINE (WEB AUDIO)
+    // 10. THEME & TOAST UTILITIES
     // =========================================================================
-    let audioCtx = null;
-    let ambientNodes = [];
-
-    function stopAmbientAudio() {
-      ambientNodes.forEach(node => {
-        try { if (node.stop) node.stop(); } catch (e) {}
-        try { if (node.disconnect) node.disconnect(); } catch (e) {}
-      });
-      ambientNodes = [];
-    }
-
-    function createWarmNoiseBuffer(ctx, durationSec, mode) {
-      const bufferSize = ctx.sampleRate * durationSec;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.950 * b2 + white * 0.048;
-        b3 = 0.880 * b3 + white * 0.064;
-        let sample = (b0 + b1 + b2 + b3) * 0.35;
-        if (mode === 'coastal') {
-          const wave = 0.55 + 0.45 * Math.sin((2 * Math.PI * i) / (ctx.sampleRate * 6));
-          sample *= wave;
-        } else if (mode === 'hearth' && Math.random() < 0.00045) {
-          sample += (Math.random() * 2 - 1) * 0.45;
-        }
-        data[i] = sample;
-      }
-      return buffer;
-    }
-
-    function startAmbientAudio(mode) {
-      stopAmbientAudio();
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      const masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.18;
-      masterGain.connect(audioCtx.destination);
-      ambientNodes.push(masterGain);
-
-      if (mode === 'piano') {
-        const notes = [261.63, 329.63, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 440.0, 523.25, 659.25, 783.99];
-        let step = 0;
-        const interval = setInterval(() => {
-          if (!state.audioPlaying || state.soundscape !== 'piano') {
-            clearInterval(interval);
-            return;
-          }
-          const osc = audioCtx.createOscillator();
-          const warmth = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          warmth.type = 'sine';
-          const freq = notes[step % notes.length];
-          osc.frequency.value = freq;
-          warmth.frequency.value = freq * 0.5;
-          step++;
-
-          const now = audioCtx.currentTime;
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.24, now + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
-
-          osc.connect(gain);
-          warmth.connect(gain);
-          gain.connect(masterGain);
-          osc.start(now);
-          warmth.start(now);
-          osc.stop(now + 1.6);
-          warmth.stop(now + 1.6);
-        }, 440);
-        ambientNodes.push({ stop: () => clearInterval(interval) });
-      } else {
-        const buffer = createWarmNoiseBuffer(audioCtx, 22, mode);
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = mode === 'rain' ? 1150 : mode === 'coastal' ? 760 : 880;
-
-        source.connect(filter);
-        filter.connect(masterGain);
-        source.start();
-        ambientNodes.push(source, filter);
-
-        if (mode === 'rain' || mode === 'coastal') {
-          const pentatonic = mode === 'rain' ? [523.25, 587.33, 659.25, 783.99] : [392.0, 440.0, 523.25, 659.25];
-          const chimeInterval = setInterval(() => {
-            if (!state.audioPlaying || state.soundscape !== mode) {
-              clearInterval(chimeInterval);
-              return;
-            }
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.value = pentatonic[Math.floor(Math.random() * pentatonic.length)];
-            const now = audioCtx.currentTime;
-            g.gain.setValueAtTime(0.001, now);
-            g.gain.exponentialRampToValueAtTime(0.06, now + 0.06);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-            osc.connect(g);
-            g.connect(masterGain);
-            osc.start(now);
-            osc.stop(now + 1.45);
-          }, mode === 'rain' ? 1400 : 2100);
-          ambientNodes.push({ stop: () => clearInterval(chimeInterval) });
-        }
-      }
-    }
-
-    function toggleAmbientAudio() {
-      state.audioPlaying = !state.audioPlaying;
-      const icon = document.getElementById('audioIcon');
-      const label = document.getElementById('audioLabel');
-      if (state.audioPlaying) {
-        startAmbientAudio(state.soundscape);
-        if (icon) icon.textContent = '🔊';
-        if (label) label.textContent = 'Playing';
-      } else {
-        stopAmbientAudio();
-        if (icon) icon.textContent = '🔇';
-        if (label) label.textContent = 'Soundscape';
-      }
-    }
-
-    function changeSoundscape(val) {
-      state.soundscape = val;
-      if (state.audioPlaying) {
-        startAmbientAudio(val);
-      }
-    }
-
     function toggleCandlelight() {
       state.candlelight = !state.candlelight;
       document.body.classList.toggle('candlelight', state.candlelight);
@@ -3492,6 +3031,9 @@
       USED_UNIQUE_TAGS.clear();
 
       parsedRows.forEach(r => {
+        const cleanRating = String(r.rating || '4.20 ★ Reader-Rated · Curated Pick')
+          .replace(/goodreads\s+choice/gi, 'Reader Choice')
+          .replace(/goodreads/gi, 'Reader-Rated');
         addBookToCatalog({
           title: r.title,
           author: r.author,
@@ -3499,7 +3041,7 @@
           setting: r.setting || 'Published Edition',
           year: Number(r.year) || 2020,
           pages: Number(r.pages) || 320,
-          rating: r.rating || '4.20 ★ Goodreads · Curated Pick',
+          rating: cleanRating,
           coziness: Math.max(10, Math.min(99, Number(r.coziness) || 70)),
           suspense: Math.max(10, Math.min(99, Number(r.suspense) || 55)),
           wonder: Math.max(10, Math.min(99, Number(r.wonder) || 65)),
@@ -3507,6 +3049,7 @@
           tags: String(r.tags || '').split('|').map(t => t.trim()).filter(Boolean),
           subNiches: String(r.subNiches || '').split('|').map(t => t.trim()).filter(Boolean),
           synopsis: r.synopsis || `An acclaimed read by ${r.author}.`,
+          isbn: r.isbn || '',
           dateAdded: r.dateAdded || CATALOG_CONFIG.catalogDate
         });
       });
@@ -3540,7 +3083,7 @@
           }
         }
       } catch (e) {
-        // Local preview without hosted books.csv — keep built-in 500-book catalog
+        // Local preview without hosted books.csv — keep built-in 600-book catalog
       }
 
       if (statusEl) {
@@ -3578,18 +3121,21 @@
     window.selectSupportCup = selectSupportCup;
     window.launchStripeDonation = launchStripeDonation;
     window.sendLocalCupNote = sendLocalCupNote;
-    window.toggleAmbientAudio = toggleAmbientAudio;
-    window.changeSoundscape = changeSoundscape;
     window.toggleCandlelight = toggleCandlelight;
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
+    function initNocturneNookery() {
+      try {
         bindDialListeners();
         loadSpreadsheetCatalog();
-      });
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initNocturneNookery);
     } else {
-      bindDialListeners();
-      loadSpreadsheetCatalog();
+      initNocturneNookery();
     }
   </script>
 </body>
