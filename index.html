@@ -835,6 +835,66 @@
             { label: 'Spiced Orange Peel', note: 'aromatic caramelized orange zest and mulling spice', add: 'simmer with a strip of fresh orange peel and cinnamon', swapAdd: 'a splash of orange juice and pinch of cinnamon', cue: 'candlelit citrus glow and festive charm', m: [8, 6, 10, 14] },
             { label: 'Caramelized Pear & Cinnamon', note: 'soft brown-sugar pear and warm cinnamon bark', add: 'stir in 1 tbsp warmed pear puree (or cider) and cinnamon', swapAdd: 'a splash of pear or apple juice and cinnamon', cue: 'autumn orchard sweetness and tender ease', m: [12, -6, 8, 12] }
           ]
+        },
+
+        // Family F: Sparkling Botanicals & Iced Refreshers (4 bases x 7 compatible flavors = 28)
+        {
+          isTea: true, isCoffee: false, caffeineFree: true,
+          bases: [
+            { label: 'Sparkling Botanical Spritz', temp: 'Chilled & Effervescent · Caffeine-Free', desc: 'crisp sparkling mineral water infused with botanicals', brew: 'Pour chilled sparkling water over ice with muddled fruit or herbs', swapBase: 'plain seltzer or club soda over ice', m: [58, 36, 84, 72] },
+            { label: 'Iced Hibiscus Berry Cooler', temp: 'Ruby Iced · Caffeine-Free', desc: 'cold-brewed crimson hibiscus chilled over crystal ice', brew: 'Steep hibiscus in cold water for 2 hours or flash-chill over ice', swapBase: 'iced berry herbal tea', m: [60, 40, 80, 82] },
+            { label: 'Chilled White Tea Tonic', temp: 'Crisp & Luminous · Light Tea', desc: 'delicate cold-steeped white tea topped with tonic', brew: 'Steep white tea, chill, and pour over ice with a splash of tonic', swapBase: 'iced green tea with a splash of ginger ale or seltzer', m: [62, 34, 88, 70] },
+            { label: 'Iced Rooibos Citrus Cooler', temp: 'Sunlit & Refreshing · Caffeine-Free', desc: 'naturally sweet red rooibos chilled over crushed ice', brew: 'Brew rooibos strong, cool, and pour over ice', swapBase: 'iced rooibos or decaf iced tea', m: [74, 24, 76, 68] }
+          ],
+          flavors: [
+            { label: 'Blood Orange & Rosemary', note: 'bright blood orange juice and a bruised rosemary sprig', add: 'stir in 2 tbsp blood orange juice and slap a rosemary sprig over the rim', swapAdd: 'a splash of orange juice and a pinch of dried rosemary or thyme', cue: 'sun-drenched Mediterranean clarity and crisp focus', m: [4, 8, 12, 10] },
+            { label: 'White Peach & Mint', note: 'chilled white peach nectar and muddled garden mint', add: 'muddle 3 mint leaves with 2 tbsp peach nectar', swapAdd: 'peach juice and a mint tea bag or fresh mint', cue: 'breezy summer porch warmth and lighthearted charm', m: [10, -8, 10, 14] },
+            { label: 'Yuzu & Cucumber', note: 'sparkling Japanese yuzu citrus and cool ribboned cucumber', add: 'add 2 cucumber ribbons and 1 tsp yuzu juice', swapAdd: 'a squeeze of lemon and thin cucumber slices', cue: 'crystalline calm and refreshing wonder', m: [4, 2, 14, 2] },
+            { label: 'Blackberry & Lime', note: 'crushed dark blackberries and zesty key lime', add: 'muddle 4 blackberries with a squeeze of fresh lime', swapAdd: '1/2 tsp berry jam and a squeeze of lime or lemon', cue: 'twilight garden vibrancy and bold refreshment', m: [2, 10, 10, 12] },
+            { label: 'Elderflower & Lemon', note: 'floral elderflower cordial and bright Meyer lemon', add: 'stir in 1 tsp elderflower syrup and a lemon wheel', swapAdd: 'a squeeze of lemon and 1 tsp honey', cue: 'fairy-tale sparkle and airy enchantment', m: [8, -6, 16, 12] },
+            { label: 'Tart Cherry & Vanilla', note: 'ruby tart cherry juice and a whisper of vanilla', add: 'pour in 2 tbsp tart cherry juice and 1 drop of vanilla', swapAdd: 'a splash of cherry or cranberry juice', cue: 'velvet twilight sweetness and playful intrigue', m: [4, 8, 8, 16] },
+            { label: 'Grapefruit & Thyme', note: 'ruby red grapefruit zest and fragrant garden thyme', add: 'add 2 tbsp fresh grapefruit juice and a sprig of thyme', swapAdd: 'a splash of citrus juice and honey', cue: 'crisp bittersweet lift and alert curiosity', m: [0, 12, 10, 6] }
+          ]
+        },
+
+        // Family G: Extra Reserve Coffees & Teas for 300 Total
+        {
+          isTea: false, isCoffee: true, caffeineFree: false,
+          bases: [
+            { label: 'Spiced Dirty Chai', temp: 'Velvet & Bold · Coffee', desc: 'steamed masala chai spiked with a shot of espresso', brew: 'Pour 1 shot of espresso into hot spiced chai with steamed milk', swapBase: 'chai tea steeped strong + 1/2 cup hot coffee', m: [78, 72, 58, 74] },
+            { label: 'French Press Dark Roast', temp: 'Fireside Rich · Coffee', desc: 'full-bodied French press coffee with smoky depth', brew: 'Steep coarse dark-roast grounds in a French press for 4 minutes', swapBase: 'strong dark-roast drip coffee', m: [56, 84, 52, 50] }
+          ],
+          flavors: [
+            { label: 'Toasted Hazelnut', note: 'warm roasted hazelnut and subtle praline', add: 'stir in 1 tsp hazelnut syrup', swapAdd: 'a splash of hazelnut creamer', cue: 'nutty café warmth', m: [12, -4, 0, 10] },
+            { label: 'Cardamom & Demerara', note: 'crushed green cardamom and raw demerara sugar', add: 'bloom a pinch of cardamom with 1 tsp raw sugar', swapAdd: 'a pinch of cinnamon and brown sugar', cue: 'aromatic spice and sharpened focus', m: [6, 10, 8, 8] },
+            { label: 'Madagascar Vanilla Bean', note: 'fragrant real vanilla bean and soft cream', add: 'swirl in 1/4 tsp vanilla bean paste', swapAdd: 'a few drops of vanilla extract', cue: 'smooth vanilla warmth', m: [12, -6, 6, 16] },
+            { label: 'Dark Cacao & Orange Zest', note: 'bittersweet cacao and bright Valencia orange peel', add: 'dust with dark cocoa and orange peel', swapAdd: '1/2 tsp cocoa powder and orange peel', cue: 'dark citrus intrigue', m: [-4, 14, 10, 12] },
+            { label: 'Caramelized Maple', note: 'amber maple syrup and toasted sweetness', add: 'sweeten with 1–2 tsp pure dark maple syrup', swapAdd: 'maple syrup or honey', cue: 'autumnal sweetness', m: [16, -4, 4, 10] },
+            { label: 'Brown Butter & Sea Salt', note: 'caramelized brown butter and a crystal of sea salt', add: 'stir in 1 tsp brown-butter caramel and a pinch of salt', swapAdd: 'caramel sauce and a tiny pinch of salt', cue: 'velvet indulgence', m: [14, -4, 4, 14] },
+            { label: 'Cinnamon & Roasted Almond', note: 'sweet Ceylon cinnamon and toasted almond aroma', add: 'stir in cinnamon and a splash of almond milk', swapAdd: 'a shake of cinnamon and milk', cue: 'bookshop spice and nutty warmth', m: [14, -4, 2, 12] }
+          ]
+        },
+        {
+          isTea: true, isCoffee: false, caffeineFree: false,
+          bases: [
+            { label: 'Gyokuro Shade-Grown Green', temp: 'Umami & Silky · Tea', desc: 'precious shade-grown Japanese green tea with sweet depth', brew: 'Steep gyokuro at 140°F for 2 minutes', swapBase: 'gentle green tea steeped at low heat', m: [80, 32, 92, 68] },
+            { label: 'English Breakfast Reserve', temp: 'Classic & Brisk · Black Tea', desc: 'malty, brisk blend of Assam and Ceylon black teas', brew: 'Steep at 208°F for 3–4 minutes', swapBase: 'classic black tea bag', m: [82, 54, 62, 68] },
+            { label: 'Cardamom Turkish Black Tea', temp: 'Rich & Amber · Black Tea', desc: 'deep crimson Rize black tea brewed strong', brew: 'Steep black tea strong for 4 minutes with a cardamom pod', swapBase: 'strong black tea with a pinch of cardamom', m: [74, 68, 68, 76] },
+            { label: 'Tulsi & Ginger Herbal Blend', temp: 'Grounding · Caffeine-Free', desc: 'sacred Indian holy basil steeped with warming ginger', brew: 'Steep tulsi leaves in boiling water for 5 minutes', swapBase: 'herbal tea with a pinch of ginger', m: [88, 30, 74, 58] },
+            { label: 'Roasted Dandelion & Chicory', temp: 'Toasty & Earthy · Caffeine-Free', desc: 'coffee-like roasted dandelion root and chicory', brew: 'Simmer or steep roasted dandelion root for 5 minutes', swapBase: 'decaf coffee or roasted barley tea', m: [78, 56, 60, 48] },
+            { label: 'Spiced Almond Milk Steamer', temp: 'Cloud-Soft · Caffeine-Free', desc: 'frothy steamed almond milk with warm bakery spice', brew: 'Warm and froth 8 oz almond milk with a touch of honey', swapBase: 'warm milk of choice with honey', m: [94, 18, 66, 80] },
+            { label: 'Caramelized Oat Horchata', temp: 'Silky & Cinnamon · Caffeine-Free', desc: 'creamy rice-and-oat cinnamon steamer', brew: 'Warm 8 oz oat milk with cinnamon and a touch of vanilla', swapBase: 'warm milk + cinnamon + vanilla', m: [92, 20, 68, 78] }
+          ],
+          flavors: [
+            { label: 'Wildflower Honey', note: 'golden raw wildflower honey', add: 'stir in 1 tsp raw honey', swapAdd: 'honey or maple syrup', cue: 'golden natural warmth', m: [10, -4, 6, 10] },
+            { label: 'Cinnamon & Clove', note: 'warm Ceylon cinnamon and whole clove', add: 'steep with a cinnamon stick and 1 clove', swapAdd: 'a pinch of cinnamon and allspice', cue: 'fireside spice', m: [10, 6, 6, 10] },
+            { label: 'Vanilla Bean', note: 'fragrant real vanilla bean', add: 'add 2 drops of pure vanilla extract', swapAdd: 'vanilla extract', cue: 'velvet softness', m: [12, -6, 6, 14] },
+            { label: 'Orange Peel', note: 'bright aromatic Valencia orange zest', add: 'steep with a strip of fresh orange peel', swapAdd: 'a splash of orange juice', cue: 'candlelit citrus glow', m: [6, 4, 10, 10] },
+            { label: 'Toasted Maple', note: 'amber maple syrup sweetness', add: 'sweeten with 1 tsp pure maple syrup', swapAdd: 'maple syrup or brown sugar', cue: 'autumnal comfort', m: [12, -4, 4, 8] },
+            { label: 'Crushed Cardamom', note: 'fragrant green cardamom pod', add: 'steep with 1 crushed cardamom pod', swapAdd: 'a pinch of ground cardamom or cinnamon', cue: 'aromatic focus', m: [6, 8, 8, 12] },
+            { label: 'Rose & Honey', note: 'soft rosewater and golden honey', add: 'add 2 drops of rosewater and honey', swapAdd: 'honey and a drop of vanilla', cue: 'swoony floral tenderness', m: [8, -4, 12, 18] },
+            { label: 'Smoked Sea Salt', note: 'subtle caramelized sweetness and sea salt', add: 'stir in 1 tsp brown sugar and a tiny pinch of salt', swapAdd: 'brown sugar and a pinch of salt', cue: 'moody hearthside depth', m: [6, 10, 6, 8] }
+          ]
         }
       ];
 
@@ -849,7 +909,7 @@
       families.forEach(family => {
         family.bases.forEach((base, bIdx) => {
           family.flavors.forEach((flavor, fIdx) => {
-            if (SENSORY_CUPS.length >= 200) return;
+            if (SENSORY_CUPS.length >= 300) return;
             const name = `${flavor.label} ${base.label}`;
             const key = name.toLowerCase();
             if (seenCupNames.has(key)) return;
