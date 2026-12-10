@@ -650,7 +650,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-09-ux-v5',
+      catalogDate: '2026-12-09-nonfiction-v6',
       useOnlySpreadsheetBooks: true
     };
 
@@ -3872,6 +3872,12 @@
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initNocturneNookery);
+    } else {
+      initNocturneNookery();
+    }
+  </script>
+</body>
+</html>tener('DOMContentLoaded', initNocturneNookery);
     } else {
       initNocturneNookery();
     }
