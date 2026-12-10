@@ -435,7 +435,7 @@
                 <button onclick="applySeasonalPreset('autumn')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">🍂 Autumn &amp; Rainy</button>
                 <button onclick="applySeasonalPreset('winter')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">❄️ Cozy Winter</button>
                 <button onclick="applySeasonalPreset('summer')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">☀️ Beach &amp; Summer</button>
-                <button onclick="applySeasonalPreset('bookclub')" class="px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">💬 Book Club Picks</button>
+                <button onclick="selectSubNiche('book-club')" id="niche-book-club" class="niche-pill px-2.5 py-1 rounded-2xl text-[11px] font-semibold surface-subtle hover:opacity-90 transition">💬 Book Club Picks</button>
               </div>
             </div>
           </div>
@@ -776,7 +776,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-10-ya-category-v15',
+      catalogDate: '2026-12-10-bookclub-v16',
       useOnlySpreadsheetBooks: true
     };
 
@@ -2801,7 +2801,7 @@
       });
 
       // Update sub-niche pills
-      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance', 'ya', 'nf-memoir', 'nf-psychology', 'nf-history', 'nf-science', 'nf-business'].forEach(n => {
+      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance', 'ya', 'book-club', 'nf-memoir', 'nf-psychology', 'nf-history', 'nf-science', 'nf-business'].forEach(n => {
         const btn = document.getElementById(`niche-${n}`);
         if (!btn) return;
         if (state.subNiche === n) {
@@ -3071,6 +3071,8 @@
         state.dials = { coziness: 84, suspense: 36, wonder: 62, romance: 94 };
       } else if (state.subNiche === 'ya') {
         state.dials = { coziness: 68, suspense: 74, wonder: 86, romance: 72 };
+      } else if (state.subNiche === 'book-club') {
+        state.dials = { coziness: 72, suspense: 54, wonder: 74, romance: 58 };
       } else if (state.subNiche === 'nf-memoir') {
         state.dials = { coziness: 78, suspense: 42, wonder: 76, romance: 44 };
       } else if (state.subNiche === 'nf-psychology') {
@@ -4404,10 +4406,9 @@
         if (searchEl) searchEl.value = '';
         showToast('☀️ Tuned for Beach & Summer Reads');
       } else if (season === 'bookclub') {
-        state.dials = { coziness: 72, suspense: 52, wonder: 74, romance: 58 };
-        state.search = 'book club';
-        if (searchEl) searchEl.value = 'book club';
-        showToast('💬 Showing Book Club Picks');
+        selectSubNiche('book-club');
+        showToast("💬 Filtering to Reese's, Oprah's & Goodreads Choice Book Club Picks");
+        return;
       }
       const ranked = getRankedBooks();
       if (ranked.length > 0) state.selectedBookId = ranked[0].book.id;
