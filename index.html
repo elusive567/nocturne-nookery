@@ -1974,8 +1974,8 @@
     let sessionDiscoverySeed = Math.floor(Math.random() * 9973);
 
     const SEARCH_SUGGESTION_POOL = [
-      'cozy bookshop', 'rainy', 'slow burn', 'found family', 'gothic',
-      'locked room', 'mindset', 'ancient history', 'neuroscience', 'heist',
+      'bookshop', 'rainy', 'slow burn', 'found family', 'gothic',
+      'mystery', 'mindset', 'ancient history', 'neuroscience', 'heist',
       'folklore', 'Paris', 'Tokyo', 'memoir', 'longevity', 'investing',
       'witches', 'small town', 'time travel', 'survival'
     ];
@@ -2064,16 +2064,19 @@
     }
 
     function buildDialFitReason(book) {
+      const isHiddenBlindDate = state.blindDateActive && !state.blindDateRevealed;
+      const displayTitle = isHiddenBlindDate ? 'this mystery selection' : book.title;
+      const displayAuthor = isHiddenBlindDate ? 'this author' : book.author;
       const cleanSetting = formatBookSetting(book) || 'its vivid world';
       const tags = Array.isArray(book.tags) ? book.tags.filter(Boolean) : [];
       const t0 = tags[0] ? tags[0].toLowerCase() : 'rich atmosphere';
       const t1 = tags[1] ? tags[1].toLowerCase() : 'distinctive pacing';
       const t2 = tags[2] ? tags[2].toLowerCase() : 'lasting emotional pull';
       const variants = [
-        `Calibrated to your ${state.dials.coziness}% coziness and ${state.dials.suspense}% intrigue dials, ${book.title} brings together ${t0} and ${t1} in ${cleanSetting}.`,
+        `Calibrated to your ${state.dials.coziness}% coziness and ${state.dials.suspense}% intrigue dials, ${displayTitle} brings together ${t0} and ${t1} in ${cleanSetting}.`,
         `Balancing ${book.wonder}% wonder with ${book.romance}% romance & yearning, this ${book.genre.toLowerCase()} matches your current evening mood with ${t0}.`,
         `Your dial balance aligns with ${t0} and ${t2} — making this ${book.genre.toLowerCase()} set in ${cleanSetting} a natural fit for tonight.`,
-        `Weaving ${book.coziness}% coziness with ${book.suspense}% intrigue and ${book.romance}% romance, ${book.author} delivers ${t1} right inside your chosen slider pocket.`
+        `Weaving ${book.coziness}% coziness with ${book.suspense}% intrigue and ${book.romance}% romance, ${displayAuthor} delivers ${t1} right inside your chosen slider pocket.`
       ];
       const idx = Math.abs(book.title.length + book.pages) % variants.length;
       return variants[idx];
@@ -2657,7 +2660,7 @@
             </p>
           </div>
           <div class="w-full border-t border-dashed border-stone-800/40 pt-2 text-[10px] font-semibold">
-            Tap “Unwrap Book” below to reveal
+            Tap “✨ Unwrap” below
           </div>
         </div>
       `;
@@ -2817,11 +2820,12 @@
 
       const amazonBtn = document.getElementById('amazonLinkBtn');
       const bookshopBtn = document.getElementById('bookshopLinkBtn');
+      const isHiddenBlindDate = state.blindDateActive && !state.blindDateRevealed;
       const q = encodeURIComponent(`${current.title} ${current.author}`);
-      amazonBtn.href = `https://www.amazon.com/s?k=${q}&tag=${CHECKOUT_CONFIG.affiliateTag}`;
+      amazonBtn.href = isHiddenBlindDate ? '#' : `https://www.amazon.com/s?k=${q}&tag=${CHECKOUT_CONFIG.affiliateTag}`;
       if (bookshopBtn) {
         const aff = CHECKOUT_CONFIG.bookshopAffiliateId ? `&affiliate=${encodeURIComponent(CHECKOUT_CONFIG.bookshopAffiliateId)}` : '';
-        bookshopBtn.href = `https://bookshop.org/search?keywords=${q}${aff}`;
+        bookshopBtn.href = isHiddenBlindDate ? '#' : `https://bookshop.org/search?keywords=${q}${aff}`;
       }
 
       // Resonant Shelf (full-width 3 cards per page with real book covers)
