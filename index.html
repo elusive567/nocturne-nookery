@@ -316,28 +316,28 @@
       <div class="lg:col-span-7 space-y-6">
 
         <!-- Featured Book Dossier -->
-        <section class="surface-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <section class="surface-card rounded-3xl p-4 sm:p-5 space-y-3.5">
           <!-- Book Cover directly to the left of Title, Author, Rating & Synopsis -->
-          <div class="flex flex-row items-start gap-4 sm:gap-6">
+          <div class="flex flex-row items-start gap-4 sm:gap-5">
             <!-- Cover / Blind Date Parcel -->
-            <div class="w-28 sm:w-40 md:w-44 shrink-0 flex flex-col items-center">
+            <div class="w-24 sm:w-32 md:w-36 shrink-0 flex flex-col items-center">
               <div id="featuredCoverContainer" class="w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-xl relative cover-loading-frame" data-active-cover-key="the-shadow-of-the-wind__carlos-ruiz-zaf-n">
                 <img data-real-cover="true" src="https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg" alt="The Shadow of the Wind by Carlos Ruiz Zafón book cover" loading="eager" decoding="async" fetchpriority="high" onload="this.parentElement.classList.remove('cover-loading-frame')" class="absolute inset-0 w-full h-full object-cover" />
               </div>
-              <div id="blindDateActionBar" class="hidden mt-3 w-full flex gap-1.5">
-                <button onclick="unwrapBlindDateBook()" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
+              <div id="blindDateActionBar" class="hidden mt-2.5 w-full flex gap-1.5">
+                <button onclick="unwrapBlindDateBook()" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
                   ✨ Unwrap
                 </button>
-                <button onclick="startBlindDate()" class="py-2 px-2.5 rounded-xl text-xs font-semibold surface-subtle" title="Pick another mystery book">
+                <button onclick="startBlindDate()" class="py-1.5 px-2.5 rounded-xl text-xs font-semibold surface-subtle" title="Pick another mystery book">
                   🔄
                 </button>
               </div>
             </div>
 
             <!-- Title, Metadata, Rating & Synopsis -->
-            <div class="flex-1 min-w-0 space-y-3">
+            <div class="flex-1 min-w-0 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="featuredMatchBadge" class="px-3 py-1 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">
+                <span id="featuredMatchBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">
                   ★ 96% Mood Resonance
                 </span>
                 <span id="featuredMetaTag" class="text-xs font-medium" style="color: var(--text-muted);">
@@ -346,58 +346,46 @@
               </div>
 
               <div>
-                <h2 id="featuredTitle" class="font-serif-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight">
+                <h2 id="featuredTitle" class="font-serif-display text-2xl sm:text-3xl font-bold leading-tight">
                   The Shadow of the Wind
                 </h2>
-                <p id="featuredAuthor" class="text-sm sm:text-base italic mt-1" style="color: var(--text-muted);">
+                <p id="featuredAuthor" class="text-xs sm:text-sm italic mt-0.5" style="color: var(--text-muted);">
                   by Carlos Ruiz Zafón · Barcelona, 1945
                 </p>
-                <p id="featuredAcclaim" class="text-xs font-semibold mt-1.5" style="color: var(--accent);">
+                <p id="featuredAcclaim" class="text-xs font-semibold mt-1" style="color: var(--accent);">
                   ⭐ 4.30 Reader-Rated · International Bestseller
                 </p>
               </div>
 
               <!-- Synopsis -->
-              <p id="featuredSynopsis" class="text-sm leading-relaxed" style="color: var(--text-main);">
+              <p id="featuredSynopsis" class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-main);">
                 A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.
               </p>
             </div>
           </div>
 
           <!-- Why It Fits Your Dial Settings -->
-          <div class="p-3.5 rounded-2xl surface-subtle space-y-1">
-            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Why It Fits Your Dials</div>
+          <div class="px-3 py-2.5 rounded-xl surface-subtle space-y-0.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Why It Fits Your Dials</div>
             <p id="featuredDialReason" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
           </div>
 
-          <!-- Reading Pace Breakdown -->
-          <div class="p-3.5 rounded-2xl surface-subtle space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Pace</span>
-              <span id="featuredPacePages" class="text-[11px] font-semibold" style="color: var(--text-muted);">487 pages</span>
+          <!-- Reading Pace Breakdown (Compact Strip) -->
+          <div class="px-3 py-2 rounded-xl surface-subtle flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Pace</span>
+              <span id="featuredPacePages" class="text-[11px] font-medium" style="color: var(--text-muted);">· 487p</span>
             </div>
-            <div id="featuredReadingPaceGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-                <div class="text-[11px] font-medium" style="color: var(--text-muted);">20 pages/day</div>
-                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">25 days</div>
-              </div>
-              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-                <div class="text-[11px] font-medium" style="color: var(--text-muted);">30 pages/day</div>
-                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">17 days</div>
-              </div>
-              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-                <div class="text-[11px] font-medium" style="color: var(--text-muted);">40 pages/day</div>
-                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">13 days</div>
-              </div>
-              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-                <div class="text-[11px] font-medium" style="color: var(--text-muted);">50 pages/day</div>
-                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">10 days</div>
-              </div>
+            <div id="featuredReadingPaceGrid" class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">20p/d</span> <strong class="font-semibold">25 days</strong></span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">30p/d</span> <strong class="font-semibold">17 days</strong></span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">40p/d</span> <strong class="font-semibold">13 days</strong></span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">50p/d</span> <strong class="font-semibold">10 days</strong></span>
             </div>
           </div>
 
           <!-- Midnight Sensory Cup Pairing -->
-          <div class="p-4 rounded-2xl border border-amber-500/25 space-y-3" style="background: var(--accent-soft);">
+          <div class="p-3.5 rounded-2xl border border-amber-500/25 space-y-2.5" style="background: var(--accent-soft);">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="featuredDrinkBadge" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup #001 of 200</span>
               <span id="featuredDrinkTemp" class="text-[11px] font-semibold" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
@@ -421,18 +409,18 @@
               <div id="featuredDrinkName" class="font-serif-display text-xl font-bold leading-snug">
                 Spiced Fig &amp; Cinnamon Rooibos
               </div>
-              <p id="featuredDrinkNote" class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">
+              <p id="featuredDrinkNote" class="text-xs mt-0.5 leading-relaxed" style="color: var(--text-muted);">
                 Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
               </p>
             </div>
 
             <!-- Collapsible Make It at Home & Pantry Swap -->
-            <details id="drinkRecipeDetails" class="group rounded-xl px-3 py-2" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+            <details id="drinkRecipeDetails" class="group rounded-xl px-3 py-1.5" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
               <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-semibold select-none" style="color: var(--accent);">
                 <span>🫖 Make It at Home &amp; Pantry Swap</span>
                 <span class="text-[10px] transition-transform duration-200 group-open:rotate-180">▼</span>
               </summary>
-              <div class="mt-2.5 pt-2.5 border-t border-black/10 dark:border-white/10 space-y-2 text-xs leading-relaxed">
+              <div class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5 text-xs leading-relaxed">
                 <p><span class="font-semibold" style="color: var(--text-main);">Why it fits:</span> <span id="featuredDrinkFit" style="color: var(--text-muted);"></span></p>
                 <p><span class="font-semibold" style="color: var(--text-main);">Quick home recipe:</span> <span id="featuredDrinkRecipe" style="color: var(--text-muted);"></span></p>
                 <p><span class="font-semibold" style="color: var(--text-main);">Easy pantry swap:</span> <span id="featuredDrinkSwap" style="color: var(--text-muted);"></span></p>
@@ -2535,19 +2523,14 @@
       const totalPagesCount = Math.max(1, Number(current.pages) || 320);
       const pacePagesEl = document.getElementById('featuredPacePages');
       if (pacePagesEl) {
-        pacePagesEl.textContent = `${totalPagesCount.toLocaleString()} pages`;
+        pacePagesEl.textContent = `· ${totalPagesCount.toLocaleString()}p`;
       }
       const paceGridEl = document.getElementById('featuredReadingPaceGrid');
       if (paceGridEl) {
         paceGridEl.innerHTML = [20, 30, 40, 50].map(ppd => {
           const days = Math.max(1, Math.ceil(totalPagesCount / ppd));
           const dayLabel = days === 1 ? '1 day' : `${days} days`;
-          return `
-            <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-              <div class="text-[11px] font-medium" style="color: var(--text-muted);">${ppd} pages/day</div>
-              <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">${dayLabel}</div>
-            </div>
-          `;
+          return `<span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">${ppd}p/d</span> <strong class="font-semibold">${dayLabel}</strong></span>`;
         }).join('');
       }
 
