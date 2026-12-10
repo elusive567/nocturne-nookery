@@ -243,7 +243,7 @@
               <button onclick="selectAmbiencePreset('rain')" id="ambience-rain" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🌧️ Rain</button>
               <button onclick="selectAmbiencePreset('fire')" id="ambience-fire" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🔥 Fireside</button>
               <button onclick="selectAmbiencePreset('cafe')" id="ambience-cafe" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">☕ Bookshop Café</button>
-              <button onclick="selectAmbiencePreset('piano')" id="ambience-piano" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🎹 Piano</button>
+              <button onclick="selectAmbiencePreset('guitar')" id="ambience-guitar" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🎸 Soft Guitar</button>
             </div>
 
             <div class="flex items-center gap-2.5 pt-1">
@@ -3683,42 +3683,61 @@
           b.start(now, Math.random() * 0.5, 0.28);
         }, 1800);
         ambienceState.timers.push(brushTimer);
-      } else if (preset === 'piano') {
-        // Faster, flowing generative felt-piano arpeggios in D minor / F major
+      } else if (preset === 'guitar') {
+        // Warm, fingerpicked nylon-string acoustic guitar (Em7 -> Cadd9 -> G -> D/F#)
         const patterns = [
-          [293.66, 349.23, 440.00, 523.25, 440.00, 349.23], // Dm7
-          [261.63, 329.63, 392.00, 493.88, 392.00, 329.63], // Cmaj7
-          [233.08, 293.66, 349.23, 440.00, 349.23, 293.66], // Bbmaj7
-          [220.00, 261.63, 329.63, 392.00, 329.63, 261.63]  // Am7
+          [164.81, 246.94, 293.66, 392.00, 293.66, 246.94], // Em7
+          [130.81, 196.00, 293.66, 329.63, 293.66, 196.00], // Cadd9
+          [196.00, 246.94, 293.66, 392.00, 293.66, 246.94], // G
+          [146.83, 220.00, 293.66, 369.99, 293.66, 220.00]  // D/F#
         ];
         let step = 0;
-        const playNote = () => {
+        const pluckString = () => {
           if (!ambienceState.playing || !ambienceState.ctx) return;
           const now = ctx.currentTime;
           const pat = patterns[Math.floor(step / 6) % patterns.length];
           const freq = pat[step % pat.length];
-          const isDownbeat = step % 6 === 0;
+          const isBass = step % 6 === 0;
           step++;
 
-          const osc = ctx.createOscillator();
-          const lp = ctx.createBiquadFilter();
-          const ng = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          lp.type = 'lowpass';
-          lp.frequency.setValueAtTime(isDownbeat ? 1150 : 950, now);
-          ng.gain.setValueAtTime(0.0001, now);
-          ng.gain.exponentialRampToValueAtTime(isDownbeat ? 0.085 : 0.06, now + 0.025);
-          ng.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-          osc.connect(lp);
-          lp.connect(ng);
-          ng.connect(out);
-          osc.start(now);
-          osc.stop(now + 1.5);
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq, now);
+
+          const mix1 = ctx.createGain();
+          const mix2 = ctx.createGain();
+          mix1.gain.value = 0.72;
+          mix2.gain.value = 0.16;
+
+          const bodyLp = ctx.createBiquadFilter();
+          bodyLp.type = 'lowpass';
+          bodyLp.Q.value = 1.2;
+          bodyLp.frequency.setValueAtTime(isBass ? 1200 : 1550, now);
+          bodyLp.frequency.exponentialRampToValueAtTime(340, now + 0.45);
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.exponentialRampToValueAtTime(isBass ? 0.11 : 0.075, now + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+          osc1.connect(mix1);
+          osc2.connect(mix2);
+          mix1.connect(bodyLp);
+          mix2.connect(bodyLp);
+          bodyLp.connect(env);
+          env.connect(out);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.85);
+          osc2.stop(now + 1.85);
         };
-        playNote();
-        const pianoTimer = setInterval(playNote, 320);
-        ambienceState.timers.push(pianoTimer);
+        pluckString();
+        const guitarTimer = setInterval(pluckString, 360);
+        ambienceState.timers.push(guitarTimer);
       }
     }
 
@@ -3727,7 +3746,7 @@
       const playBtn = document.getElementById('ambiencePlayBtn');
       const label = document.getElementById('ambienceLabel');
       const icon = document.getElementById('ambienceIcon');
-      const presetNames = { rain: 'Rain', fire: 'Fireside', cafe: 'Café', piano: 'Piano' };
+      const presetNames = { rain: 'Rain', fire: 'Fireside', cafe: 'Café', guitar: 'Guitar' };
 
       if (playBtn) {
         playBtn.textContent = ambienceState.playing ? '⏸ Pause' : '▶ Play';
@@ -3744,7 +3763,7 @@
         }
       }
 
-      ['rain', 'fire', 'cafe', 'piano'].forEach(p => {
+      ['rain', 'fire', 'cafe', 'guitar'].forEach(p => {
         const btn = document.getElementById(`ambience-${p}`);
         if (!btn) return;
         if (ambienceState.preset === p) {
