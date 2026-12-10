@@ -224,6 +224,36 @@
           <span id="shelfCountBadge" class="px-1.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">0</span>
         </button>
 
+        <!-- Ambient Soundscape Mixer -->
+        <div class="relative" id="ambienceWrapper">
+          <button id="ambienceToggleBtn" onclick="toggleAmbiencePanel()" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1.5" title="Ambient Reading Soundscapes">
+            <span id="ambienceIcon">🎧</span>
+            <span class="hidden md:inline" id="ambienceLabel">Ambience</span>
+          </button>
+
+          <div id="ambiencePanel" class="hidden absolute right-0 mt-2 w-72 rounded-2xl surface-card p-3.5 shadow-2xl z-50 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Ambience</span>
+              <button id="ambiencePlayBtn" onclick="toggleAmbiencePlayback()" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition" style="background: var(--accent); color: var(--accent-ink);">
+                ▶ Play
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="selectAmbiencePreset('rain')" id="ambience-rain" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🌧️ Rain</button>
+              <button onclick="selectAmbiencePreset('fire')" id="ambience-fire" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🔥 Fireside</button>
+              <button onclick="selectAmbiencePreset('cafe')" id="ambience-cafe" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">☕ Bookshop Café</button>
+              <button onclick="selectAmbiencePreset('piano')" id="ambience-piano" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🎹 Nocturne Piano</button>
+            </div>
+
+            <div class="flex items-center gap-2.5 pt-1">
+              <span class="text-xs" style="color: var(--text-muted);">🔈</span>
+              <input id="ambienceVolumeSlider" type="range" min="0" max="100" step="1" value="45" oninput="setAmbienceVolume(this.value)" aria-label="Ambience volume" class="mood-slider flex-1" />
+              <span id="ambienceVolumeVal" class="text-[11px] font-semibold w-8 text-right" style="color: var(--text-muted);">45%</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Candlelight Mode Toggle -->
         <button id="themeToggleBtn" onclick="toggleCandlelight()" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition" title="Toggle Daylight / Candlelight Mode">
           ☀️ <span class="hidden md:inline">Daylight</span>
@@ -3477,6 +3507,270 @@
     window.setReadingPace = setReadingPace;
     window.selectSubNiche = selectSubNiche;
     window.selectBookById = selectBookById;
+    // =========================================================================
+    // 12. WEB AUDIO AMBIENT SOUNDSCAPE MIXER (4 ZERO-DEPENDENCY LOOPS)
+    // =========================================================================
+    const ambienceState = {
+      ctx: null,
+      masterGain: null,
+      activeNodes: [],
+      timers: [],
+      preset: 'rain',
+      playing: false,
+      volume: 0.45
+    };
+
+    function createNoiseBuffer(ctx, type = 'pink', seconds = 4) {
+      const len = Math.floor(ctx.sampleRate * seconds);
+      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      if (type === 'brown') {
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02;
+          data[i] = last * 3.2;
+        }
+      } else {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+          b6 = white * 0.115926;
+        }
+      }
+      return buffer;
+    }
+
+    function stopAmbienceNodes() {
+      ambienceState.timers.forEach(id => clearInterval(id));
+      ambienceState.timers = [];
+      ambienceState.activeNodes.forEach(node => {
+        try { if (typeof node.stop === 'function') node.stop(); } catch (e) {}
+        try { node.disconnect(); } catch (e) {}
+      });
+      ambienceState.activeNodes = [];
+    }
+
+    function startAmbiencePreset(preset) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        showToast('Web Audio is not supported in this browser');
+        return;
+      }
+      if (!ambienceState.ctx) {
+        ambienceState.ctx = new AudioCtx();
+        ambienceState.masterGain = ambienceState.ctx.createGain();
+        ambienceState.masterGain.gain.value = ambienceState.volume;
+        ambienceState.masterGain.connect(ambienceState.ctx.destination);
+      }
+      if (ambienceState.ctx.state === 'suspended') {
+        ambienceState.ctx.resume();
+      }
+
+      stopAmbienceNodes();
+      const ctx = ambienceState.ctx;
+      const out = ambienceState.masterGain;
+
+      if (preset === 'rain') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'pink', 5);
+        src.loop = true;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1150;
+        bp.Q.value = 0.45;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.85;
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(out);
+        src.start();
+        ambienceState.activeNodes.push(src, bp, gain);
+      } else if (preset === 'fire') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'brown', 5);
+        src.loop = true;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 340;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.75;
+        src.connect(lp);
+        lp.connect(gain);
+        gain.connect(out);
+        src.start();
+        ambienceState.activeNodes.push(src, lp, gain);
+
+        const crackleTimer = setInterval(() => {
+          if (!ambienceState.playing || !ambienceState.ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const cg = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1400 + Math.random() * 2200, now);
+          cg.gain.setValueAtTime(0.001, now);
+          cg.gain.exponentialRampToValueAtTime(0.06 + Math.random() * 0.05, now + 0.006);
+          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+          osc.connect(cg);
+          cg.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }, 280);
+        ambienceState.timers.push(crackleTimer);
+      } else if (preset === 'cafe') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 'brown', 6);
+        src.loop = true;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 520;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.55;
+        src.connect(lp);
+        lp.connect(gain);
+        gain.connect(out);
+        src.start();
+        ambienceState.activeNodes.push(src, lp, gain);
+
+        const clinkTimer = setInterval(() => {
+          if (!ambienceState.playing || !ambienceState.ctx || Math.random() > 0.45) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const cg = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2200 + Math.random() * 900, now);
+          cg.gain.setValueAtTime(0.0001, now);
+          cg.gain.exponentialRampToValueAtTime(0.025, now + 0.01);
+          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+          osc.connect(cg);
+          cg.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        }, 1600);
+        ambienceState.timers.push(clinkTimer);
+      } else if (preset === 'piano') {
+        // Warm, slow generative felt-piano chords in D minor / F major
+        const chords = [
+          [293.66, 349.23, 440.00], // Dm
+          [261.63, 329.63, 392.00], // C
+          [233.08, 293.66, 349.23], // Bb
+          [220.00, 261.63, 329.63]  // Am
+        ];
+        let step = 0;
+        const playChord = () => {
+          if (!ambienceState.playing || !ambienceState.ctx) return;
+          const now = ctx.currentTime;
+          const notes = chords[step % chords.length];
+          step++;
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const lp = ctx.createBiquadFilter();
+            const ng = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(900, now + idx * 0.14);
+            ng.gain.setValueAtTime(0.0001, now + idx * 0.14);
+            ng.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.06);
+            ng.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 3.2);
+            osc.connect(lp);
+            lp.connect(ng);
+            ng.connect(out);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 3.3);
+          });
+        };
+        playChord();
+        const pianoTimer = setInterval(playChord, 3400);
+        ambienceState.timers.push(pianoTimer);
+      }
+    }
+
+    function updateAmbienceUI() {
+      const toggleBtn = document.getElementById('ambienceToggleBtn');
+      const playBtn = document.getElementById('ambiencePlayBtn');
+      const label = document.getElementById('ambienceLabel');
+      const icon = document.getElementById('ambienceIcon');
+      const presetNames = { rain: 'Rain', fire: 'Fireside', cafe: 'Café', piano: 'Piano' };
+
+      if (playBtn) {
+        playBtn.textContent = ambienceState.playing ? '⏸ Pause' : '▶ Play';
+      }
+      if (toggleBtn && label && icon) {
+        if (ambienceState.playing) {
+          toggleBtn.style.borderColor = 'var(--accent)';
+          icon.textContent = '🔊';
+          label.textContent = presetNames[ambienceState.preset] || 'Playing';
+        } else {
+          toggleBtn.style.borderColor = 'var(--border-soft)';
+          icon.textContent = '🎧';
+          label.textContent = 'Ambience';
+        }
+      }
+
+      ['rain', 'fire', 'cafe', 'piano'].forEach(p => {
+        const btn = document.getElementById(`ambience-${p}`);
+        if (!btn) return;
+        if (ambienceState.preset === p) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = 'var(--accent-ink)';
+        } else {
+          btn.style.background = 'var(--bg-subtle)';
+          btn.style.color = 'var(--text-main)';
+        }
+      });
+    }
+
+    function toggleAmbiencePanel() {
+      const panel = document.getElementById('ambiencePanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      updateAmbienceUI();
+    }
+
+    function toggleAmbiencePlayback() {
+      ambienceState.playing = !ambienceState.playing;
+      if (ambienceState.playing) {
+        startAmbiencePreset(ambienceState.preset);
+      } else {
+        stopAmbienceNodes();
+      }
+      updateAmbienceUI();
+    }
+
+    function selectAmbiencePreset(preset) {
+      ambienceState.preset = preset;
+      ambienceState.playing = true;
+      startAmbiencePreset(preset);
+      updateAmbienceUI();
+    }
+
+    function setAmbienceVolume(val) {
+      const pct = Math.max(0, Math.min(100, Number(val) || 0));
+      ambienceState.volume = pct / 100;
+      const lbl = document.getElementById('ambienceVolumeVal');
+      if (lbl) lbl.textContent = `${pct}%`;
+      if (ambienceState.masterGain && ambienceState.ctx) {
+        ambienceState.masterGain.gain.setTargetAtTime(ambienceState.volume, ambienceState.ctx.currentTime, 0.05);
+      }
+    }
+
+    // Expose interactive handlers globally
+    window.renderWorkspace = renderWorkspace;
+    window.updateDial = updateDial;
+    window.randomizeDials = randomizeDials;
+    window.handleSearchInput = handleSearchInput;
+    window.clearSearch = clearSearch;
+    window.setReadingPace = setReadingPace;
+    window.selectSubNiche = selectSubNiche;
+    window.selectBookById = selectBookById;
     window.setDrinkFilter = setDrinkFilter;
     window.swapSensoryCup = swapSensoryCup;
     window.stepShelfPage = stepShelfPage;
@@ -3496,13 +3790,27 @@
     window.launchStripeDonation = launchStripeDonation;
     window.sendLocalCupNote = sendLocalCupNote;
     window.toggleCandlelight = toggleCandlelight;
+    window.toggleAmbiencePanel = toggleAmbiencePanel;
+    window.toggleAmbiencePlayback = toggleAmbiencePlayback;
+    window.selectAmbiencePreset = selectAmbiencePreset;
+    window.setAmbienceVolume = setAmbienceVolume;
 
     function initNocturneNookery() {
       try {
         applyTheme();
         bindDialListeners();
+        updateAmbienceUI();
+        document.addEventListener('click', (e) => {
+          const wrapper = document.getElementById('ambienceWrapper');
+          const panel = document.getElementById('ambiencePanel');
+          if (wrapper && panel && !panel.classList.contains('hidden') && !wrapper.contains(e.target)) {
+            panel.classList.add('hidden');
+          }
+        });
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
+          const panel = document.getElementById('ambiencePanel');
+          if (panel && !panel.classList.contains('hidden')) panel.classList.add('hidden');
           const shelfModal = document.getElementById('shelfDrawerModal');
           if (shelfModal && !shelfModal.classList.contains('hidden')) toggleShelfDrawer();
           closeMoodCardModal();
