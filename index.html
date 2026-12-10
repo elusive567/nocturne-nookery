@@ -386,6 +386,23 @@
             </div>
           </div>
 
+          <!-- Synced Reading Guides (Live Dial Match + Collapsible Directory) -->
+          <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
+            <div class="px-2.5 py-1.5 rounded-xl surface-subtle flex items-center justify-between gap-2 text-[11px]">
+              <span class="truncate" style="color: var(--text-muted);">
+                Guide Match: <button id="liveGuideMatchBtn" onclick="applySyncedGuide(this.dataset.key)" data-key="cozy-mystery" class="font-semibold underline hover:opacity-80" style="color: var(--accent);">Cozy Mysteries</button>
+              </span>
+              <a id="liveGuideMatchLink" href="/cozy-mystery-books.html" class="shrink-0 font-semibold hover:underline" style="color: var(--text-main);" title="Open full Reading Guide page">Guide ↗</a>
+            </div>
+            <details class="group rounded-xl px-2.5 py-1.5 surface-subtle">
+              <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-semibold select-none" style="color: var(--text-main);">
+                <span>📚 All Reading Guides</span>
+                <span aria-hidden="true" class="text-[10px] transition-transform duration-200 group-open:rotate-180" style="color: var(--accent);">▼</span>
+              </summary>
+              <div id="dialsReadingGuidesList" class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-1.5"></div>
+            </details>
+          </div>
+
           <!-- Reading Pace & Sub-Niche Pills -->
           <div class="pt-2.5 border-t border-black/10 dark:border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -2836,6 +2853,8 @@
         }
       });
 
+      if (typeof updateSyncedReadingGuides === 'function') updateSyncedReadingGuides();
+
       // Update sub-niche pills
       ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance', 'ya', 'book-club', 'nf-memoir', 'nf-psychology', 'nf-history', 'nf-science', 'nf-business'].forEach(n => {
         const btn = document.getElementById(`niche-${n}`);
@@ -4539,6 +4558,72 @@
       } catch (e) {}
     }
 
+    const READING_GUIDES = [
+      { key: 'cozy-mystery', label: '🔍 Cozy Mysteries', url: '/cozy-mystery-books.html', dials: [90, 64, 46, 44], type: 'niche' },
+      { key: 'nonfiction', label: '📚 Nonfiction', url: '/best-nonfiction-books.html', dials: [60, 48, 82, 20], type: 'niche' },
+      { key: 'rainy', label: '🍂 Rainy Day Reads', url: '/rainy-day-reads.html', dials: [88, 62, 74, 56], type: 'season', season: 'autumn' },
+      { key: 'book-club', label: '💬 Book Club Picks', url: '/book-club-picks.html', dials: [72, 54, 74, 58], type: 'niche' },
+      { key: 'ya', label: '🌟 Young Adult (YA)', url: '/young-adult-books.html', dials: [68, 74, 86, 72], type: 'niche' },
+      { key: 'slow-burn-romance', label: '🌹 Slow-Burn Romance', url: '/slow-burn-romance-books.html', dials: [84, 36, 62, 94], type: 'niche' },
+      { key: 'twisty-thrillers', label: '⚡ Twisty Thrillers', url: '/twisty-thriller-books.html', dials: [38, 95, 32, 24], type: 'niche' },
+      { key: 'nf-psychology', label: '🧠 Psychology & Mindset', url: '/books-for-anxiety-and-mindset.html', dials: [68, 48, 84, 28], type: 'niche' },
+      { key: 'translated-healing', label: '🍵 Translated Healing', url: '/translated-healing-books.html', dials: [95, 18, 72, 48], type: 'niche' }
+    ];
+
+    function applySyncedGuide(key) {
+      const g = READING_GUIDES.find(item => item.key === key);
+      if (!g) return;
+      if (g.type === 'season') {
+        applySeasonalPreset(g.season);
+      } else {
+        selectSubNiche(g.key);
+      }
+    }
+
+    function updateSyncedReadingGuides() {
+      // 1) Find best matching guide: exact active sub-niche first, else closest to current 4 mood dials
+      let matched = READING_GUIDES.find(g => g.type === 'niche' && g.key === state.subNiche);
+      if (!matched) {
+        let bestDist = Infinity;
+        for (const g of READING_GUIDES) {
+          const dist =
+            Math.abs(g.dials[0] - state.dials.coziness) +
+            Math.abs(g.dials[1] - state.dials.suspense) +
+            Math.abs(g.dials[2] - state.dials.wonder) +
+            Math.abs(g.dials[3] - state.dials.romance);
+          if (dist < bestDist) {
+            bestDist = dist;
+            matched = g;
+          }
+        }
+      }
+      if (matched) {
+        const btn = document.getElementById('liveGuideMatchBtn');
+        const link = document.getElementById('liveGuideMatchLink');
+        if (btn) {
+          btn.textContent = matched.label;
+          btn.dataset.key = matched.key;
+        }
+        if (link) link.href = matched.url;
+      }
+
+      // 2) Render synced Reading Guides directory pills inside the Atmosphere Dials drawer
+      const listEl = document.getElementById('dialsReadingGuidesList');
+      if (listEl) {
+        listEl.innerHTML = READING_GUIDES.map(g => {
+          const isActive = matched && matched.key === g.key;
+          const styleStr = isActive
+            ? 'background: var(--accent); color: var(--accent-ink);'
+            : 'background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-soft);';
+          return `<span class="inline-flex items-center rounded-xl overflow-hidden text-[11px] font-semibold" style="${styleStr}">
+            <button onclick="applySyncedGuide('${g.key}')" class="px-2 py-1 hover:opacity-85 transition">${g.label}</button>
+            <a href="${g.url}" title="Open ${g.label} Guide Page" class="px-1.5 py-1 opacity-75 hover:opacity-100 border-l border-current/20">↗</a>
+          </span>`;
+        }).join('');
+      }
+    }
+
+    window.applySyncedGuide = applySyncedGuide;
     window.selectDailyPick = selectDailyPick;
     window.applySeasonalPreset = applySeasonalPreset;
     window.findMoreLikeThis = findMoreLikeThis;
