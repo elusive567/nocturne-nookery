@@ -55,15 +55,15 @@
     }
 
     body.candlelight {
-      --bg-page: #231914;
-      --bg-card: #2D211A;
-      --bg-subtle: #382920;
-      --text-main: #F7EFE4;
-      --text-muted: #CBB8A2;
-      --border-soft: rgba(212, 152, 132, 0.20);
-      --accent: #D4846A;
-      --accent-soft: rgba(212, 132, 106, 0.16);
-      --accent-ink: #1C120E;
+      --bg-page: #1A1E1B;
+      --bg-card: #222823;
+      --bg-subtle: #2B332D;
+      --text-main: #F3F6F2;
+      --text-muted: #B6C2B8;
+      --border-soft: rgba(143, 185, 150, 0.22);
+      --accent: #8FB996;
+      --accent-soft: rgba(143, 185, 150, 0.16);
+      --accent-ink: #121A14;
     }
 
     body.neon {
@@ -92,10 +92,10 @@
 
     body.candlelight {
       background-image:
-        radial-gradient(ellipse 75% 55% at 16% 10%, rgba(235, 168, 86, 0.24), transparent 62%),
-        radial-gradient(ellipse 68% 55% at 86% 86%, rgba(204, 116, 54, 0.18), transparent 64%),
-        radial-gradient(ellipse 50% 40% at 50% 0%, rgba(240, 185, 110, 0.12), transparent 70%),
-        radial-gradient(circle at 50% 45%, transparent 45%, rgba(20, 12, 8, 0.28) 100%);
+        radial-gradient(ellipse 75% 55% at 16% 10%, rgba(143, 185, 150, 0.18), transparent 62%),
+        radial-gradient(ellipse 68% 55% at 86% 86%, rgba(104, 148, 116, 0.16), transparent 64%),
+        radial-gradient(ellipse 50% 40% at 50% 0%, rgba(168, 206, 174, 0.10), transparent 70%),
+        radial-gradient(circle at 50% 45%, transparent 45%, rgba(10, 15, 12, 0.35) 100%);
     }
 
     body.neon {
@@ -366,7 +366,7 @@
           <!-- Search Filter -->
           <div class="space-y-1">
             <div class="relative">
-              <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Search books, authors, or vibes..." class="w-full pl-9 pr-8 py-2 rounded-2xl text-sm surface-subtle outline-none focus:ring-2 focus:ring-amber-500/40" />
+              <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Search books, authors, or vibes..." class="w-full pl-9 pr-8 py-2 rounded-2xl text-sm surface-subtle outline-none focus:ring-2 focus:ring-emerald-400/35" />
               <span class="absolute left-3 top-2 text-sm opacity-60">🔎</span>
               <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-2 text-xs font-bold opacity-60 hover:opacity-100">✕</button>
             </div>
@@ -567,7 +567,7 @@
           </div>
 
           <!-- Midnight Sensory Cup Pairing (Compact) -->
-          <div class="p-2.5 rounded-2xl border border-amber-500/25 space-y-1.5" style="background: var(--accent-soft);">
+          <div class="p-2.5 rounded-2xl border space-y-1.5" style="background: var(--accent-soft); border-color: var(--border-soft);">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-2">
                 <span id="featuredDrinkBadge" class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup</span>
