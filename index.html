@@ -775,7 +775,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-10-features-v13',
+      catalogDate: '2026-12-10-english-covers-v14',
       useOnlySpreadsheetBooks: true
     };
 
@@ -2161,7 +2161,7 @@
     // =========================================================================
     // 5. COVER SVG, REAL BOOK COVER LOADER, UNIQUE ARTWORK & WORKSPACE RENDERING
     // =========================================================================
-    const COVER_CACHE_STORAGE_KEY = 'nocturne_nookery_covers_v2';
+    const COVER_CACHE_STORAGE_KEY = 'nocturne_nookery_covers_v3';
     const COVER_CACHE = new Map();
     const PRELOADED_COVER_URLS = new Set();
     const PRELOAD_QUEUE = [];
@@ -2297,6 +2297,8 @@
       try {
         const itunesParams = new URLSearchParams({
           media: 'ebook',
+          country: 'us',
+          lang: 'en_us',
           limit: '5',
           term: `${book.title} ${book.author || ''}`.trim()
         });
@@ -2324,10 +2326,11 @@
         }
       } catch (err) {}
 
-      // 2) Open Library fallback
+      // 2) Open Library fallback (English editions)
       try {
         const olParams = new URLSearchParams({
           q: `${book.title} ${book.author || ''}`.trim(),
+          language: 'eng',
           limit: '5',
           fields: 'title,author_name,cover_i'
         });
