@@ -819,7 +819,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-10-guides-103-v17',
+      catalogDate: '2026-12-10-clean-bookclub-v18',
       useOnlySpreadsheetBooks: true
     };
 
@@ -4482,7 +4482,7 @@
         showToast('☀️ Tuned for Beach & Summer Reads');
       } else if (season === 'bookclub') {
         selectSubNiche('book-club');
-        showToast("💬 Filtering to Reese's, Oprah's & Goodreads Choice Book Club Picks");
+        showToast('💬 Showing Curated Book Club Picks');
         return;
       }
       const ranked = getRankedBooks();
