@@ -60,10 +60,10 @@
       --bg-subtle: #382920;
       --text-main: #F7EFE4;
       --text-muted: #CBB8A2;
-      --border-soft: rgba(245, 212, 160, 0.16);
-      --accent: #E8B563;
-      --accent-soft: rgba(232, 181, 99, 0.16);
-      --accent-ink: #1C130E;
+      --border-soft: rgba(212, 152, 132, 0.20);
+      --accent: #D4846A;
+      --accent-soft: rgba(212, 132, 106, 0.16);
+      --accent-ink: #1C120E;
     }
 
     body.neon {
@@ -329,10 +329,18 @@
           </div>
         </div>
 
-        <!-- Candlelight Mode Toggle -->
-        <button id="themeToggleBtn" onclick="toggleCandlelight()" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition" title="Toggle Daylight / Candlelight Mode">
-          ☀️ <span class="hidden md:inline">Daylight</span>
-        </button>
+        <!-- Direct 3-Theme Switcher -->
+        <div class="inline-flex items-center p-0.5 rounded-2xl surface-subtle" role="group" aria-label="Color theme">
+          <button id="themeBtn-daylight" onclick="setTheme('daylight')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Daylight Mode">
+            ☀️ <span class="hidden lg:inline">Daylight</span>
+          </button>
+          <button id="themeBtn-candlelight" onclick="setTheme('candlelight')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Candlelight Mode">
+            🕯️ <span class="hidden lg:inline">Candlelight</span>
+          </button>
+          <button id="themeBtn-neon" onclick="setTheme('neon')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Subtle Neon Mode">
+            ⚡ <span class="hidden lg:inline">Neon</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -3944,32 +3952,35 @@
       const t = state.theme || (state.candlelight ? 'candlelight' : 'daylight');
       document.body.classList.toggle('candlelight', t === 'candlelight');
       document.body.classList.toggle('neon', t === 'neon');
-      const btn = document.getElementById('themeToggleBtn');
-      if (btn) {
-        if (t === 'candlelight') {
-          btn.innerHTML = '⚡ <span class="hidden md:inline">Neon</span>';
-          btn.title = 'Switch to Subtle Neon Mode';
-        } else if (t === 'neon') {
-          btn.innerHTML = '☀️ <span class="hidden md:inline">Daylight</span>';
-          btn.title = 'Switch to Daylight Mode';
+      ['daylight', 'candlelight', 'neon'].forEach(mode => {
+        const btn = document.getElementById(`themeBtn-${mode}`);
+        if (!btn) return;
+        if (mode === t) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = 'var(--accent-ink)';
         } else {
-          btn.innerHTML = '🕯️ <span class="hidden md:inline">Candlelight</span>';
-          btn.title = 'Switch to Candlelight Mode';
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-muted)';
         }
-      }
+      });
+    }
+
+    function setTheme(mode) {
+      if (!['daylight', 'candlelight', 'neon'].includes(mode)) return;
+      state.theme = mode;
+      state.candlelight = mode === 'candlelight';
+      applyTheme();
+      try {
+        localStorage.setItem('nocturne_nookery_theme', mode);
+      } catch (e) {}
     }
 
     function toggleCandlelight() {
-      const order = ['candlelight', 'neon', 'daylight'];
+      const order = ['daylight', 'candlelight', 'neon'];
       const cur = state.theme || (state.candlelight ? 'candlelight' : 'daylight');
-      const next = order[(order.indexOf(cur) + 1) % order.length];
-      state.theme = next;
-      state.candlelight = next === 'candlelight';
-      applyTheme();
-      try {
-        localStorage.setItem('nocturne_nookery_theme', next);
-      } catch (e) {}
+      setTheme(order[(order.indexOf(cur) + 1) % order.length]);
     }
+    window.setTheme = setTheme;
 
     let toastTimer = null;
     function showToast(msg) {
