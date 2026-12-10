@@ -342,25 +342,26 @@
       <div class="lg:col-span-7 space-y-6">
 
         <!-- Featured Book Dossier -->
-        <section class="surface-card rounded-3xl p-5 sm:p-7">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <section class="surface-card rounded-3xl p-5 sm:p-7 space-y-5">
+          <!-- Book Cover directly to the left of Title, Author, Rating & Synopsis -->
+          <div class="flex flex-row items-start gap-4 sm:gap-6">
             <!-- Cover / Blind Date Parcel -->
-            <div class="md:col-span-5 flex flex-col items-center">
-              <div id="featuredCoverContainer" class="w-full max-w-[230px] aspect-[2/3] rounded-2xl overflow-hidden shadow-xl relative cover-loading-frame" data-active-cover-key="the-shadow-of-the-wind__carlos-ruiz-zaf-n">
+            <div class="w-28 sm:w-40 md:w-44 shrink-0 flex flex-col items-center">
+              <div id="featuredCoverContainer" class="w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-xl relative cover-loading-frame" data-active-cover-key="the-shadow-of-the-wind__carlos-ruiz-zaf-n">
                 <img data-real-cover="true" src="https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg" alt="The Shadow of the Wind by Carlos Ruiz Zafón book cover" loading="eager" decoding="async" fetchpriority="high" onload="this.parentElement.classList.remove('cover-loading-frame')" class="absolute inset-0 w-full h-full object-cover" />
               </div>
-              <div id="blindDateActionBar" class="hidden mt-3 w-full max-w-[230px] flex gap-2">
-                <button onclick="unwrapBlindDateBook()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
-                  ✨ Unwrap Book
+              <div id="blindDateActionBar" class="hidden mt-3 w-full flex gap-1.5">
+                <button onclick="unwrapBlindDateBook()" class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
+                  ✨ Unwrap
                 </button>
-                <button onclick="startBlindDate()" class="py-2 px-3 rounded-xl text-xs font-semibold surface-subtle" title="Pick another mystery book">
+                <button onclick="startBlindDate()" class="py-2 px-2.5 rounded-xl text-xs font-semibold surface-subtle" title="Pick another mystery book">
                   🔄
                 </button>
               </div>
             </div>
 
-            <!-- Book Details & Sensory Pairing -->
-            <div class="md:col-span-7 space-y-4">
+            <!-- Title, Metadata, Rating & Synopsis -->
+            <div class="flex-1 min-w-0 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="featuredMatchBadge" class="px-3 py-1 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">
                   ★ 96% Mood Resonance
@@ -371,59 +372,56 @@
               </div>
 
               <div>
-                <h2 id="featuredTitle" class="font-serif-display text-3xl sm:text-4xl font-bold leading-tight">
+                <h2 id="featuredTitle" class="font-serif-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight">
                   The Shadow of the Wind
                 </h2>
                 <p id="featuredAuthor" class="text-sm sm:text-base italic mt-1" style="color: var(--text-muted);">
                   by Carlos Ruiz Zafón · Barcelona, 1945
                 </p>
-                <p id="featuredAcclaim" class="text-xs font-semibold mt-1" style="color: var(--accent);">
+                <p id="featuredAcclaim" class="text-xs font-semibold mt-1.5" style="color: var(--accent);">
                   ⭐ 4.30 Reader-Rated · International Bestseller
                 </p>
               </div>
-
-              <!-- Tag Pills -->
-              <div id="featuredTags" class="flex flex-wrap gap-1.5"></div>
 
               <!-- Synopsis -->
               <p id="featuredSynopsis" class="text-sm leading-relaxed" style="color: var(--text-main);">
                 A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.
               </p>
-
-              <!-- Why It Fits Your Dial Settings -->
-              <div class="p-3.5 rounded-2xl surface-subtle space-y-1">
-                <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Why It Fits Your Dials</div>
-                <p id="featuredDialReason" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
-              </div>
-
-              <!-- Midnight Sensory Cup Pairing -->
-              <div class="p-4 rounded-2xl border border-amber-500/25" style="background: var(--accent-soft);">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="featuredDrinkBadge" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup #001 of 500</span>
-                  <span id="featuredDrinkTemp" class="text-[11px] font-semibold" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
-                </div>
-                <div id="featuredDrinkName" class="font-serif-display text-xl font-bold mt-0.5">
-                  Spiced Fig &amp; Cinnamon Rooibos
-                </div>
-                <p id="featuredDrinkNote" class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">
-                  Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
-                </p>
-              </div>
-
-              <!-- Action Buttons -->
-              <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                <button id="saveShelfBtn" onclick="toggleSaveCurrentBook()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: #191410;">
-                  <span>🔖</span>
-                  <span id="saveShelfLabel">Save to Nightstand</span>
-                </button>
-                <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
-                  📖 Find Edition
-                </a>
-                <button onclick="openMoodCardModal()" class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
-                  🎴 Mood Card
-                </button>
-              </div>
             </div>
+          </div>
+
+          <!-- Why It Fits Your Dial Settings -->
+          <div class="p-3.5 rounded-2xl surface-subtle space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Why It Fits Your Dials</div>
+            <p id="featuredDialReason" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
+          </div>
+
+          <!-- Midnight Sensory Cup Pairing -->
+          <div class="p-4 rounded-2xl border border-amber-500/25" style="background: var(--accent-soft);">
+            <div class="flex items-center justify-between gap-2">
+              <span id="featuredDrinkBadge" class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup #001 of 500</span>
+              <span id="featuredDrinkTemp" class="text-[11px] font-semibold" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
+            </div>
+            <div id="featuredDrinkName" class="font-serif-display text-xl font-bold mt-0.5">
+              Spiced Fig &amp; Cinnamon Rooibos
+            </div>
+            <p id="featuredDrinkNote" class="text-xs mt-1 leading-relaxed" style="color: var(--text-muted);">
+              Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="saveShelfBtn" onclick="toggleSaveCurrentBook()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: #191410;">
+              <span>🔖</span>
+              <span id="saveShelfLabel">Save to Nightstand</span>
+            </button>
+            <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
+              📖 Find Edition
+            </a>
+            <button onclick="openMoodCardModal()" class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
+              🎴 Mood Card
+            </button>
           </div>
         </section>
 
@@ -2299,11 +2297,6 @@
           : `⭐ ${current.rating || '4.25 ★ Reader-Rated · Curated Favorite'}`;
       }
 
-      const tagsEl = document.getElementById('featuredTags');
-      tagsEl.innerHTML = (current.tags || []).map(tag =>
-        `<span class="px-2.5 py-1 rounded-full text-xs font-medium surface-subtle">${tag}</span>`
-      ).join('');
-
       document.getElementById('featuredSynopsis').textContent = isWrapped
         ? `Wrapped in kraft paper & twine: ${current.synopsis}`
         : current.synopsis;
@@ -2324,7 +2317,7 @@
       const q = encodeURIComponent(`${current.title} ${current.author}`);
       amazonBtn.href = `https://www.amazon.com/s?k=${q}&tag=${CHECKOUT_CONFIG.affiliateTag}`;
 
-      // Resonant Shelf (full paginated matches, 3 cards per page, unique artwork + unique tags)
+      // Resonant Shelf (full paginated matches, 3 cards per page, unique artwork)
       const shelfItems = ranked.filter(r => r.book.id !== current.id);
       const totalPages = Math.max(1, Math.ceil(shelfItems.length / 3));
       if (state.shelfPage >= totalPages) state.shelfPage = 0;
@@ -2356,13 +2349,10 @@
               ${book.pages}p
             </span>
           </div>
-          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
             <div class="space-y-1">
               <div class="font-serif-display text-xl font-bold leading-snug line-clamp-2">${book.title}</div>
               <div class="text-xs italic" style="color: var(--text-muted);">${book.author}</div>
-            </div>
-            <div class="pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-1">
-              ${(book.tags || []).slice(0, 3).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium" style="background: var(--accent-soft); color: var(--accent);">${t}</span>`).join('')}
             </div>
           </div>
         </button>
