@@ -2674,22 +2674,22 @@
       const t0 = (book.tags && book.tags[0]) ? book.tags[0] : 'Atmospheric';
       const t1 = (book.tags && book.tags[1]) ? book.tags[1] : 'Late-Night Gem';
       return `
-        <div class="blind-parcel w-full h-full flex flex-col items-center justify-between p-5 text-center select-none" style="background: linear-gradient(145deg, #C7A882 0%, #A9865E 100%); color: #261C14;">
-          <div class="w-full border-b border-dashed border-stone-800/40 pb-2 text-[10px] font-bold uppercase tracking-widest">
+        <div class="blind-parcel w-full h-full flex flex-col items-center justify-between p-3 text-center select-none overflow-hidden" style="background: linear-gradient(145deg, #C7A882 0%, #A9865E 100%); color: #261C14;">
+          <div class="w-full border-b border-dashed border-stone-800/40 pb-1 text-[9px] font-bold uppercase tracking-widest">
             Blind Date With a Book
           </div>
-          <div class="my-auto space-y-2.5">
-            <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center text-lg shadow-md" style="background: #7C2323; color: #F7E7CE;">
+          <div class="my-auto space-y-1.5">
+            <div class="w-9 h-9 mx-auto rounded-full flex items-center justify-center text-sm shadow-md" style="background: #7C2323; color: #F7E7CE;">
               🕯️
             </div>
-            <div class="font-serif-display text-xl font-bold leading-snug">
+            <div class="font-serif-display text-base font-bold leading-tight">
               “${t0} &amp; ${t1}”
             </div>
-            <p class="text-[11px] leading-relaxed px-2 opacity-90">
-              ${book.genre} · ${book.pages} pages · ${book.coziness}% cozy
+            <p class="text-[10px] leading-snug px-1 opacity-90">
+              ${book.genre} · ${book.pages}p · ${book.coziness}% cozy
             </p>
           </div>
-          <div class="w-full border-t border-dashed border-stone-800/40 pt-2 text-[10px] font-semibold">
+          <div class="w-full border-t border-dashed border-stone-800/40 pt-1 text-[10px] font-semibold">
             Tap “✨ Unwrap” below
           </div>
         </div>
