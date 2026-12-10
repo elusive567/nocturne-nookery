@@ -300,6 +300,8 @@
                 <button onclick="selectSubNiche('translated-healing')" id="niche-translated-healing" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🍵 Translated Healing</button>
                 <button onclick="selectSubNiche('literary-horror')" id="niche-literary-horror" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🕯️ Literary Horror</button>
                 <button onclick="selectSubNiche('queer-romantasy')" id="niche-queer-romantasy" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">✨ Queer Romantasy</button>
+                <button onclick="selectSubNiche('twisty-thrillers')" id="niche-twisty-thrillers" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">⚡ Twisty Thrillers</button>
+                <button onclick="selectSubNiche('slow-burn-romance')" id="niche-slow-burn-romance" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌹 Slow-Burn Romance</button>
               </div>
             </div>
           </div>
@@ -573,7 +575,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-09-romance-v3',
+      catalogDate: '2026-12-09-subniches-v4',
       useOnlySpreadsheetBooks: true
     };
 
@@ -796,18 +798,18 @@
 
     const CORE_BOOKS = [
       { title: 'The Shadow of the Wind', author: 'Carlos Ruiz Zafón', genre: 'Literary Mystery', setting: 'Barcelona, 1945', year: 2001, pages: 487, rating: '4.30 ★ Reader-Rated · Global Bestseller', coziness: 76, suspense: 74, wonder: 72, romance: 66, subNiches: ['cozy-mystery'], coverUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg', synopsis: 'A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.' },
-      { title: 'Fourth Wing', author: 'Rebecca Yarros', genre: 'Romantasy', setting: 'Basgiath War College', year: 2023, pages: 528, rating: '4.58 ★ Reader-Rated · #1 Bestseller', coziness: 48, suspense: 92, wonder: 95, romance: 94, subNiches: [], synopsis: 'Twenty-year-old Violet Sorrengail is forced into an elite dragon-rider academy where cadets must bond with fierce dragons—or die trying.' },
-      { title: 'A Court of Mist and Fury', author: 'Sarah J. Maas', genre: 'Romantasy', setting: 'Velaris, Night Court', year: 2016, pages: 626, rating: '4.64 ★ Reader-Rated · Reader Choice Winner', coziness: 74, suspense: 78, wonder: 96, romance: 97, subNiches: [], synopsis: 'After surviving the trials Under the Mountain, Feyre finds solace and fierce allegiance inside the starlit Night Court city of Velaris.' },
+      { title: 'Fourth Wing', author: 'Rebecca Yarros', genre: 'Romantasy', setting: 'Basgiath War College', year: 2023, pages: 528, rating: '4.58 ★ Reader-Rated · #1 Bestseller', coziness: 48, suspense: 92, wonder: 95, romance: 94, subNiches: ['slow-burn-romance'], synopsis: 'Twenty-year-old Violet Sorrengail is forced into an elite dragon-rider academy where cadets must bond with fierce dragons—or die trying.' },
+      { title: 'A Court of Mist and Fury', author: 'Sarah J. Maas', genre: 'Romantasy', setting: 'Velaris, Night Court', year: 2016, pages: 626, rating: '4.64 ★ Reader-Rated · Reader Choice Winner', coziness: 74, suspense: 78, wonder: 96, romance: 97, subNiches: ['slow-burn-romance'], synopsis: 'After surviving the trials Under the Mountain, Feyre finds solace and fierce allegiance inside the starlit Night Court city of Velaris.' },
       { title: 'Project Hail Mary', author: 'Andy Weir', genre: 'Sci-Fi Adventure', setting: 'Tau Ceti Star System', year: 2021, pages: 496, rating: '4.51 ★ Reader-Rated · Reader Choice Winner', coziness: 78, suspense: 86, wonder: 96, romance: 14, subNiches: [], synopsis: 'Waking alone on an interstellar ship with amnesia, a junior-high science teacher must solve an extinction-level mystery light-years from Earth.' },
       { title: 'The Midnight Library', author: 'Matt Haig', genre: 'Speculative Fiction', setting: 'Between Life & Death', year: 2020, pages: 304, rating: '4.01 ★ Reader-Rated · Reader Choice Winner', coziness: 82, suspense: 34, wonder: 90, romance: 42, subNiches: [], synopsis: 'Beyond the edge of the universe sits a library with infinite books, each offering a chance to step into another life you could have lived.' },
       { title: 'Where the Crawdads Sing', author: 'Delia Owens', genre: 'Literary Mystery', setting: 'Barkley Cove, North Carolina', year: 2018, pages: 384, rating: '4.38 ★ Reader-Rated · #1 Bestseller', coziness: 74, suspense: 76, wonder: 78, romance: 72, subNiches: ['cozy-mystery'], synopsis: 'Raised wild in the quiet coastal marshes of North Carolina, Kya becomes the prime suspect when a local town golden boy is found dead.' },
-      { title: 'The Song of Achilles', author: 'Madeline Miller', genre: 'Mythic Retelling', setting: 'Ancient Greece & Troy', year: 2011, pages: 416, rating: '4.32 ★ Reader-Rated · Orange Prize Winner', coziness: 68, suspense: 64, wonder: 90, romance: 96, subNiches: ['queer-romantasy'], synopsis: 'Told through the eyes of exiled prince Patroclus, a luminous retelling of devotion, prophecy, and glory during the Trojan War.' },
+      { title: 'The Song of Achilles', author: 'Madeline Miller', genre: 'Mythic Retelling', setting: 'Ancient Greece & Troy', year: 2011, pages: 416, rating: '4.32 ★ Reader-Rated · Orange Prize Winner', coziness: 68, suspense: 64, wonder: 90, romance: 96, subNiches: ['queer-romantasy', 'slow-burn-romance'], synopsis: 'Told through the eyes of exiled prince Patroclus, a luminous retelling of devotion, prophecy, and glory during the Trojan War.' },
       { title: 'Circe', author: 'Madeline Miller', genre: 'Mythic Fantasy', setting: 'Island of Aiaia', year: 2018, pages: 393, rating: '4.24 ★ Reader-Rated · Reader Choice Winner', coziness: 78, suspense: 62, wonder: 92, romance: 62, subNiches: [], synopsis: 'Banished to a lush deserted island, the overlooked daughter of Helios hones her craft of herbal sorcery and encounters gods and mortals alike.' },
       { title: 'Tomorrow, and Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', genre: 'Literary Fiction', setting: 'Cambridge & Los Angeles', year: 2022, pages: 416, rating: '4.16 ★ Reader-Rated · Reader Choice Winner', coziness: 76, suspense: 38, wonder: 82, romance: 70, subNiches: [], synopsis: 'Spanning thirty years, two childhood friends reunite to design era-defining video games, discovering how love and art intertwine.' },
-      { title: 'The Seven Husbands of Evelyn Hugo', author: 'Taylor Jenkins Reid', genre: 'Historical Glamour', setting: 'Old Hollywood & Manhattan', year: 2017, pages: 389, rating: '4.41 ★ Reader-Rated · #1 Bestseller', coziness: 72, suspense: 66, wonder: 68, romance: 90, subNiches: ['queer-romantasy'], synopsis: 'Reclusive Hollywood icon Evelyn Hugo selects an unknown magazine reporter to write her tell-all biography—revealing a decades-long secret.' },
-      { title: 'The Silent Patient', author: 'Alex Michaelides', genre: 'Psychological Thriller', setting: 'North London', year: 2019, pages: 336, rating: '4.18 ★ Reader-Rated · Reader Choice Winner', coziness: 36, suspense: 95, wonder: 32, romance: 26, subNiches: [], synopsis: 'Famous painter Alicia Berenson shoots her husband five times and never speaks another word—until a forensic psychotherapist vows to unlock her silence.' },
-      { title: 'The Housemaid', author: 'Freida McFadden', genre: 'Domestic Thriller', setting: 'Long Island Mansion', year: 2022, pages: 338, rating: '4.30 ★ Reader-Rated · #1 Bestseller', coziness: 38, suspense: 96, wonder: 28, romance: 28, subNiches: [], synopsis: 'Desperate for a fresh start, Millie accepts a live-in housemaid job for the wealthy Winchester family—only to realize her attic bedroom locks from the outside.' },
-      { title: 'Never Lie', author: 'Freida McFadden', genre: 'Psychological Thriller', setting: 'Snowbound Hudson Valley Manor', year: 2022, pages: 312, rating: '4.12 ★ Reader-Rated · Top 10 Bestseller', coziness: 46, suspense: 95, wonder: 34, romance: 24, subNiches: [], synopsis: 'Newlyweds trapped by a winter storm inside a vanished psychiatrist’s remote estate discover a hidden room filled with recorded patient therapy sessions.' },
+      { title: 'The Seven Husbands of Evelyn Hugo', author: 'Taylor Jenkins Reid', genre: 'Historical Glamour', setting: 'Old Hollywood & Manhattan', year: 2017, pages: 389, rating: '4.41 ★ Reader-Rated · #1 Bestseller', coziness: 72, suspense: 66, wonder: 68, romance: 90, subNiches: ['queer-romantasy', 'slow-burn-romance'], synopsis: 'Reclusive Hollywood icon Evelyn Hugo selects an unknown magazine reporter to write her tell-all biography—revealing a decades-long secret.' },
+      { title: 'The Silent Patient', author: 'Alex Michaelides', genre: 'Psychological Thriller', setting: 'North London', year: 2019, pages: 336, rating: '4.18 ★ Reader-Rated · Reader Choice Winner', coziness: 36, suspense: 95, wonder: 32, romance: 26, subNiches: ['twisty-thrillers'], synopsis: 'Famous painter Alicia Berenson shoots her husband five times and never speaks another word—until a forensic psychotherapist vows to unlock her silence.' },
+      { title: 'The Housemaid', author: 'Freida McFadden', genre: 'Domestic Thriller', setting: 'Long Island Mansion', year: 2022, pages: 338, rating: '4.30 ★ Reader-Rated · #1 Bestseller', coziness: 38, suspense: 96, wonder: 28, romance: 28, subNiches: ['twisty-thrillers'], synopsis: 'Desperate for a fresh start, Millie accepts a live-in housemaid job for the wealthy Winchester family—only to realize her attic bedroom locks from the outside.' },
+      { title: 'Never Lie', author: 'Freida McFadden', genre: 'Psychological Thriller', setting: 'Snowbound Hudson Valley Manor', year: 2022, pages: 312, rating: '4.12 ★ Reader-Rated · Top 10 Bestseller', coziness: 46, suspense: 95, wonder: 34, romance: 24, subNiches: ['twisty-thrillers'], synopsis: 'Newlyweds trapped by a winter storm inside a vanished psychiatrist’s remote estate discover a hidden room filled with recorded patient therapy sessions.' },
       { title: 'Kafka on the Shore', author: 'Haruki Murakami', genre: 'Magical Realism', setting: 'Tokyo & Takamatsu Library', year: 2002, pages: 467, rating: '4.14 ★ Reader-Rated · World Fantasy Award Winner', coziness: 76, suspense: 66, wonder: 94, romance: 36, subNiches: ['translated-healing'], synopsis: 'A fifteen-year-old runaway seeking refuge in a quiet coastal library and an elderly man who speaks with cats converge along a surreal prophetic path.' },
       { title: 'Days at the Morisaki Bookshop', author: 'Satoshi Yagisawa', genre: 'Translated Healing', setting: 'Jimbocho, Tokyo', year: 2023, pages: 160, rating: '4.12 ★ Reader-Rated · Tokyo Bestseller', coziness: 96, suspense: 14, wonder: 64, romance: 46, subNiches: ['translated-healing'], synopsis: 'Heartbroken and adrift, Takako moves into the tiny room above her eccentric uncle’s used bookshop in Tokyo’s storied book district.' },
       { title: 'Welcome to the Hyunam-dong Bookshop', author: 'Hwang Bo-reum', genre: 'Translated Healing', setting: 'Seoul, South Korea', year: 2024, pages: 320, rating: '4.18 ★ Reader-Rated · Korean Bestseller', coziness: 95, suspense: 12, wonder: 66, romance: 42, subNiches: ['translated-healing'], synopsis: 'Leaving corporate burnout behind, Yeongju opens a sunlit bookshop in a quiet Seoul neighborhood where weary souls gather over coffee and conversation.' },
@@ -827,16 +829,16 @@
     const GENRE_PROFILES = {
       cm: { genre: 'Cozy Mystery', setting: 'Village & Bookshop', coziness: 88, suspense: 66, wonder: 44, romance: 42, subNiches: ['cozy-mystery'] },
       my: { genre: 'Literary Mystery', setting: 'Shadowed Streets', coziness: 68, suspense: 82, wonder: 46, romance: 34, subNiches: ['cozy-mystery'] },
-      tr: { genre: 'Psychological Thriller', setting: 'Closed-Circle Suspense', coziness: 40, suspense: 94, wonder: 34, romance: 24, subNiches: [] },
+      tr: { genre: 'Psychological Thriller', setting: 'Closed-Circle Suspense', coziness: 40, suspense: 94, wonder: 34, romance: 24, subNiches: ['twisty-thrillers'] },
       da: { genre: 'Dark Academia', setting: 'Autumnal Campus', coziness: 56, suspense: 82, wonder: 64, romance: 54, subNiches: ['literary-horror'] },
       lh: { genre: 'Literary Horror', setting: 'Haunted Estate', coziness: 32, suspense: 90, wonder: 70, romance: 34, subNiches: ['literary-horror'] },
       th: { genre: 'Translated Healing', setting: 'Quiet Café & Alley', coziness: 93, suspense: 22, wonder: 72, romance: 46, subNiches: ['translated-healing'] },
       fn: { genre: 'Atmospheric Fantasy', setting: 'Enchanted Realm', coziness: 74, suspense: 72, wonder: 94, romance: 58, subNiches: [] },
       cf: { genre: 'Cozy Fantasy', setting: 'Hearth & Tea Shop', coziness: 96, suspense: 26, wonder: 88, romance: 76, subNiches: [] },
-      rm: { genre: 'Romantasy', setting: 'Starlit Court', coziness: 64, suspense: 82, wonder: 94, romance: 92, subNiches: [] },
+      rm: { genre: 'Romantasy', setting: 'Starlit Court', coziness: 64, suspense: 82, wonder: 94, romance: 92, subNiches: ['slow-burn-romance'] },
       qr: { genre: 'Queer Romantasy', setting: 'Luminous Realm', coziness: 72, suspense: 70, wonder: 90, romance: 89, subNiches: ['queer-romantasy'] },
       sf: { genre: 'Science Fiction', setting: 'Far Horizons', coziness: 56, suspense: 82, wonder: 94, romance: 30, subNiches: [] },
-      cr: { genre: 'Contemporary Romance', setting: 'Sunlit Getaway', coziness: 90, suspense: 24, wonder: 48, romance: 93, subNiches: [] },
+      cr: { genre: 'Contemporary Romance', setting: 'Sunlit Getaway', coziness: 90, suspense: 24, wonder: 48, romance: 93, subNiches: ['slow-burn-romance'] },
       hf: { genre: 'Historical Fiction', setting: 'Sweeping Era', coziness: 62, suspense: 68, wonder: 58, romance: 62, subNiches: [] },
       lf: { genre: 'Literary Fiction', setting: 'Intimate Portrait', coziness: 66, suspense: 46, wonder: 62, romance: 56, subNiches: [] },
       cl: { genre: 'Timeless Classic', setting: 'Enduring World', coziness: 76, suspense: 54, wonder: 70, romance: 54, subNiches: [] },
@@ -2220,7 +2222,7 @@
       });
 
       // Update sub-niche pills
-      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy'].forEach(n => {
+      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance'].forEach(n => {
         const btn = document.getElementById(`niche-${n}`);
         if (!btn) return;
         if (state.subNiche === n) {
@@ -2420,6 +2422,10 @@
         state.dials = { coziness: 34, suspense: 88, wonder: 72, romance: 38 };
       } else if (state.subNiche === 'queer-romantasy') {
         state.dials = { coziness: 68, suspense: 74, wonder: 92, romance: 92 };
+      } else if (state.subNiche === 'twisty-thrillers') {
+        state.dials = { coziness: 38, suspense: 95, wonder: 32, romance: 24 };
+      } else if (state.subNiche === 'slow-burn-romance') {
+        state.dials = { coziness: 84, suspense: 36, wonder: 62, romance: 94 };
       }
       state.blindDateActive = false;
       state.blindDateRevealed = true;
