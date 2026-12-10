@@ -3722,7 +3722,8 @@
 
       const ranked = getRankedBooks();
       if (ranked.length > 0) {
-        state.selectedBookId = ranked[0].book.id;
+        const pickIdx = sessionDiscoverySeed % Math.min(8, ranked.length);
+        state.selectedBookId = ranked[pickIdx].book.id;
         state.shelfPage = 0;
       }
       renderWorkspace();
@@ -3751,7 +3752,8 @@
 
       const ranked = getRankedBooks();
       if (ranked.length > 0) {
-        state.selectedBookId = ranked[0].book.id;
+        const pickIdx = sessionDiscoverySeed % Math.min(8, ranked.length);
+        state.selectedBookId = ranked[pickIdx].book.id;
       }
       renderWorkspace();
       warmInitialCoverPool();
