@@ -7,6 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://is1-ssl.mzstatic.com" crossorigin />
+  <link rel="preconnect" href="https://covers.openlibrary.org" crossorigin />
+  <link rel="preconnect" href="https://archive.org" crossorigin />
+  <link rel="preload" as="image" href="https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -98,6 +102,22 @@
 
     .blind-parcel {
       animation: parcelFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes coverShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .cover-loading-frame {
+      background: linear-gradient(
+        110deg,
+        var(--bg-subtle) 25%,
+        color-mix(in srgb, var(--bg-subtle) 82%, var(--accent) 18%) 50%,
+        var(--bg-subtle) 75%
+      );
+      background-size: 200% 100%;
+      animation: coverShimmer 1.35s ease-in-out infinite;
     }
 
     /* Subtle warm ambient paper glow */
@@ -326,8 +346,8 @@
           <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <!-- Cover / Blind Date Parcel -->
             <div class="md:col-span-5 flex flex-col items-center">
-              <div id="featuredCoverContainer" class="w-full max-w-[230px] aspect-[2/3] rounded-2xl overflow-hidden shadow-xl relative">
-                <!-- Populated dynamically -->
+              <div id="featuredCoverContainer" class="w-full max-w-[230px] aspect-[2/3] rounded-2xl overflow-hidden shadow-xl relative cover-loading-frame" data-active-cover-key="the-shadow-of-the-wind__carlos-ruiz-zaf-n">
+                <img data-real-cover="true" src="https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg" alt="The Shadow of the Wind by Carlos Ruiz Zafón book cover" loading="eager" decoding="async" fetchpriority="high" onload="this.parentElement.classList.remove('cover-loading-frame')" class="absolute inset-0 w-full h-full object-cover" />
               </div>
               <div id="blindDateActionBar" class="hidden mt-3 w-full max-w-[230px] flex gap-2">
                 <button onclick="unwrapBlindDateBook()" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
@@ -593,7 +613,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-09',
+      catalogDate: '2026-12-09-covers-v2',
       useOnlySpreadsheetBooks: true
     };
 
@@ -815,7 +835,7 @@
     }
 
     const CORE_BOOKS = [
-      { title: 'The Shadow of the Wind', author: 'Carlos Ruiz Zafón', genre: 'Literary Mystery', setting: 'Barcelona, 1945', year: 2001, pages: 487, rating: '4.30 ★ Reader-Rated · Global Bestseller', coziness: 76, suspense: 74, wonder: 72, melancholy: 68, subNiches: ['cozy-mystery'], synopsis: 'A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.' },
+      { title: 'The Shadow of the Wind', author: 'Carlos Ruiz Zafón', genre: 'Literary Mystery', setting: 'Barcelona, 1945', year: 2001, pages: 487, rating: '4.30 ★ Reader-Rated · Global Bestseller', coziness: 76, suspense: 74, wonder: 72, melancholy: 68, subNiches: ['cozy-mystery'], coverUrl: 'https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg', synopsis: 'A young boy in post-war Barcelona discovers a forgotten novel inside the Cemetery of Forgotten Books, unraveling a labyrinth of gothic secrets.' },
       { title: 'Fourth Wing', author: 'Rebecca Yarros', genre: 'Romantasy', setting: 'Basgiath War College', year: 2023, pages: 528, rating: '4.58 ★ Reader-Rated · #1 Bestseller', coziness: 48, suspense: 92, wonder: 95, melancholy: 52, subNiches: [], synopsis: 'Twenty-year-old Violet Sorrengail is forced into an elite dragon-rider academy where cadets must bond with fierce dragons—or die trying.' },
       { title: 'A Court of Mist and Fury', author: 'Sarah J. Maas', genre: 'Romantasy', setting: 'Velaris, Night Court', year: 2016, pages: 626, rating: '4.64 ★ Reader-Rated · Reader Choice Winner', coziness: 74, suspense: 78, wonder: 96, melancholy: 56, subNiches: [], synopsis: 'After surviving the trials Under the Mountain, Feyre finds solace and fierce allegiance inside the starlit Night Court city of Velaris.' },
       { title: 'Project Hail Mary', author: 'Andy Weir', genre: 'Sci-Fi Adventure', setting: 'Tau Ceti Star System', year: 2021, pages: 496, rating: '4.51 ★ Reader-Rated · Reader Choice Winner', coziness: 78, suspense: 86, wonder: 96, melancholy: 38, subNiches: [], synopsis: 'Waking alone on an interstellar ship with amnesia, a junior-high science teacher must solve an extinction-level mystery light-years from Earth.' },
@@ -1609,15 +1629,22 @@
     // =========================================================================
     // 5. COVER SVG, REAL BOOK COVER LOADER, UNIQUE ARTWORK & WORKSPACE RENDERING
     // =========================================================================
-    const COVER_CACHE_STORAGE_KEY = 'nocturne_nookery_covers_v1';
+    const COVER_CACHE_STORAGE_KEY = 'nocturne_nookery_covers_v2';
     const COVER_CACHE = new Map();
-    let coverFetchTimer = null;
+    const PRELOADED_COVER_URLS = new Set();
+    const PRELOAD_QUEUE = [];
+    const QUEUED_PRELOAD_URLS = new Set();
+    let activePreloads = 0;
+    const MAX_CONCURRENT_PRELOADS = 6;
+    let coverRenderSeq = 0;
 
     // Restore previously resolved cover URLs so revisited books load instantaneously
     try {
       const savedCovers = JSON.parse(localStorage.getItem(COVER_CACHE_STORAGE_KEY) || '{}');
       if (savedCovers && typeof savedCovers === 'object') {
-        Object.entries(savedCovers).forEach(([k, v]) => COVER_CACHE.set(k, v));
+        Object.entries(savedCovers).forEach(([k, v]) => {
+          if (v && v !== 'NONE') COVER_CACHE.set(k, v);
+        });
       }
     } catch (e) {}
 
@@ -1626,7 +1653,8 @@
         const obj = {};
         let count = 0;
         for (const [k, v] of COVER_CACHE.entries()) {
-          if (count++ >= 650) break;
+          if (!v || v === 'NONE') continue;
+          if (count++ >= 700) break;
           obj[k] = v;
         }
         localStorage.setItem(COVER_CACHE_STORAGE_KEY, JSON.stringify(obj));
@@ -1637,114 +1665,259 @@
       return `${normalizeBookTitle(book.title)}__${normalizeBookTitle(book.author)}`;
     }
 
-    async function resolveRealCoverForBook(book) {
-      if (!book || !book.title) return null;
-      const cacheKey = getCoverCacheKey(book);
-      if (COVER_CACHE.has(cacheKey)) {
-        const cached = COVER_CACHE.get(cacheKey);
-        return cached === 'NONE' ? null : cached;
+    function getDirectCoverUrl(book) {
+      if (!book) return null;
+      if (book.coverUrl && /^https?:\/\//i.test(book.coverUrl)) {
+        return book.coverUrl;
       }
-
-      // If an ISBN is explicitly provided (e.g., via books.csv), use it directly
+      const cacheKey = getCoverCacheKey(book);
+      const cached = COVER_CACHE.get(cacheKey);
+      if (cached && cached !== 'NONE') {
+        return cached;
+      }
       if (book.isbn) {
         const cleanIsbn = String(book.isbn).replace(/[^0-9Xx]/g, '');
         if (cleanIsbn.length >= 10) {
-          const directUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
-          COVER_CACHE.set(cacheKey, directUrl);
-          persistCoverCache();
-          return directUrl;
+          return `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
         }
       }
+      return null;
+    }
 
-      try {
-        const params = new URLSearchParams({
-          title: book.title,
-          author: book.author || '',
-          limit: '3',
-          fields: 'cover_i,isbn'
-        });
-        const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const docs = Array.isArray(data.docs) ? data.docs : [];
-
-        let coverUrl = null;
-        for (const doc of docs) {
-          if (doc && doc.cover_i) {
-            coverUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`;
-            break;
+    function pumpCoverPreloadQueue() {
+      while (activePreloads < MAX_CONCURRENT_PRELOADS && PRELOAD_QUEUE.length > 0) {
+        const url = PRELOAD_QUEUE.shift();
+        if (!url || PRELOADED_COVER_URLS.has(url)) continue;
+        activePreloads++;
+        const img = new Image();
+        img.decoding = 'async';
+        const finish = (ok) => {
+          activePreloads = Math.max(0, activePreloads - 1);
+          if (ok && img.naturalWidth > 30 && img.naturalHeight > 30) {
+            PRELOADED_COVER_URLS.add(url);
           }
-          if (doc && Array.isArray(doc.isbn) && doc.isbn.length > 0) {
-            const isbn = String(doc.isbn[0]).replace(/[^0-9Xx]/g, '');
-            if (isbn.length >= 10) {
-              coverUrl = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
-              break;
-            }
-          }
-        }
-
-        COVER_CACHE.set(cacheKey, coverUrl || 'NONE');
-        persistCoverCache();
-        return coverUrl;
-      } catch (err) {
-        return null;
+          pumpCoverPreloadQueue();
+        };
+        img.onload = () => finish(true);
+        img.onerror = () => finish(false);
+        img.src = url;
       }
     }
 
-    function mountRealCoverImage(container, book, coverUrl) {
-      if (!container || !coverUrl) return;
-      const existing = container.querySelector('img[data-real-cover="true"]');
-      if (existing) existing.remove();
+    function preloadCoverUrl(url) {
+      if (!url || PRELOADED_COVER_URLS.has(url) || QUEUED_PRELOAD_URLS.has(url)) return;
+      QUEUED_PRELOAD_URLS.add(url);
+      PRELOAD_QUEUE.push(url);
+      pumpCoverPreloadQueue();
+    }
+
+    function preloadUpcomingCovers(ranked) {
+      if (!Array.isArray(ranked)) return;
+      const limit = Math.min(24, ranked.length);
+      for (let i = 0; i < limit; i++) {
+        const b = ranked[i] && ranked[i].book ? ranked[i].book : ranked[i];
+        const url = getDirectCoverUrl(b);
+        if (url) preloadCoverUrl(url);
+      }
+    }
+
+    function warmInitialCoverPool() {
+      // Preload top books across default dials and all 4 slider extremes so slider moves are instant
+      const snapshots = [
+        { coziness: 78, suspense: 42, wonder: 68, melancholy: 54 },
+        { coziness: 96, suspense: 20, wonder: 70, melancholy: 50 },
+        { coziness: 22, suspense: 70, wonder: 55, melancholy: 65 },
+        { coziness: 50, suspense: 95, wonder: 40, melancholy: 65 },
+        { coziness: 85, suspense: 15, wonder: 65, melancholy: 45 },
+        { coziness: 68, suspense: 72, wonder: 96, melancholy: 52 },
+        { coziness: 60, suspense: 60, wonder: 25, melancholy: 60 },
+        { coziness: 55, suspense: 65, wonder: 65, melancholy: 92 },
+        { coziness: 90, suspense: 28, wonder: 75, melancholy: 20 }
+      ];
+      const savedDials = { ...state.dials };
+      const urls = [];
+      snapshots.forEach(snap => {
+        state.dials = snap;
+        const ranked = getRankedBooks().slice(0, 6);
+        ranked.forEach(r => {
+          const u = getDirectCoverUrl(r.book);
+          if (u) urls.push(u);
+        });
+      });
+      state.dials = savedDials;
+      urls.forEach(preloadCoverUrl);
+    }
+
+    async function resolveRealCoverForBook(book, bypassCache = false) {
+      if (!book || !book.title) return null;
+      const cacheKey = getCoverCacheKey(book);
+      if (!bypassCache) {
+        const direct = getDirectCoverUrl(book);
+        if (direct) return direct;
+      }
+
+      const badTerms = ['summary', 'analysis', 'study guide', 'book review', 'trivia', 'workbook'];
+      const expectedTitle = normalizeBookTitle(book.title);
+      const authorParts = normalizeBookTitle(book.author).split('-').filter(Boolean);
+      const authorLast = authorParts[authorParts.length - 1] || '';
+
+      // 1) Fast Apple Books CDN lookup (CORS-enabled, ~120ms)
+      try {
+        const itunesParams = new URLSearchParams({
+          media: 'ebook',
+          limit: '5',
+          term: `${book.title} ${book.author || ''}`.trim()
+        });
+        const res = await fetch(`https://itunes.apple.com/search?${itunesParams.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          const items = Array.isArray(data.results) ? data.results : [];
+          for (const item of items) {
+            const art = item && item.artworkUrl100;
+            if (!art) continue;
+            const tLow = `${item.trackName || ''} ${item.artistName || ''}`.toLowerCase();
+            if (badTerms.some(w => tLow.includes(w))) continue;
+            const candTitle = normalizeBookTitle(item.trackName);
+            const candAuthor = normalizeBookTitle(item.artistName);
+            const titleOk = candTitle && (candTitle.includes(expectedTitle) || expectedTitle.includes(candTitle));
+            const authorOk = !authorLast || candAuthor.includes(authorLast);
+            if (titleOk && authorOk) {
+              const hiRes = art.replace('100x100bb', '600x600bb');
+              book.coverUrl = hiRes;
+              COVER_CACHE.set(cacheKey, hiRes);
+              persistCoverCache();
+              return hiRes;
+            }
+          }
+        }
+      } catch (err) {}
+
+      // 2) Open Library fallback
+      try {
+        const olParams = new URLSearchParams({
+          q: `${book.title} ${book.author || ''}`.trim(),
+          limit: '5',
+          fields: 'title,author_name,cover_i'
+        });
+        const res = await fetch(`https://openlibrary.org/search.json?${olParams.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          const docs = Array.isArray(data.docs) ? data.docs : [];
+          for (const doc of docs) {
+            if (doc && doc.cover_i) {
+              const olUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+              book.coverUrl = olUrl;
+              COVER_CACHE.set(cacheKey, olUrl);
+              persistCoverCache();
+              return olUrl;
+            }
+          }
+        }
+      } catch (err) {}
+
+      return null;
+    }
+
+    function mountRealCoverImage(container, book, coverUrl, seq, isFallbackRetry = false) {
+      if (!container || !coverUrl || seq !== coverRenderSeq) return;
+      const alreadyPreloaded = PRELOADED_COVER_URLS.has(coverUrl);
 
       const img = document.createElement('img');
       img.dataset.realCover = 'true';
-      img.src = coverUrl;
       img.alt = `${book.title} by ${book.author} book cover`;
       img.loading = 'eager';
       img.decoding = 'async';
-      img.className = 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500';
+      try { img.fetchPriority = 'high'; } catch (e) {}
+      img.className = alreadyPreloaded
+        ? 'absolute inset-0 w-full h-full object-cover opacity-100'
+        : 'absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-150';
 
       img.onload = () => {
+        if (seq !== coverRenderSeq) return;
         if (img.naturalWidth > 30 && img.naturalHeight > 30) {
+          PRELOADED_COVER_URLS.add(coverUrl);
           img.classList.remove('opacity-0');
           img.classList.add('opacity-100');
+          container.classList.remove('cover-loading-frame');
         } else {
           img.remove();
-          COVER_CACHE.set(getCoverCacheKey(book), 'NONE');
-          persistCoverCache();
+          if (!isFallbackRetry) {
+            resolveRealCoverForBook(book, true).then(altUrl => {
+              if (altUrl && altUrl !== coverUrl && seq === coverRenderSeq) {
+                mountRealCoverImage(container, book, altUrl, seq, true);
+              }
+            });
+          }
         }
       };
 
       img.onerror = () => {
+        if (seq !== coverRenderSeq) return;
         img.remove();
-        COVER_CACHE.set(getCoverCacheKey(book), 'NONE');
-        persistCoverCache();
+        if (!isFallbackRetry) {
+          resolveRealCoverForBook(book, true).then(altUrl => {
+            if (altUrl && altUrl !== coverUrl && seq === coverRenderSeq) {
+              mountRealCoverImage(container, book, altUrl, seq, true);
+            }
+          });
+        }
       };
 
+      container.innerHTML = '';
+      if (!alreadyPreloaded) {
+        container.classList.add('cover-loading-frame');
+      } else {
+        container.classList.remove('cover-loading-frame');
+      }
       container.appendChild(img);
+      img.src = coverUrl;
+
+      if (img.complete && img.naturalWidth > 30) {
+        PRELOADED_COVER_URLS.add(coverUrl);
+        img.classList.remove('opacity-0');
+        img.classList.add('opacity-100');
+        container.classList.remove('cover-loading-frame');
+      }
     }
 
     function hydrateFeaturedBookCover(container, book, isWrapped) {
-      clearTimeout(coverFetchTimer);
-      if (!container || !book || isWrapped) return;
+      if (!container || !book) return;
+      if (isWrapped) {
+        coverRenderSeq++;
+        container.dataset.activeCoverKey = '';
+        container.classList.remove('cover-loading-frame');
+        container.innerHTML = buildBlindParcelSVG(book);
+        return;
+      }
 
       const cacheKey = getCoverCacheKey(book);
-      if (COVER_CACHE.has(cacheKey)) {
-        const cached = COVER_CACHE.get(cacheKey);
-        if (cached && cached !== 'NONE') {
-          mountRealCoverImage(container, book, cached);
+      const existingImg = container.querySelector('img[data-real-cover="true"]');
+      if (container.dataset.activeCoverKey === cacheKey && existingImg) {
+        if (existingImg.complete && existingImg.naturalWidth > 30) {
+          container.classList.remove('cover-loading-frame');
         }
         return;
       }
 
+      const seq = ++coverRenderSeq;
+      container.dataset.activeCoverKey = cacheKey;
+
+      const directUrl = getDirectCoverUrl(book);
+      if (directUrl) {
+        mountRealCoverImage(container, book, directUrl, seq);
+        return;
+      }
+
+      // No direct URL yet: show a clean, text-free loading frame while fetching the real cover immediately
+      container.innerHTML = '';
+      container.classList.add('cover-loading-frame');
       const expectedBookId = book.id;
-      coverFetchTimer = setTimeout(async () => {
-        const coverUrl = await resolveRealCoverForBook(book);
+      resolveRealCoverForBook(book).then(coverUrl => {
         const stillWrapped = state.blindDateActive && !state.blindDateRevealed;
-        if (!coverUrl || state.selectedBookId !== expectedBookId || stillWrapped) return;
+        if (!coverUrl || seq !== coverRenderSeq || state.selectedBookId !== expectedBookId || stillWrapped) return;
         const freshContainer = document.getElementById('featuredCoverContainer');
-        mountRealCoverImage(freshContainer, book, coverUrl);
-      }, 260);
+        mountRealCoverImage(freshContainer, book, coverUrl, seq);
+      });
     }
 
     function buildBookCoverSVG(book) {
@@ -2105,9 +2278,9 @@
       const coverEl = document.getElementById('featuredCoverContainer');
       const blindBar = document.getElementById('blindDateActionBar');
       if (coverEl) {
-        coverEl.innerHTML = isWrapped ? buildBlindParcelSVG(current) : buildBookCoverSVG(current);
         hydrateFeaturedBookCover(coverEl, current, isWrapped);
       }
+      preloadUpcomingCovers(ranked);
       if (blindBar) {
         blindBar.classList.toggle('hidden', !isWrapped);
       }
@@ -3050,6 +3223,7 @@
           subNiches: String(r.subNiches || '').split('|').map(t => t.trim()).filter(Boolean),
           synopsis: r.synopsis || `An acclaimed read by ${r.author}.`,
           isbn: r.isbn || '',
+          coverUrl: r.coverUrl || '',
           dateAdded: r.dateAdded || CATALOG_CONFIG.catalogDate
         });
       });
@@ -3063,6 +3237,7 @@
         statusEl.textContent = `${sourceLabel} · ${BOOKS_CATALOG.length.toLocaleString()} real books loaded`;
       }
       renderWorkspace();
+      warmInitialCoverPool();
       return true;
     }
 
@@ -3091,6 +3266,7 @@
         statusEl.textContent = `Built-in catalog · ${BOOKS_CATALOG.length.toLocaleString()} books by ${authorCount.toLocaleString()} authors`;
       }
       renderWorkspace();
+      warmInitialCoverPool();
     }
 
     // Expose interactive handlers globally
