@@ -327,7 +327,7 @@
               <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Atmosphere Dials</span>
               <h2 class="font-serif-display text-2xl sm:text-3xl font-bold mt-0.5 leading-none">Tune Tonight’s Mood</h2>
             </div>
-            <button onclick="randomizeDials()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85 transition">
+            <button onclick="randomizeDials()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85 transition whitespace-nowrap shrink-0">
               🎲 Shuffle Dials
             </button>
           </div>
@@ -393,7 +393,7 @@
                 <span>📚 All Reading Guides</span>
                 <span aria-hidden="true" class="text-[10px] transition-transform duration-200 group-open:rotate-180" style="color: var(--accent);">▼</span>
               </summary>
-              <div id="dialsReadingGuidesList" class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-1.5"></div>
+              <div id="dialsReadingGuidesList" class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 grid grid-cols-1 sm:flex sm:flex-wrap gap-1.5"></div>
             </details>
             <div class="px-2.5 py-1.5 rounded-xl surface-subtle flex items-center justify-between gap-2 text-[11px]">
               <span class="truncate" style="color: var(--text-muted);">
@@ -723,12 +723,12 @@
   <!-- Shareable Mood Card Studio Modal -->
   <div id="moodCardModal" onclick="if (event.target === this) closeMoodCardModal()" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="surface-card rounded-3xl max-w-3xl w-full p-5 sm:p-6 space-y-5 my-auto">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start justify-between gap-3">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Free Social Graphic · 4:5 Story Format</span>
           <h3 class="font-serif-display text-2xl sm:text-3xl font-bold">Shareable Mood Card</h3>
         </div>
-        <button onclick="closeMoodCardModal()" aria-label="Close mood card modal" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
+        <button onclick="closeMoodCardModal()" aria-label="Close mood card modal" class="w-9 h-9 rounded-xl surface-subtle font-bold shrink-0">✕</button>
       </div>
 
       <!-- 3 Card Style Tabs -->
@@ -809,7 +809,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300" style="background: #1C1714; color: #FBF7EF; border: 1px solid rgba(227, 176, 92, 0.4);">
+  <div id="toastBanner" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300" style="background: #1C1714; color: #FBF7EF; border: 1px solid rgba(227, 176, 92, 0.4);">
     Saved to Nightstand
   </div>
 
@@ -4615,9 +4615,9 @@
           const styleStr = isActive
             ? 'background: var(--accent); color: var(--accent-ink);'
             : 'background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-soft);';
-          return `<span class="inline-flex items-center rounded-xl overflow-hidden text-[11px] font-semibold" style="${styleStr}">
-            <button onclick="applySyncedGuide('${g.key}')" class="px-2 py-1 hover:opacity-85 transition">${g.label}</button>
-            <a href="${g.url}" title="Open ${g.label} Guide Page" class="px-1.5 py-1 opacity-75 hover:opacity-100 border-l border-current/20">↗</a>
+          return `<span class="inline-flex w-full sm:w-auto items-center justify-between rounded-xl overflow-hidden text-[11px] font-semibold" style="${styleStr}">
+            <button onclick="applySyncedGuide('${g.key}')" class="px-2.5 py-1.5 sm:py-1 text-left flex-1 hover:opacity-85 transition">${g.label}</button>
+            <a href="${g.url}" title="Open ${g.label} Guide Page" class="px-2 py-1.5 sm:py-1 opacity-75 hover:opacity-100 border-l border-current/20">↗</a>
           </span>`;
         }).join('');
       }
