@@ -532,16 +532,52 @@
     </section>
   </main>
 
-  <!-- Footer with Buy Me a Matcha or Coffee -->
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div id="footerCatalogSummary" class="text-xs text-center sm:text-left" style="color: var(--text-muted);">
-      <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · Curated books &amp; sensory cup pairings.
+  <!-- Footer with Buy Me a Matcha or Coffee & Legal Links -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t border-black/10 dark:border-white/10 flex flex-col gap-4">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div id="footerCatalogSummary" class="text-xs text-center sm:text-left" style="color: var(--text-muted);">
+        <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · Curated books &amp; sensory cup pairings.
+      </div>
+      <button onclick="openSupportModal()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:scale-[1.02] transition flex items-center gap-2 shadow-sm">
+        <span>🍵</span>
+        <span>Buy Me a Matcha or Coffee</span>
+      </button>
     </div>
-    <button onclick="openSupportModal()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:scale-[1.02] transition flex items-center gap-2 shadow-sm">
-      <span>🍵</span>
-      <span>Buy Me a Matcha or Coffee</span>
-    </button>
+    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-3 pt-2 border-t border-black/5 dark:border-white/5 text-[11px]" style="color: var(--text-muted);">
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="document.getElementById('legalModal').classList.remove('hidden')" class="hover:underline">Privacy Policy</button>
+        <span>·</span>
+        <button onclick="document.getElementById('legalModal').classList.remove('hidden')" class="hover:underline">Affiliate Disclosure</button>
+        <span>·</span>
+        <a href="mailto:hello@nocturnenookery.com" class="hover:underline">Contact: hello@nocturnenookery.com</a>
+      </div>
+      <div>Book links may earn a small commission at no extra cost to you.</div>
+    </div>
   </footer>
+
+  <!-- Privacy Policy & Affiliate Disclosure Modal -->
+  <div id="legalModal" onclick="if (event.target === this) this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg surface-card rounded-3xl p-6 space-y-4 max-h-[85vh] overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-black/10 dark:border-white/10">
+        <h3 class="text-base font-bold" style="color: var(--text-main);">Privacy Policy &amp; Disclosures</h3>
+        <button onclick="document.getElementById('legalModal').classList.add('hidden')" class="px-2.5 py-1 rounded-xl text-xs font-semibold surface-subtle">Close</button>
+      </div>
+      <div class="space-y-3 text-xs leading-relaxed" style="color: var(--text-muted);">
+        <div>
+          <h4 class="font-semibold mb-1" style="color: var(--text-main);">Privacy Policy</h4>
+          <p>Nocturne Nookery does not require an account, does not sell personal data, and does not use tracking cookies. Your saved nightstand list and theme preferences are stored locally in your browser's <code>localStorage</code>. Optional tips via "Buy Me a Matcha or Coffee" are processed securely by Stripe under Stripe's privacy policy.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-1" style="color: var(--text-main);">Affiliate Disclosure</h4>
+          <p>Some outbound links to booksellers (such as Bookshop.org or Amazon) may be affiliate links. If you purchase a book through these links, Nocturne Nookery may earn a small commission at no additional cost to you.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-1" style="color: var(--text-main);">Contact &amp; Takedown Requests</h4>
+          <p>For questions, feedback, or copyright/takedown inquiries, please email <a href="mailto:hello@nocturnenookery.com" class="underline" style="color: var(--text-main);">hello@nocturnenookery.com</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Nightstand Drawer Modal -->
   <div id="shelfDrawerModal" onclick="if (event.target === this) toggleShelfDrawer()" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
