@@ -2763,9 +2763,19 @@
         const trimmedQ = state.searchQuery.trim();
         if (trimmedQ) {
           const exactMatches = BOOKS_CATALOG.filter(matchesFilters).length;
-          statusEl.textContent = exactMatches > 0
-            ? `Showing ${exactMatches.toLocaleString()} matching ${exactMatches === 1 ? 'book' : 'books'} for “${trimmedQ}”`
-            : `No exact matches for “${trimmedQ}” — showing closest mood picks`;
+          if (exactMatches > 0) {
+            statusEl.textContent = `Showing ${exactMatches.toLocaleString()} matching ${exactMatches === 1 ? 'book' : 'books'} for “${trimmedQ}”`;
+          } else {
+            const subject = encodeURIComponent(`Book Request for Nocturne Nookery: ${trimmedQ}`);
+            const body = encodeURIComponent(`Hi Nocturne Nookery,\n\nCould you please add "${trimmedQ}" to the catalog?\n\nThanks!`);
+            statusEl.textContent = `No exact matches for “${trimmedQ}” — showing closest mood picks · `;
+            const reqLink = document.createElement('a');
+            reqLink.href = `mailto:hello@nocturnenookery.com?subject=${subject}&body=${body}`;
+            reqLink.textContent = '📩 Request this book';
+            reqLink.className = 'font-semibold underline hover:opacity-80';
+            reqLink.style.color = 'var(--accent)';
+            statusEl.appendChild(reqLink);
+          }
         } else {
           statusEl.textContent = 'Curated library · Ready to explore';
         }
