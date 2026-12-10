@@ -186,11 +186,8 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight leading-none">Nocturne Nookery</h1>
-            <span id="catalogCountPill" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle">
-              600 Books · 498 Authors · 200 Cups
-            </span>
           </div>
-          <p class="text-xs" style="color: var(--text-muted);">600 Real Published Books, Acclaimed Bestsellers, Reader Favorites &amp; 200 Sensory Tea &amp; Coffee Pairings</p>
+          <p class="text-xs" style="color: var(--text-muted);">Curated Books, Reader Favorites &amp; Sensory Tea &amp; Coffee Pairings</p>
         </div>
       </div>
 
@@ -238,13 +235,13 @@
           <!-- Search Filter -->
           <div class="space-y-1">
             <div class="relative">
-              <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Search 600 books, authors, or vibes..." class="w-full pl-9 pr-8 py-2 rounded-2xl text-sm surface-subtle outline-none focus:ring-2 focus:ring-amber-500/40" />
+              <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Search books, authors, or vibes..." class="w-full pl-9 pr-8 py-2 rounded-2xl text-sm surface-subtle outline-none focus:ring-2 focus:ring-amber-500/40" />
               <span class="absolute left-3 top-2 text-sm opacity-60">🔎</span>
               <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-2 text-xs font-bold opacity-60 hover:opacity-100">✕</button>
             </div>
             <div class="flex items-center justify-between gap-2 px-1">
               <span id="liveSearchStatus" class="text-[11px] font-medium" style="color: var(--text-muted);">
-                Curated library · 600 books ready to explore
+                Curated library · Ready to explore
               </span>
             </div>
           </div>
@@ -476,7 +473,7 @@
   <!-- Footer with Buy Me a Matcha or Coffee -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
     <div id="footerCatalogSummary" class="text-xs text-center sm:text-left" style="color: var(--text-muted);">
-      <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · 100% real published books &amp; 200 sensory cup pairings.
+      <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · Curated books &amp; sensory cup pairings.
     </div>
     <button onclick="openSupportModal()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:scale-[1.02] transition flex items-center gap-2 shadow-sm">
       <span>🍵</span>
@@ -2461,13 +2458,6 @@
       const score = computeBookScore(current);
       const drink = getDrinkForBook(current, state.drinkSwapOffset);
       const isWrapped = state.blindDateActive && !state.blindDateRevealed;
-      const authorCount = getAuthorDirectory().length;
-
-      // Update header pill, search status & footer summary
-      const pill = document.getElementById('catalogCountPill');
-      if (pill) {
-        pill.textContent = `${BOOKS_CATALOG.length.toLocaleString()} Books · ${authorCount.toLocaleString()} Authors · ${SENSORY_CUPS.length} Cups`;
-      }
       const statusEl = document.getElementById('liveSearchStatus');
       if (statusEl) {
         const trimmedQ = state.searchQuery.trim();
@@ -2477,12 +2467,12 @@
             ? `Showing ${exactMatches.toLocaleString()} matching ${exactMatches === 1 ? 'book' : 'books'} for “${trimmedQ}”`
             : `No exact matches for “${trimmedQ}” — showing closest mood picks`;
         } else {
-          statusEl.textContent = `Curated library · ${BOOKS_CATALOG.length.toLocaleString()} books by ${authorCount.toLocaleString()} authors`;
+          statusEl.textContent = 'Curated library · Ready to explore';
         }
       }
       const footerEl = document.getElementById('footerCatalogSummary');
       if (footerEl) {
-        footerEl.innerHTML = `<span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · ${BOOKS_CATALOG.length.toLocaleString()} real published books by ${authorCount.toLocaleString()} authors &amp; ${SENSORY_CUPS.length} sensory cup pairings · Cover art via <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">Open Library</a> &amp; Apple Books.`;
+        footerEl.innerHTML = `<span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · Curated books &amp; sensory cup pairings · Cover art via <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">Open Library</a> &amp; Apple Books.`;
       }
 
       // Update sliders & labels
