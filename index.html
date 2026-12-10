@@ -388,6 +388,32 @@
             <p id="featuredDialReason" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
           </div>
 
+          <!-- Reading Pace Breakdown -->
+          <div class="p-3.5 rounded-2xl surface-subtle space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Pace</span>
+              <span id="featuredPacePages" class="text-[11px] font-semibold" style="color: var(--text-muted);">487 pages</span>
+            </div>
+            <div id="featuredReadingPaceGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+                <div class="text-[11px] font-medium" style="color: var(--text-muted);">20 pages/day</div>
+                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">25 days</div>
+              </div>
+              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+                <div class="text-[11px] font-medium" style="color: var(--text-muted);">30 pages/day</div>
+                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">17 days</div>
+              </div>
+              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+                <div class="text-[11px] font-medium" style="color: var(--text-muted);">40 pages/day</div>
+                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">13 days</div>
+              </div>
+              <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+                <div class="text-[11px] font-medium" style="color: var(--text-muted);">50 pages/day</div>
+                <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">10 days</div>
+              </div>
+            </div>
+          </div>
+
           <!-- Midnight Sensory Cup Pairing -->
           <div class="p-4 rounded-2xl border border-amber-500/25" style="background: var(--accent-soft);">
             <div class="flex items-center justify-between gap-2">
@@ -2265,6 +2291,25 @@
         ? `Wrapped in kraft paper & twine: ${current.synopsis}`
         : current.synopsis;
       document.getElementById('featuredDialReason').textContent = buildDialFitReason(current);
+
+      const totalPagesCount = Math.max(1, Number(current.pages) || 320);
+      const pacePagesEl = document.getElementById('featuredPacePages');
+      if (pacePagesEl) {
+        pacePagesEl.textContent = `${totalPagesCount.toLocaleString()} pages`;
+      }
+      const paceGridEl = document.getElementById('featuredReadingPaceGrid');
+      if (paceGridEl) {
+        paceGridEl.innerHTML = [20, 30, 40, 50].map(ppd => {
+          const days = Math.max(1, Math.ceil(totalPagesCount / ppd));
+          const dayLabel = days === 1 ? '1 day' : `${days} days`;
+          return `
+            <div class="rounded-xl px-2.5 py-2 text-center" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+              <div class="text-[11px] font-medium" style="color: var(--text-muted);">${ppd} pages/day</div>
+              <div class="font-serif-display text-lg font-bold leading-tight mt-0.5">${dayLabel}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const drinkBadgeEl = document.getElementById('featuredDrinkBadge');
       if (drinkBadgeEl) {
