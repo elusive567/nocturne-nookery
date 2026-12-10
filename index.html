@@ -386,14 +386,8 @@
             </div>
           </div>
 
-          <!-- Synced Reading Guides (Live Dial Match + Collapsible Directory) -->
+          <!-- Synced Reading Guides (Collapsible Directory First + Live Dial Match) -->
           <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
-            <div class="px-2.5 py-1.5 rounded-xl surface-subtle flex items-center justify-between gap-2 text-[11px]">
-              <span class="truncate" style="color: var(--text-muted);">
-                Guide Match: <button id="liveGuideMatchBtn" onclick="applySyncedGuide(this.dataset.key)" data-key="cozy-mystery" class="font-semibold underline hover:opacity-80" style="color: var(--accent);">Cozy Mysteries</button>
-              </span>
-              <a id="liveGuideMatchLink" href="/cozy-mystery-books.html" class="shrink-0 font-semibold hover:underline" style="color: var(--text-main);" title="Open full Reading Guide page">Guide ↗</a>
-            </div>
             <details class="group rounded-xl px-2.5 py-1.5 surface-subtle">
               <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-semibold select-none" style="color: var(--text-main);">
                 <span>📚 All Reading Guides</span>
@@ -401,6 +395,12 @@
               </summary>
               <div id="dialsReadingGuidesList" class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-1.5"></div>
             </details>
+            <div class="px-2.5 py-1.5 rounded-xl surface-subtle flex items-center justify-between gap-2 text-[11px]">
+              <span class="truncate" style="color: var(--text-muted);">
+                Guide Match: <button id="liveGuideMatchBtn" onclick="applySyncedGuide(this.dataset.key)" data-key="cozy-mystery" class="font-semibold underline hover:opacity-80" style="color: var(--accent);">Cozy Mysteries</button>
+              </span>
+              <a id="liveGuideMatchLink" href="/cozy-mystery-books.html" class="shrink-0 font-semibold hover:underline" style="color: var(--text-main);" title="Open full Reading Guide page">Guide ↗</a>
+            </div>
           </div>
 
           <!-- Reading Pace & Sub-Niche Pills -->
