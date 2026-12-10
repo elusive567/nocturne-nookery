@@ -292,6 +292,7 @@
                 Curated library · Ready to explore
               </span>
             </div>
+            <div id="searchSuggestionChips" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
           </div>
 
           <!-- 4 Mood Sliders -->
@@ -1966,21 +1967,75 @@
       return true;
     }
 
+    let sessionDiscoverySeed = Math.floor(Math.random() * 9973);
+
+    const SEARCH_SUGGESTION_POOL = [
+      'cozy bookshop', 'rainy', 'slow burn', 'found family', 'gothic',
+      'locked room', 'mindset', 'ancient history', 'neuroscience', 'heist',
+      'folklore', 'Paris', 'Tokyo', 'memoir', 'longevity', 'investing',
+      'witches', 'small town', 'time travel', 'survival'
+    ];
+    let searchSuggestionOffset = Math.floor(Math.random() * SEARCH_SUGGESTION_POOL.length);
+
+    function renderSearchSuggestions() {
+      const container = document.getElementById('searchSuggestionChips');
+      if (!container) return;
+      const picks = [];
+      for (let i = 0; i < 4; i++) {
+        picks.push(SEARCH_SUGGESTION_POOL[(searchSuggestionOffset + i) % SEARCH_SUGGESTION_POOL.length]);
+      }
+      container.innerHTML = `<span class="text-[10px] font-semibold uppercase tracking-wider opacity-60 mr-0.5">Try:</span>` +
+        picks.map(term =>
+          `<button onclick="applySearchSuggestion('${term}')" class="px-2 py-0.5 rounded-full text-[11px] font-medium surface-subtle hover:opacity-80 transition">${term}</button>`
+        ).join('') +
+        `<button onclick="shuffleSearchSuggestions()" title="Suggest different searches" class="px-1.5 py-0.5 rounded-full text-[11px] font-semibold surface-subtle hover:opacity-80 transition">↻</button>`;
+    }
+
+    function applySearchSuggestion(term) {
+      const input = document.getElementById('searchInput');
+      if (input) input.value = term;
+      sessionDiscoverySeed = (sessionDiscoverySeed + 137) % 9973;
+      handleSearchInput(term);
+    }
+
+    function shuffleSearchSuggestions() {
+      searchSuggestionOffset = (searchSuggestionOffset + 4) % SEARCH_SUGGESTION_POOL.length;
+      sessionDiscoverySeed = (sessionDiscoverySeed + 251) % 9973;
+      renderSearchSuggestions();
+    }
+
     function getRankedBooks() {
       let pool = BOOKS_CATALOG.filter(matchesFilters);
       if (pool.length === 0) {
         pool = BOOKS_CATALOG.slice();
       }
+      const q = (state.search || '').trim().toLowerCase();
       const dialSignature = state.dials.coziness * 3 + state.dials.suspense * 7 + state.dials.wonder * 13 + state.dials.romance * 19;
       return pool
-        .map(book => ({
-          book,
-          score: computeBookScore(book),
-          dist: computeExactDistance(book),
-          tieBreak: hashBookSeed(`${book.id}|${dialSignature}`) % 1000
-        }))
+        .map(book => {
+          let searchBoost = 0;
+          if (q) {
+            const title = (book.title || '').toLowerCase();
+            const genre = (book.genre || '').toLowerCase();
+            const tags = (book.tags || []).join(' ').toLowerCase();
+            const synopsis = (book.synopsis || '').toLowerCase();
+            const setting = (book.setting || '').toLowerCase();
+            if (title.includes(q)) searchBoost += 14;
+            if (tags.includes(q)) searchBoost += 10;
+            if (genre.includes(q) || setting.includes(q)) searchBoost += 8;
+            if (synopsis.includes(q)) searchBoost += 6;
+          }
+          const rawDist = computeExactDistance(book);
+          const effectiveDist = Math.max(0, rawDist - searchBoost);
+          return {
+            book,
+            score: computeBookScore(book),
+            dist: effectiveDist,
+            tieBreak: hashBookSeed(`${book.id}|${dialSignature}|${sessionDiscoverySeed}`) % 1000
+          };
+        })
         .sort((a, b) => {
-          if (Math.abs(a.dist - b.dist) > 0.25) return a.dist - b.dist;
+          if (Math.abs(a.dist - b.dist) > 2.2) return a.dist - b.dist;
           return a.tieBreak - b.tieBreak;
         });
     }
@@ -4052,6 +4107,7 @@
         applyTheme();
         bindDialListeners();
         updateAmbienceUI();
+        renderSearchSuggestions();
         document.addEventListener('click', (e) => {
           const wrapper = document.getElementById('ambienceWrapper');
           const panel = document.getElementById('ambiencePanel');
