@@ -409,6 +409,7 @@
                 <button onclick="selectSubNiche('queer-romantasy')" id="niche-queer-romantasy" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">✨ Queer Romantasy</button>
                 <button onclick="selectSubNiche('twisty-thrillers')" id="niche-twisty-thrillers" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">⚡ Twisty Thrillers</button>
                 <button onclick="selectSubNiche('slow-burn-romance')" id="niche-slow-burn-romance" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌹 Slow-Burn Romance</button>
+                <button onclick="selectSubNiche('ya')" id="niche-ya" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌟 Young Adult (YA)</button>
               </div>
             </div>
 
@@ -775,7 +776,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-10-english-covers-v14',
+      catalogDate: '2026-12-10-ya-category-v15',
       useOnlySpreadsheetBooks: true
     };
 
@@ -2800,7 +2801,7 @@
       });
 
       // Update sub-niche pills
-      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance', 'nf-memoir', 'nf-psychology', 'nf-history', 'nf-science', 'nf-business'].forEach(n => {
+      ['cozy-mystery', 'translated-healing', 'literary-horror', 'queer-romantasy', 'twisty-thrillers', 'slow-burn-romance', 'ya', 'nf-memoir', 'nf-psychology', 'nf-history', 'nf-science', 'nf-business'].forEach(n => {
         const btn = document.getElementById(`niche-${n}`);
         if (!btn) return;
         if (state.subNiche === n) {
@@ -3068,6 +3069,8 @@
         state.dials = { coziness: 38, suspense: 95, wonder: 32, romance: 24 };
       } else if (state.subNiche === 'slow-burn-romance') {
         state.dials = { coziness: 84, suspense: 36, wonder: 62, romance: 94 };
+      } else if (state.subNiche === 'ya') {
+        state.dials = { coziness: 68, suspense: 74, wonder: 86, romance: 72 };
       } else if (state.subNiche === 'nf-memoir') {
         state.dials = { coziness: 78, suspense: 42, wonder: 76, romance: 44 };
       } else if (state.subNiche === 'nf-psychology') {
