@@ -110,11 +110,24 @@
 
     .font-serif-display {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.012em;
+    }
+
+    .maison-kicker {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 600;
     }
 
     .book-spine-sheen {
-      box-shadow: 0 18px 34px -12px rgba(10, 6, 4, 0.55), 0 4px 10px -2px rgba(10, 6, 4, 0.35);
+      box-shadow: 0 22px 40px -14px rgba(10, 6, 4, 0.62), 0 6px 14px -4px rgba(10, 6, 4, 0.38);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-spine-sheen:hover {
+      transform: translateY(-3px) scale(1.012);
+      box-shadow: 0 28px 48px -14px rgba(10, 6, 4, 0.72), 0 8px 18px -4px rgba(10, 6, 4, 0.42);
     }
 
     .book-spine-sheen::after {
@@ -138,16 +151,23 @@
     .surface-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-soft);
-      box-shadow: 0 10px 30px -12px rgba(25, 18, 12, 0.12);
+      box-shadow: 0 14px 38px -18px rgba(12, 8, 5, 0.28);
+      transition: border-color 0.35s ease, box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body.neon .surface-card {
-      box-shadow: 0 10px 32px -12px rgba(8, 6, 18, 0.55), 0 0 18px -6px rgba(167, 139, 250, 0.14);
+      box-shadow: 0 14px 38px -16px rgba(8, 6, 18, 0.58), 0 0 20px -8px rgba(167, 139, 250, 0.14);
     }
 
     .surface-subtle {
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-soft);
+    }
+
+    .maison-tasting-card {
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
     }
 
     input[type="range"].mood-slider {
@@ -280,51 +300,51 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight leading-none">Nocturne Nookery</h1>
+            <h1 class="font-serif-display text-2xl sm:text-3xl font-semibold tracking-[0.06em] uppercase leading-none">Nocturne Nookery</h1>
           </div>
-          <p class="text-xs" style="color: var(--text-muted);">Curated Books, Reader Favorites &amp; Sensory Tea &amp; Coffee Pairings</p>
+          <p class="maison-kicker mt-1 opacity-75" style="color: var(--text-muted); font-size: 9px;">Atelier of Books &amp; Sensory Pairings</p>
         </div>
       </div>
 
       <!-- Header Controls -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
         <!-- Blind Date Shuffle -->
-        <button onclick="startBlindDate()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:scale-[1.02] active:scale-[0.99] flex items-center gap-1.5" style="background: var(--accent); color: var(--accent-ink);">
-          <span>🎁</span>
+        <button onclick="startBlindDate()" class="px-3.5 py-2 rounded-lg text-[11px] uppercase tracking-[0.14em] font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: var(--accent-ink);">
+          <span>✦</span>
           <span>Blind Date</span>
         </button>
 
         <!-- Nightstand Drawer Trigger -->
-        <button onclick="toggleShelfDrawer()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1.5">
-          <span>📚</span>
+        <button onclick="toggleShelfDrawer()" class="px-3 py-2 rounded-lg text-[11px] uppercase tracking-[0.12em] font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1.5">
           <span class="hidden sm:inline">Nightstand</span>
-          <span id="shelfCountBadge" class="px-1.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">0</span>
+          <span class="sm:hidden">Shelf</span>
+          <span id="shelfCountBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent);">0</span>
         </button>
 
         <!-- Ambient Soundscape Mixer -->
         <div class="relative" id="ambienceWrapper">
-          <button id="ambienceToggleBtn" onclick="toggleAmbiencePanel()" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1.5" title="Ambient Reading Soundscapes">
-            <span id="ambienceIcon">🎧</span>
-            <span class="hidden md:inline" id="ambienceLabel">Ambience</span>
+          <button id="ambienceToggleBtn" onclick="toggleAmbiencePanel()" class="px-3 py-2 rounded-lg text-[11px] uppercase tracking-[0.12em] font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1.5" title="Ambient Reading Soundscapes">
+            <span id="ambienceIcon">♪</span>
+            <span class="hidden md:inline" id="ambienceLabel">Sound</span>
           </button>
 
-          <div id="ambiencePanel" class="hidden absolute right-0 mt-2 w-80 rounded-2xl surface-card p-3.5 shadow-2xl z-50 space-y-3">
+          <div id="ambiencePanel" class="hidden absolute right-0 mt-2 w-80 rounded-xl surface-card p-3.5 shadow-2xl z-50 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Ambience</span>
-              <button id="ambiencePlayBtn" onclick="toggleAmbiencePlayback()" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition" style="background: var(--accent); color: var(--accent-ink);">
+              <span class="maison-kicker" style="color: var(--accent);">Reading Ambience</span>
+              <button id="ambiencePlayBtn" onclick="toggleAmbiencePlayback()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition" style="background: var(--accent); color: var(--accent-ink);">
                 ▶ Play
               </button>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="selectAmbiencePreset('rain')" id="ambience-rain" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🌧️ Rain</button>
-              <button onclick="selectAmbiencePreset('fire')" id="ambience-fire" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🔥 Fireside</button>
-              <button onclick="selectAmbiencePreset('cafe')" id="ambience-cafe" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">☕ Bookshop Café</button>
-              <button onclick="selectAmbiencePreset('guitar')" id="ambience-guitar" class="ambience-preset-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-left surface-subtle transition">🎸 Soft Guitar</button>
+              <button onclick="selectAmbiencePreset('rain')" id="ambience-rain" class="ambience-preset-btn px-2.5 py-2 rounded-lg text-xs font-medium text-left surface-subtle transition">Rain</button>
+              <button onclick="selectAmbiencePreset('fire')" id="ambience-fire" class="ambience-preset-btn px-2.5 py-2 rounded-lg text-xs font-medium text-left surface-subtle transition">Fireside</button>
+              <button onclick="selectAmbiencePreset('cafe')" id="ambience-cafe" class="ambience-preset-btn px-2.5 py-2 rounded-lg text-xs font-medium text-left surface-subtle transition">Bookshop Café</button>
+              <button onclick="selectAmbiencePreset('guitar')" id="ambience-guitar" class="ambience-preset-btn px-2.5 py-2 rounded-lg text-xs font-medium text-left surface-subtle transition">Soft Guitar</button>
             </div>
 
             <div class="flex items-center gap-2.5 pt-1">
-              <span class="text-xs" style="color: var(--text-muted);">🔈</span>
+              <span class="text-xs" style="color: var(--text-muted);">Vol</span>
               <input id="ambienceVolumeSlider" type="range" min="0" max="100" step="1" value="45" oninput="setAmbienceVolume(this.value)" aria-label="Ambience volume" class="mood-slider flex-1" />
               <span id="ambienceVolumeVal" class="text-[11px] font-semibold w-8 text-right" style="color: var(--text-muted);">45%</span>
             </div>
@@ -332,14 +352,14 @@
         </div>
 
         <!-- Direct 3-Theme Switcher -->
-        <div class="inline-flex items-center p-0.5 rounded-2xl surface-subtle" role="group" aria-label="Color theme">
-          <button id="themeBtn-daylight" onclick="setTheme('daylight')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Daylight Mode">
+        <div class="inline-flex items-center p-0.5 rounded-lg surface-subtle" role="group" aria-label="Color theme">
+          <button id="themeBtn-daylight" onclick="setTheme('daylight')" class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition" title="Daylight Mode">
             ☀️ <span class="hidden lg:inline">Daylight</span>
           </button>
-          <button id="themeBtn-candlelight" onclick="setTheme('candlelight')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Candlelight Mode">
+          <button id="themeBtn-candlelight" onclick="setTheme('candlelight')" class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition" title="Candlelight Mode">
             🕯️ <span class="hidden lg:inline">Candlelight</span>
           </button>
-          <button id="themeBtn-neon" onclick="setTheme('neon')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Subtle Neon Mode">
+          <button id="themeBtn-neon" onclick="setTheme('neon')" class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition" title="Subtle Neon Mode">
             ⚡ <span class="hidden lg:inline">Neon</span>
           </button>
         </div>
@@ -515,23 +535,23 @@
             <!-- Title, Metadata, Rating & Synopsis -->
             <div class="flex-1 min-w-0 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="featuredMatchBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">
+                <span id="featuredMatchBadge" class="px-2.5 py-0.5 rounded text-[10px] uppercase tracking-[0.16em] font-semibold" style="background: var(--accent-soft); color: var(--accent);">
                   ★ 99% Mood Resonance
                 </span>
-                <span id="featuredMetaTag" class="text-xs font-medium" style="color: var(--text-muted);">
+                <span id="featuredMetaTag" class="text-[11px] tracking-wide font-medium" style="color: var(--text-muted);">
                   Literary Mystery · 487 pages
                 </span>
               </div>
 
               <div>
-                <h2 id="featuredTitle" class="font-serif-display text-2xl sm:text-3xl font-bold leading-tight">
+                <h2 id="featuredTitle" class="font-serif-display text-3xl sm:text-4xl font-semibold leading-tight">
                   The Shadow of the Wind
                 </h2>
-                <p id="featuredAuthor" class="font-serif-display text-sm sm:text-base italic mt-0.5" style="color: var(--text-muted);">
+                <p id="featuredAuthor" class="font-serif-display text-base sm:text-lg italic mt-0.5" style="color: var(--text-muted);">
                   by Carlos Ruiz Zafón · Barcelona, 1945 (2001)
                 </p>
-                <p id="featuredAcclaim" class="text-xs font-semibold mt-1" style="color: var(--accent);">
-                  ⭐ 4.30 Reader-Rated · International Bestseller
+                <p id="featuredAcclaim" class="text-[11px] tracking-wide font-semibold mt-1" style="color: var(--accent);">
+                  ★ 4.30 Reader-Rated · International Bestseller
                 </p>
               </div>
 
@@ -543,63 +563,60 @@
           </div>
 
           <!-- Why It Fits Your Dial Settings -->
-          <div class="px-3 py-2.5 rounded-xl surface-subtle space-y-0.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Why It Fits Your Dials</div>
+          <div class="px-3.5 py-2.5 rounded-lg surface-subtle space-y-0.5">
+            <div class="maison-kicker" style="color: var(--accent);">Why It Fits Your Dials</div>
             <p id="featuredDialReason" class="text-xs leading-relaxed" style="color: var(--text-muted);"></p>
           </div>
 
           <!-- 1-Line Good to Know / Vibe Check -->
-          <div class="px-3 py-1.5 rounded-xl surface-subtle flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span class="text-[10px] font-bold uppercase tracking-wider mr-1" style="color: var(--accent);">Good to Know</span>
+          <div class="px-3.5 py-1.5 rounded-lg surface-subtle flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="maison-kicker" style="color: var(--accent);">Good to Know</span>
             <span id="featuredVibeCheck" class="font-medium" style="color: var(--text-main);">Steady-paced · Character-driven · Cozy &amp; comforting</span>
           </div>
 
           <!-- Reading Pace Breakdown (Compact Strip) -->
-          <div class="px-3 py-2 rounded-xl surface-subtle flex flex-wrap items-center justify-between gap-2">
+          <div class="px-3.5 py-2 rounded-lg surface-subtle flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Reading Pace</span>
+              <span class="maison-kicker" style="color: var(--accent);">Reading Pace</span>
               <span id="featuredPacePages" class="text-[11px] font-medium" style="color: var(--text-muted);">· 487p</span>
             </div>
             <div id="featuredReadingPaceGrid" class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">20p/d</span> <strong class="font-semibold">25 days</strong></span>
-              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">30p/d</span> <strong class="font-semibold">17 days</strong></span>
-              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">40p/d</span> <strong class="font-semibold">13 days</strong></span>
-              <span class="px-2 py-0.5 rounded-lg text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">50p/d</span> <strong class="font-semibold">10 days</strong></span>
+              <span class="px-2 py-0.5 rounded text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">20p/d</span> <strong class="font-semibold">25 days</strong></span>
+              <span class="px-2 py-0.5 rounded text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">30p/d</span> <strong class="font-semibold">17 days</strong></span>
+              <span class="px-2 py-0.5 rounded text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">40p/d</span> <strong class="font-semibold">13 days</strong></span>
+              <span class="px-2 py-0.5 rounded text-[11px] leading-tight" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);"><span style="color: var(--text-muted);">50p/d</span> <strong class="font-semibold">10 days</strong></span>
             </div>
           </div>
 
-          <!-- Midnight Sensory Cup Pairing (Compact) -->
-          <div class="p-2.5 rounded-2xl border space-y-1.5" style="background: var(--accent-soft); border-color: var(--border-soft);">
+          <!-- Maison Tasting-Note Sensory Cup Pairing -->
+          <div class="px-3.5 py-3 maison-tasting-card space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-2">
-                <span id="featuredDrinkBadge" class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Sensory Cup</span>
-                <span id="featuredDrinkTemp" class="text-[10px] font-medium" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
+                <span id="featuredDrinkBadge" class="maison-kicker" style="color: var(--accent);">Sensory Pairing</span>
+                <span id="featuredDrinkTemp" class="text-[10px] tracking-wide font-medium" style="color: var(--text-muted);">Steaming · Caffeine-Free</span>
               </div>
               <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Drink preference">
-                <button onclick="setDrinkFilter('any')" id="drinkFilter-any" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Any</button>
-                <button onclick="setDrinkFilter('caffeine-free')" id="drinkFilter-caffeine-free" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Caffeine-Free</button>
-                <button onclick="setDrinkFilter('tea')" id="drinkFilter-tea" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Tea</button>
-                <button onclick="setDrinkFilter('coffee')" id="drinkFilter-coffee" class="drink-filter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold transition">Coffee</button>
-                <button onclick="swapSensoryCup()" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold surface-subtle hover:opacity-90 transition flex items-center gap-1" title="Cycle to another mood-matched cup">
-                  <span>🔄</span>
-                  <span>Swap</span>
-                </button>
+                <button onclick="setDrinkFilter('any')" id="drinkFilter-any" class="drink-filter-btn px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold transition">Any</button>
+                <button onclick="setDrinkFilter('caffeine-free')" id="drinkFilter-caffeine-free" class="drink-filter-btn px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold transition">Caffeine-Free</button>
+                <button onclick="setDrinkFilter('tea')" id="drinkFilter-tea" class="drink-filter-btn px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold transition">Tea</button>
+                <button onclick="setDrinkFilter('coffee')" id="drinkFilter-coffee" class="drink-filter-btn px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold transition">Coffee</button>
+                <button onclick="swapSensoryCup()" class="px-2 py-0.5 rounded text-[10px] uppercase tracking-wider font-semibold surface-subtle hover:opacity-90 transition" title="Cycle to another mood-matched cup">Swap ↻</button>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5">
-              <div id="featuredDrinkName" class="font-serif-display text-base sm:text-lg font-bold leading-tight">
+              <div id="featuredDrinkName" class="font-serif-display text-xl sm:text-2xl font-semibold leading-tight">
                 Spiced Fig &amp; Cinnamon Rooibos
               </div>
             </div>
-            <p id="featuredDrinkNote" class="text-[11px] leading-snug" style="color: var(--text-muted);">
+            <p id="featuredDrinkNote" class="text-xs italic leading-snug" style="color: var(--text-muted);">
               Steeped with crushed cardamom pods, toasted fig, and a curl of Valencia orange peel.
             </p>
 
             <!-- Collapsible Make It at Home & Pantry Swap -->
-            <details id="drinkRecipeDetails" class="group rounded-xl px-2.5 py-1" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
-              <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-semibold select-none" style="color: var(--accent);">
-                <span>🫖 Make It at Home &amp; Pantry Swap</span>
+            <details id="drinkRecipeDetails" class="group rounded-lg px-3 py-1.5" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
+              <summary class="cursor-pointer list-none flex items-center justify-between text-[10px] uppercase tracking-[0.16em] font-semibold select-none" style="color: var(--accent);">
+                <span>Tasting Notes · Home Recipe &amp; Pantry Swap</span>
                 <span aria-hidden="true" class="text-[10px] transition-transform duration-200 group-open:rotate-180">▼</span>
               </summary>
               <div class="mt-1.5 pt-1.5 border-t border-black/10 dark:border-white/10 space-y-1 text-[11px] leading-relaxed">
@@ -611,22 +628,22 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
-            <button id="saveShelfBtn" onclick="toggleSaveCurrentBook()" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: var(--accent-ink);">
-              <span>🔖</span>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="saveShelfBtn" onclick="toggleSaveCurrentBook()" class="px-4 py-2 rounded-lg text-[11px] uppercase tracking-[0.14em] font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: var(--accent-ink);">
+              <span>✦</span>
               <span id="saveShelfLabel">Save to Nightstand</span>
             </button>
-            <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
-              📖 Find Edition
+            <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg text-[11px] uppercase tracking-[0.12em] font-semibold surface-subtle hover:opacity-90 transition">
+              Find Edition ↗
             </a>
-            <a id="bookshopLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
-              📚 Bookshop.org
+            <a id="bookshopLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg text-[11px] uppercase tracking-[0.12em] font-semibold surface-subtle hover:opacity-90 transition">
+              Bookshop.org ↗
             </a>
-            <button onclick="openMoodCardModal()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
-              🎴 Mood Card
+            <button onclick="openMoodCardModal()" class="px-3.5 py-2 rounded-lg text-[11px] uppercase tracking-[0.12em] font-semibold surface-subtle hover:opacity-90 transition">
+              Ex Libris Card
             </button>
-            <button onclick="findMoreLikeThis()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition" title="Tune dials to match this book's exact mood">
-              ✨ More Like This
+            <button onclick="findMoreLikeThis()" class="px-3.5 py-2 rounded-lg text-[11px] uppercase tracking-[0.12em] font-semibold surface-subtle hover:opacity-90 transition" title="Tune dials to match this book's exact mood">
+              More Like This
             </button>
           </div>
         </section>
