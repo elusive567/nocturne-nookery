@@ -501,6 +501,9 @@
             <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
               📖 Find Edition
             </a>
+            <a id="bookshopLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
+              📚 Bookshop.org
+            </a>
             <button onclick="openMoodCardModal()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
               🎴 Mood Card
             </button>
@@ -707,6 +710,7 @@
 
     const CHECKOUT_CONFIG = {
       affiliateTag: 'nocturnenookery-20',
+      bookshopAffiliateId: '',
       stripeDonateUrl: 'https://buy.stripe.com/test_dRmbJ0cEz0tqcBT8oZ0x200',
       stripePublishableKey: 'pk_test_nocturnenookery_placeholder',
       supportUrl: 'https://buymeacoffee.com'
@@ -2812,8 +2816,13 @@
       document.getElementById('saveShelfLabel').textContent = isSaved ? 'Saved on Nightstand' : 'Save to Nightstand';
 
       const amazonBtn = document.getElementById('amazonLinkBtn');
+      const bookshopBtn = document.getElementById('bookshopLinkBtn');
       const q = encodeURIComponent(`${current.title} ${current.author}`);
       amazonBtn.href = `https://www.amazon.com/s?k=${q}&tag=${CHECKOUT_CONFIG.affiliateTag}`;
+      if (bookshopBtn) {
+        const aff = CHECKOUT_CONFIG.bookshopAffiliateId ? `&affiliate=${encodeURIComponent(CHECKOUT_CONFIG.bookshopAffiliateId)}` : '';
+        bookshopBtn.href = `https://bookshop.org/search?keywords=${q}${aff}`;
+      }
 
       // Resonant Shelf (full-width 3 cards per page with real book covers)
       const shelfItems = ranked.filter(r => r.book.id !== current.id);
