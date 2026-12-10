@@ -3684,39 +3684,40 @@
         }, 1800);
         ambienceState.timers.push(brushTimer);
       } else if (preset === 'piano') {
-        // Warm, slow generative felt-piano chords in D minor / F major
-        const chords = [
-          [293.66, 349.23, 440.00], // Dm
-          [261.63, 329.63, 392.00], // C
-          [233.08, 293.66, 349.23], // Bb
-          [220.00, 261.63, 329.63]  // Am
+        // Faster, flowing generative felt-piano arpeggios in D minor / F major
+        const patterns = [
+          [293.66, 349.23, 440.00, 523.25, 440.00, 349.23], // Dm7
+          [261.63, 329.63, 392.00, 493.88, 392.00, 329.63], // Cmaj7
+          [233.08, 293.66, 349.23, 440.00, 349.23, 293.66], // Bbmaj7
+          [220.00, 261.63, 329.63, 392.00, 329.63, 261.63]  // Am7
         ];
         let step = 0;
-        const playChord = () => {
+        const playNote = () => {
           if (!ambienceState.playing || !ambienceState.ctx) return;
           const now = ctx.currentTime;
-          const notes = chords[step % chords.length];
+          const pat = patterns[Math.floor(step / 6) % patterns.length];
+          const freq = pat[step % pat.length];
+          const isDownbeat = step % 6 === 0;
           step++;
-          notes.forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const lp = ctx.createBiquadFilter();
-            const ng = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-            lp.type = 'lowpass';
-            lp.frequency.setValueAtTime(900, now + idx * 0.14);
-            ng.gain.setValueAtTime(0.0001, now + idx * 0.14);
-            ng.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.06);
-            ng.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 3.2);
-            osc.connect(lp);
-            lp.connect(ng);
-            ng.connect(out);
-            osc.start(now + idx * 0.14);
-            osc.stop(now + idx * 0.14 + 3.3);
-          });
+
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const ng = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(isDownbeat ? 1150 : 950, now);
+          ng.gain.setValueAtTime(0.0001, now);
+          ng.gain.exponentialRampToValueAtTime(isDownbeat ? 0.085 : 0.06, now + 0.025);
+          ng.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+          osc.connect(lp);
+          lp.connect(ng);
+          ng.connect(out);
+          osc.start(now);
+          osc.stop(now + 1.5);
         };
-        playChord();
-        const pianoTimer = setInterval(playChord, 3400);
+        playNote();
+        const pianoTimer = setInterval(playNote, 320);
         ambienceState.timers.push(pianoTimer);
       }
     }
