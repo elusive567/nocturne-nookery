@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nocturne Nookery — Atmospheric Book &amp; Tea Mood Tuner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23E3B05C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='central' text-anchor='middle' font-size='64'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +23,7 @@
       --border-soft: rgba(65, 51, 38, 0.14);
       --accent: #B86B35;
       --accent-soft: rgba(184, 107, 53, 0.12);
+      --accent-ink: #FFFDF9;
     }
 
     body.candlelight {
@@ -33,6 +35,7 @@
       --border-soft: rgba(246, 239, 228, 0.12);
       --accent: #E3B05C;
       --accent-soft: rgba(227, 176, 92, 0.14);
+      --accent-ink: #191410;
     }
 
     body {
@@ -174,17 +177,17 @@
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 backdrop-blur-md border-b border-black/10 dark:border-white/10" style="background-color: color-mix(in srgb, var(--bg-page) 86%, transparent);">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm" style="background: var(--accent); color: #191410;">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm" style="background: var(--accent); color: var(--accent-ink);">
           🌙
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight leading-none">Nocturne Nookery</h1>
             <span id="catalogCountPill" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle">
-              600 Books · 500 Authors · 200 Cups
+              600 Books · 498 Authors · 200 Cups
             </span>
           </div>
           <p class="text-xs" style="color: var(--text-muted);">600 Real Published Books, Acclaimed Bestsellers, Reader Favorites &amp; 200 Sensory Tea &amp; Coffee Pairings</p>
@@ -194,7 +197,7 @@
       <!-- Header Controls -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
         <!-- Blind Date Shuffle -->
-        <button onclick="startBlindDate()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:scale-[1.02] active:scale-[0.99] flex items-center gap-1.5" style="background: var(--accent); color: #191410;">
+        <button onclick="startBlindDate()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:scale-[1.02] active:scale-[0.99] flex items-center gap-1.5" style="background: var(--accent); color: var(--accent-ink);">
           <span>🎁</span>
           <span>Blind Date</span>
         </button>
@@ -215,17 +218,17 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
 
       <!-- Left Column: Atmosphere Dials & Sub-Niches -->
-      <aside class="lg:col-span-5 space-y-6">
+      <aside class="lg:col-span-5">
         <!-- Mood Tuner Card -->
-        <section class="surface-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <section class="surface-card rounded-3xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-start justify-between gap-3">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Atmosphere Dials</span>
-              <h2 class="font-serif-display text-2xl sm:text-3xl font-bold mt-0.5">Tune Tonight’s Mood</h2>
+              <h2 class="font-serif-display text-2xl sm:text-3xl font-bold mt-0.5 leading-none">Tune Tonight’s Mood</h2>
             </div>
             <button onclick="randomizeDials()" class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85 transition">
               🎲 Shuffle Dials
@@ -233,58 +236,60 @@
           </div>
 
           <!-- Search Filter -->
-          <div class="relative">
-            <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Search your spreadsheet books &amp; authors..." class="w-full pl-9 pr-8 py-2.5 rounded-2xl text-sm surface-subtle outline-none focus:ring-2 focus:ring-amber-500/40" />
-            <span class="absolute left-3 top-2.5 text-sm opacity-60">🔎</span>
-            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-2.5 text-xs font-bold opacity-60 hover:opacity-100">✕</button>
-          </div>
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span id="liveSearchStatus" class="text-[11px] font-medium" style="color: var(--text-muted);">
-              Source: books.csv
-            </span>
+          <div class="space-y-1">
+            <div class="relative">
+              <input id="searchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Search 600 books, authors, or vibes..." class="w-full pl-9 pr-8 py-2 rounded-2xl text-sm surface-subtle outline-none focus:ring-2 focus:ring-amber-500/40" />
+              <span class="absolute left-3 top-2 text-sm opacity-60">🔎</span>
+              <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-2 text-xs font-bold opacity-60 hover:opacity-100">✕</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span id="liveSearchStatus" class="text-[11px] font-medium" style="color: var(--text-muted);">
+                Curated library · 600 books ready to explore
+              </span>
+            </div>
           </div>
 
           <!-- 4 Mood Sliders -->
-          <div class="space-y-4">
+          <div class="space-y-3">
             <!-- Coziness -->
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               <div class="flex justify-between text-xs font-semibold">
                 <label for="slider-coziness" class="cursor-pointer">🕯️ Coziness</label>
-                <span id="val-coziness" style="color: var(--accent);">78% · Fireside Hearth</span>
+                <span id="val-coziness" style="color: var(--accent);">76% · Candlelit Nook</span>
               </div>
-              <input id="slider-coziness" type="range" min="0" max="100" step="1" value="78" oninput="updateDial('coziness', this.value)" onchange="updateDial('coziness', this.value)" class="mood-slider" />
+              <input id="slider-coziness" type="range" min="0" max="100" step="1" value="76" oninput="updateDial('coziness', this.value)" onchange="updateDial('coziness', this.value)" class="mood-slider" />
             </div>
 
             <!-- Suspense -->
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               <div class="flex justify-between text-xs font-semibold">
                 <label for="slider-suspense" class="cursor-pointer">🗝️ Intrigue &amp; Suspense</label>
-                <span id="val-suspense" style="color: var(--accent);">42% · Gentle Mystery</span>
+                <span id="val-suspense" style="color: var(--accent);">74% · Shadowed Clues</span>
               </div>
-              <input id="slider-suspense" type="range" min="0" max="100" step="1" value="42" oninput="updateDial('suspense', this.value)" onchange="updateDial('suspense', this.value)" class="mood-slider" />
+              <input id="slider-suspense" type="range" min="0" max="100" step="1" value="74" oninput="updateDial('suspense', this.value)" onchange="updateDial('suspense', this.value)" class="mood-slider" />
             </div>
 
             <!-- Wonder -->
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               <div class="flex justify-between text-xs font-semibold">
                 <label for="slider-wonder" class="cursor-pointer">✨ Wonder &amp; Whimsy</label>
-                <span id="val-wonder" style="color: var(--accent);">68% · Softly Enchanted</span>
+                <span id="val-wonder" style="color: var(--accent);">72% · Softly Enchanted</span>
               </div>
-              <input id="slider-wonder" type="range" min="0" max="100" step="1" value="68" oninput="updateDial('wonder', this.value)" onchange="updateDial('wonder', this.value)" class="mood-slider" />
+              <input id="slider-wonder" type="range" min="0" max="100" step="1" value="72" oninput="updateDial('wonder', this.value)" onchange="updateDial('wonder', this.value)" class="mood-slider" />
             </div>
 
             <!-- Romance -->
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               <div class="flex justify-between text-xs font-semibold">
                 <label for="slider-romance" class="cursor-pointer">🌹 Romance &amp; Yearning</label>
-                <span id="val-romance" style="color: var(--accent);">58% · Slow-Burn Chemistry</span>
+                <span id="val-romance" style="color: var(--accent);">66% · Slow-Burn Chemistry</span>
               </div>
-              <input id="slider-romance" type="range" min="0" max="100" step="1" value="58" oninput="updateDial('romance', this.value)" onchange="updateDial('romance', this.value)" class="mood-slider" />
+              <input id="slider-romance" type="range" min="0" max="100" step="1" value="66" oninput="updateDial('romance', this.value)" onchange="updateDial('romance', this.value)" class="mood-slider" />
             </div>
           </div>
 
           <!-- Reading Pace & Sub-Niche Pills -->
-          <div class="pt-2 border-t border-black/10 dark:border-white/10 space-y-3">
+          <div class="pt-2.5 border-t border-black/10 dark:border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-semibold" style="color: var(--text-muted);">Pacing</span>
               <div class="flex gap-1.5">
@@ -294,27 +299,26 @@
               </div>
             </div>
 
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold" style="color: var(--text-muted);">Curated Sub-Niches</span>
                 <button id="resetNicheBtn" onclick="selectSubNiche('all')" class="hidden text-[11px] font-semibold underline" style="color: var(--accent);">Clear filter</button>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="selectSubNiche('cozy-mystery')" id="niche-cozy-mystery" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🔍 Cozy Mysteries</button>
-                <button onclick="selectSubNiche('translated-healing')" id="niche-translated-healing" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🍵 Translated Healing</button>
-                <button onclick="selectSubNiche('literary-horror')" id="niche-literary-horror" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🕯️ Literary Horror</button>
-                <button onclick="selectSubNiche('queer-romantasy')" id="niche-queer-romantasy" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">✨ Queer Romantasy</button>
-                <button onclick="selectSubNiche('twisty-thrillers')" id="niche-twisty-thrillers" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">⚡ Twisty Thrillers</button>
-                <button onclick="selectSubNiche('slow-burn-romance')" id="niche-slow-burn-romance" class="niche-pill px-3 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌹 Slow-Burn Romance</button>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="selectSubNiche('cozy-mystery')" id="niche-cozy-mystery" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🔍 Cozy Mysteries</button>
+                <button onclick="selectSubNiche('translated-healing')" id="niche-translated-healing" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🍵 Translated Healing</button>
+                <button onclick="selectSubNiche('literary-horror')" id="niche-literary-horror" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🕯️ Literary Horror</button>
+                <button onclick="selectSubNiche('queer-romantasy')" id="niche-queer-romantasy" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">✨ Queer Romantasy</button>
+                <button onclick="selectSubNiche('twisty-thrillers')" id="niche-twisty-thrillers" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">⚡ Twisty Thrillers</button>
+                <button onclick="selectSubNiche('slow-burn-romance')" id="niche-slow-burn-romance" class="niche-pill px-2.5 py-1.5 rounded-2xl text-xs font-semibold surface-subtle transition">🌹 Slow-Burn Romance</button>
               </div>
             </div>
           </div>
         </section>
       </aside>
 
-      <!-- Right Column: Featured Dossier & 3-Card Resonant Shelf -->
-      <div class="lg:col-span-7 space-y-6">
-
+      <!-- Right Column: Featured Book Dossier -->
+      <div class="lg:col-span-7">
         <!-- Featured Book Dossier -->
         <section class="surface-card rounded-3xl p-4 sm:p-5 space-y-3.5">
           <!-- Book Cover directly to the left of Title, Author, Rating & Synopsis -->
@@ -325,7 +329,7 @@
                 <img data-real-cover="true" src="https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg" alt="The Shadow of the Wind by Carlos Ruiz Zafón book cover" loading="eager" decoding="async" fetchpriority="high" onload="this.parentElement.classList.remove('cover-loading-frame')" class="absolute inset-0 w-full h-full object-cover" />
               </div>
               <div id="blindDateActionBar" class="hidden mt-2.5 w-full flex gap-1.5">
-                <button onclick="unwrapBlindDateBook()" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: #191410;">
+                <button onclick="unwrapBlindDateBook()" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold shadow-sm transition hover:scale-[1.02]" style="background: var(--accent); color: var(--accent-ink);">
                   ✨ Unwrap
                 </button>
                 <button onclick="startBlindDate()" class="py-1.5 px-2.5 rounded-xl text-xs font-semibold surface-subtle" title="Pick another mystery book">
@@ -338,7 +342,7 @@
             <div class="flex-1 min-w-0 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="featuredMatchBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--accent-soft); color: var(--accent);">
-                  ★ 96% Mood Resonance
+                  ★ 99% Mood Resonance
                 </span>
                 <span id="featuredMetaTag" class="text-xs font-medium" style="color: var(--text-muted);">
                   Literary Mystery · 487 pages
@@ -350,7 +354,7 @@
                   The Shadow of the Wind
                 </h2>
                 <p id="featuredAuthor" class="text-xs sm:text-sm italic mt-0.5" style="color: var(--text-muted);">
-                  by Carlos Ruiz Zafón · Barcelona, 1945
+                  by Carlos Ruiz Zafón · Barcelona, 1945 (2001)
                 </p>
                 <p id="featuredAcclaim" class="text-xs font-semibold mt-1" style="color: var(--accent);">
                   ⭐ 4.30 Reader-Rated · International Bestseller
@@ -418,7 +422,7 @@
             <details id="drinkRecipeDetails" class="group rounded-xl px-3 py-1.5" style="background-color: var(--bg-card); border: 1px solid var(--border-soft);">
               <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-semibold select-none" style="color: var(--accent);">
                 <span>🫖 Make It at Home &amp; Pantry Swap</span>
-                <span class="text-[10px] transition-transform duration-200 group-open:rotate-180">▼</span>
+                <span aria-hidden="true" class="text-[10px] transition-transform duration-200 group-open:rotate-180">▼</span>
               </summary>
               <div class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5 text-xs leading-relaxed">
                 <p><span class="font-semibold" style="color: var(--text-main);">Why it fits:</span> <span id="featuredDrinkFit" style="color: var(--text-muted);"></span></p>
@@ -429,48 +433,48 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <button id="saveShelfBtn" onclick="toggleSaveCurrentBook()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: #191410;">
+          <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+            <button id="saveShelfBtn" onclick="toggleSaveCurrentBook()" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--accent); color: var(--accent-ink);">
               <span>🔖</span>
               <span id="saveShelfLabel">Save to Nightstand</span>
             </button>
-            <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
+            <a id="amazonLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
               📖 Find Edition
             </a>
-            <button onclick="openMoodCardModal()" class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
+            <button onclick="openMoodCardModal()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold surface-subtle hover:opacity-90 transition">
               🎴 Mood Card
             </button>
           </div>
         </section>
-
-        <!-- Resonant Shelf (3 Cards at a time + Left/Right Arrow Pagination) -->
-        <section class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Resonant Shelf</span>
-              <h3 id="resonantShelfHeading" class="font-serif-display text-2xl font-bold">Top Atmospheric Matches</h3>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="shelfPageIndicator" class="text-xs font-semibold mr-1" style="color: var(--text-muted);">1–3 of 6</span>
-              <button id="prevShelfBtn" onclick="stepShelfPage(-1)" aria-label="Previous 3 suggestions" class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center font-bold text-sm hover:opacity-85 disabled:opacity-35 transition">
-                ←
-              </button>
-              <button id="nextShelfBtn" onclick="stepShelfPage(1)" aria-label="Next 3 suggestions" class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center font-bold text-sm hover:opacity-85 disabled:opacity-35 transition">
-                →
-              </button>
-            </div>
-          </div>
-
-          <div id="resonantShelfGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <!-- 3 Suggestion Cards rendered here -->
-          </div>
-        </section>
       </div>
     </div>
+
+    <!-- Resonant Shelf (Full-Width 3 Real-Cover Cards + Left/Right Pagination) -->
+    <section class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Resonant Shelf</span>
+          <h3 id="resonantShelfHeading" class="font-serif-display text-2xl font-bold">Top Atmospheric Matches</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="shelfPageIndicator" class="text-xs font-semibold mr-1" style="color: var(--text-muted);">1–3 of 6</span>
+          <button id="prevShelfBtn" onclick="stepShelfPage(-1)" aria-label="Previous 3 suggestions" class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center font-bold text-sm hover:opacity-85 disabled:opacity-35 transition">
+            ←
+          </button>
+          <button id="nextShelfBtn" onclick="stepShelfPage(1)" aria-label="Next 3 suggestions" class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center font-bold text-sm hover:opacity-85 disabled:opacity-35 transition">
+            →
+          </button>
+        </div>
+      </div>
+
+      <div id="resonantShelfGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 3 Suggestion Cards with real covers rendered here -->
+      </div>
+    </section>
   </main>
 
   <!-- Footer with Buy Me a Matcha or Coffee -->
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-4 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
     <div id="footerCatalogSummary" class="text-xs text-center sm:text-left" style="color: var(--text-muted);">
       <span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · 100% real published books &amp; 200 sensory cup pairings.
     </div>
@@ -481,15 +485,15 @@
   </footer>
 
   <!-- Nightstand Drawer Modal -->
-  <div id="shelfDrawerModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
+  <div id="shelfDrawerModal" onclick="if (event.target === this) toggleShelfDrawer()" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
     <div class="w-full max-w-md h-full surface-card p-6 flex flex-col justify-between overflow-y-auto">
       <div class="space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-black/10 dark:border-white/10">
           <div>
             <h3 class="font-serif-display text-2xl font-bold">Your Nightstand</h3>
-            <p class="text-xs" style="color: var(--text-muted);">Saved pairings for tonight &amp; rainy weekends</p>
+            <p class="text-xs" style="color: var(--text-muted);">Saved pairings for tonight &amp; cozy weekends</p>
           </div>
-          <button onclick="toggleShelfDrawer()" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
+          <button onclick="toggleShelfDrawer()" aria-label="Close nightstand" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
         </div>
         <div id="savedShelfList" class="space-y-3"></div>
       </div>
@@ -498,7 +502,7 @@
         <button onclick="exportNightstandList()" class="flex-1 py-2.5 px-4 rounded-2xl text-xs font-semibold surface-subtle hover:opacity-90">
           📋 Copy Reading List
         </button>
-        <button onclick="toggleShelfDrawer()" class="py-2.5 px-4 rounded-2xl text-xs font-semibold" style="background: var(--accent); color: #191410;">
+        <button onclick="toggleShelfDrawer()" class="py-2.5 px-4 rounded-2xl text-xs font-semibold" style="background: var(--accent); color: var(--accent-ink);">
           Done
         </button>
       </div>
@@ -506,14 +510,14 @@
   </div>
 
   <!-- Shareable Mood Card Studio Modal -->
-  <div id="moodCardModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="moodCardModal" onclick="if (event.target === this) closeMoodCardModal()" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="surface-card rounded-3xl max-w-3xl w-full p-5 sm:p-6 space-y-5 my-auto">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Free Social Graphic · 4:5 Story Format</span>
           <h3 class="font-serif-display text-2xl sm:text-3xl font-bold">Shareable Mood Card</h3>
         </div>
-        <button onclick="closeMoodCardModal()" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
+        <button onclick="closeMoodCardModal()" aria-label="Close mood card modal" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
       </div>
 
       <!-- 3 Card Style Tabs -->
@@ -540,7 +544,7 @@
               Each template tailors custom illustrations, story clues, and your Nocturne Nookery pairing into a crisp vertical card for Instagram Stories, TikTok, or Pinterest.
             </p>
           </div>
-          <button onclick="downloadMoodCard()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold shadow-md transition hover:scale-[1.01]" style="background: var(--accent); color: #191410;">
+          <button onclick="downloadMoodCard()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold shadow-md transition hover:scale-[1.01]" style="background: var(--accent); color: var(--accent-ink);">
             ⬇️ Download PNG Mood Card
           </button>
         </div>
@@ -549,14 +553,14 @@
   </div>
 
   <!-- Buy Me a Matcha or Coffee + Stripe Donation Modal -->
-  <div id="supportModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="supportModal" onclick="if (event.target === this) closeSupportModal()" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="surface-card rounded-3xl max-w-md w-full p-6 space-y-5">
       <div class="flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent);">Support Nocturne Nookery</span>
           <h3 class="font-serif-display text-2xl font-bold">Buy Me a Matcha or Coffee</h3>
         </div>
-        <button onclick="closeSupportModal()" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
+        <button onclick="closeSupportModal()" aria-label="Close support modal" class="w-9 h-9 rounded-xl surface-subtle font-bold">✕</button>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -574,13 +578,13 @@
 
       <div class="space-y-1.5">
         <label for="supportNoteInput" class="text-xs font-semibold" style="color: var(--text-muted);">Optional reading note or book recommendation</label>
-        <input id="supportNoteInput" type="text" placeholder="e.g., Loved tonight's rainy mystery pick!" class="w-full px-3.5 py-2.5 rounded-2xl text-sm surface-subtle outline-none" />
+        <input id="supportNoteInput" type="text" placeholder="e.g., Loved tonight's cozy mystery pick!" class="w-full px-3.5 py-2.5 rounded-2xl text-sm surface-subtle outline-none" />
       </div>
 
       <div id="stripeStatusBox" class="hidden p-3 rounded-2xl text-xs surface-subtle"></div>
 
       <div class="space-y-2">
-        <button onclick="launchStripeDonation()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold shadow-md transition hover:scale-[1.01]" style="background: var(--accent); color: #191410;">
+        <button onclick="launchStripeDonation()" class="w-full py-3 px-4 rounded-2xl text-sm font-bold shadow-md transition hover:scale-[1.01]" style="background: var(--accent); color: var(--accent-ink);">
           💳 Donate via Stripe
         </button>
         <button onclick="sendLocalCupNote()" class="w-full py-2.5 px-4 rounded-2xl text-xs font-semibold surface-subtle hover:opacity-90">
@@ -601,7 +605,7 @@
     // =========================================================================
     const CATALOG_CONFIG = {
       csvUrl: 'books.csv',
-      catalogDate: '2026-12-09-subniches-v4',
+      catalogDate: '2026-12-09-ux-v5',
       useOnlySpreadsheetBooks: true
     };
 
@@ -1036,7 +1040,10 @@
       if (!key || SEEN_TITLES.has(key)) return;
       SEEN_TITLES.add(key);
       const idx = BOOKS_CATALOG.length;
-      const uniqueTags = generateUniqueBookTags(entry, idx);
+      const providedTags = Array.isArray(entry.tags)
+        ? entry.tags.map(t => String(t || '').trim()).filter(Boolean)
+        : [];
+      const finalTags = providedTags.length > 0 ? providedTags : generateUniqueBookTags(entry, idx);
       BOOKS_CATALOG.push({
         id: `book-${idx + 1}`,
         palette: entry.palette || PALETTES[idx % PALETTES.length],
@@ -1044,7 +1051,7 @@
         rating: entry.rating || `${(4.02 + ((idx * 7) % 58) / 100).toFixed(2)} ★ Reader-Rated · Curated Pick`,
         cupIndex: idx * 3,
         ...entry,
-        tags: uniqueTags
+        tags: finalTags
       });
     }
 
@@ -1702,10 +1709,10 @@
     // =========================================================================
     const state = {
       dials: {
-        coziness: 78,
-        suspense: 42,
-        wonder: 68,
-        romance: 58
+        coziness: 76,
+        suspense: 74,
+        wonder: 72,
+        romance: 66
       },
       activeDialKey: null,
       recentDialBookIds: [],
@@ -1727,6 +1734,13 @@
     try {
       const storedShelf = JSON.parse(localStorage.getItem('nocturne_nookery_shelf') || '[]');
       if (Array.isArray(storedShelf)) state.savedIds = storedShelf;
+      const storedTheme = localStorage.getItem('nocturne_nookery_theme');
+      if (storedTheme === 'daylight') state.candlelight = false;
+      else if (storedTheme === 'candlelight') state.candlelight = true;
+      const storedDrink = localStorage.getItem('nocturne_nookery_drink_filter');
+      if (['any', 'caffeine-free', 'tea', 'coffee'].includes(storedDrink)) {
+        state.drinkFilter = storedDrink;
+      }
     } catch (e) {
       state.savedIds = [];
     }
@@ -1828,15 +1842,24 @@
       return Array.from(seen);
     }
 
+    function formatBookSetting(book) {
+      const raw = String((book && book.setting) || '').trim();
+      if (!raw) return '';
+      // Strip redundant trailing "· YYYY" when year is already displayed separately
+      return raw.replace(/\s*·\s*\d{4}\s*$/, '').trim();
+    }
+
     function buildDialFitReason(book) {
-      const t0 = (book.tags && book.tags[0]) ? book.tags[0].toLowerCase() : 'rich atmosphere';
-      const t1 = (book.tags && book.tags[1]) ? book.tags[1].toLowerCase() : 'late-night warmth';
-      const t2 = (book.tags && book.tags[2]) ? book.tags[2].toLowerCase() : 'velvet pacing';
+      const cleanSetting = formatBookSetting(book) || 'its vivid world';
+      const tags = Array.isArray(book.tags) ? book.tags.filter(Boolean) : [];
+      const t0 = tags[0] ? tags[0].toLowerCase() : 'rich atmosphere';
+      const t1 = tags[1] ? tags[1].toLowerCase() : 'distinctive pacing';
+      const t2 = tags[2] ? tags[2].toLowerCase() : 'lasting emotional pull';
       const variants = [
-        `Calibrated to your ${state.dials.coziness}% coziness and ${state.dials.suspense}% intrigue dials, ${book.title} anchors you in ${book.setting} with ${t0} and ${t1}.`,
-        `With ${book.wonder}% wonder and ${book.romance}% romance & yearning, this ${book.genre.toLowerCase()} mirrors your exact evening cadence without overwhelming the quiet.`,
-        `Your dial balance leans toward ${t0} paired with ${t2}, making ${book.setting} an ideal late-night escape.`,
-        `Set across ${book.setting}, ${book.author} weaves ${book.coziness}% hearth warmth with ${book.suspense}% narrative pull—tailored to your current slider pocket.`
+        `Calibrated to your ${state.dials.coziness}% coziness and ${state.dials.suspense}% intrigue dials, ${book.title} brings together ${t0} and ${t1} in ${cleanSetting}.`,
+        `Balancing ${book.wonder}% wonder with ${book.romance}% romance & yearning, this ${book.genre.toLowerCase()} matches your current evening mood with ${t0}.`,
+        `Your dial balance aligns with ${t0} and ${t2} — making this ${book.genre.toLowerCase()} set in ${cleanSetting} a natural fit for tonight.`,
+        `Weaving ${book.coziness}% coziness with ${book.suspense}% intrigue and ${book.romance}% romance, ${book.author} delivers ${t1} right inside your chosen slider pocket.`
       ];
       const idx = Math.abs(book.title.length + book.pages) % variants.length;
       return variants[idx];
@@ -2440,14 +2463,26 @@
       const isWrapped = state.blindDateActive && !state.blindDateRevealed;
       const authorCount = getAuthorDirectory().length;
 
-      // Update header pill & footer summary
+      // Update header pill, search status & footer summary
       const pill = document.getElementById('catalogCountPill');
       if (pill) {
         pill.textContent = `${BOOKS_CATALOG.length.toLocaleString()} Books · ${authorCount.toLocaleString()} Authors · ${SENSORY_CUPS.length} Cups`;
       }
+      const statusEl = document.getElementById('liveSearchStatus');
+      if (statusEl) {
+        const trimmedQ = state.searchQuery.trim();
+        if (trimmedQ) {
+          const exactMatches = BOOKS_CATALOG.filter(matchesFilters).length;
+          statusEl.textContent = exactMatches > 0
+            ? `Showing ${exactMatches.toLocaleString()} matching ${exactMatches === 1 ? 'book' : 'books'} for “${trimmedQ}”`
+            : `No exact matches for “${trimmedQ}” — showing closest mood picks`;
+        } else {
+          statusEl.textContent = `Curated library · ${BOOKS_CATALOG.length.toLocaleString()} books by ${authorCount.toLocaleString()} authors`;
+        }
+      }
       const footerEl = document.getElementById('footerCatalogSummary');
       if (footerEl) {
-        footerEl.innerHTML = `<span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · ${BOOKS_CATALOG.length.toLocaleString()} real published books by ${authorCount.toLocaleString()} authors &amp; ${SENSORY_CUPS.length} sensory cup pairings · Cover art via <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">Open Library</a>.`;
+        footerEl.innerHTML = `<span class="font-semibold" style="color: var(--text-main);">Nocturne Nookery</span> · ${BOOKS_CATALOG.length.toLocaleString()} real published books by ${authorCount.toLocaleString()} authors &amp; ${SENSORY_CUPS.length} sensory cup pairings · Cover art via <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">Open Library</a> &amp; Apple Books.`;
       }
 
       // Update sliders & labels
@@ -2468,7 +2503,7 @@
         if (!btn) return;
         if (state.pace === p) {
           btn.style.background = 'var(--accent)';
-          btn.style.color = '#191410';
+          btn.style.color = 'var(--accent-ink)';
         } else {
           btn.style.background = 'var(--bg-subtle)';
           btn.style.color = 'var(--text-main)';
@@ -2481,7 +2516,7 @@
         if (!btn) return;
         if (state.subNiche === n) {
           btn.style.background = 'var(--accent)';
-          btn.style.color = '#191410';
+          btn.style.color = 'var(--accent-ink)';
         } else {
           btn.style.background = 'var(--bg-subtle)';
           btn.style.color = 'var(--text-main)';
@@ -2504,9 +2539,13 @@
       document.getElementById('featuredMatchBadge').textContent = `★ ${score}% Mood Resonance`;
       document.getElementById('featuredMetaTag').textContent = `${current.genre} · ${current.pages} pages`;
       document.getElementById('featuredTitle').textContent = isWrapped ? 'Mystery Blind-Date Selection' : current.title;
+      const cleanSetting = formatBookSetting(current);
+      const authorByline = cleanSetting
+        ? `by ${current.author} · ${cleanSetting} (${current.year})`
+        : `by ${current.author} (${current.year})`;
       document.getElementById('featuredAuthor').textContent = isWrapped
         ? `Clue: ${current.genre} · ${current.pages} pages`
-        : `by ${current.author} · ${current.setting} (${current.year})`;
+        : authorByline;
 
       const acclaimEl = document.getElementById('featuredAcclaim');
       if (acclaimEl) {
@@ -2540,7 +2579,7 @@
         if (!btn) return;
         if (state.drinkFilter === f) {
           btn.style.background = 'var(--accent)';
-          btn.style.color = '#191410';
+          btn.style.color = 'var(--accent-ink)';
         } else {
           btn.style.background = 'var(--bg-card)';
           btn.style.color = 'var(--text-main)';
@@ -2573,7 +2612,7 @@
       const q = encodeURIComponent(`${current.title} ${current.author}`);
       amazonBtn.href = `https://www.amazon.com/s?k=${q}&tag=${CHECKOUT_CONFIG.affiliateTag}`;
 
-      // Resonant Shelf (full paginated matches, 3 cards per page, unique artwork)
+      // Resonant Shelf (full-width 3 cards per page with real book covers)
       const shelfItems = ranked.filter(r => r.book.id !== current.id);
       const totalPages = Math.max(1, Math.ceil(shelfItems.length / 3));
       if (state.shelfPage >= totalPages) state.shelfPage = 0;
@@ -2594,25 +2633,37 @@
       if (nextBtn) nextBtn.disabled = state.shelfPage >= totalPages - 1;
 
       const grid = document.getElementById('resonantShelfGrid');
-      grid.innerHTML = visibleSlice.map(({ book, score: itemScore }) => `
-        <button onclick="selectBookById('${book.id}')" class="group text-left rounded-2xl surface-subtle overflow-hidden hover:scale-[1.01] transition flex flex-col justify-between shadow-sm">
-          <div class="relative w-full aspect-[16/9] overflow-hidden">
-            ${buildUniqueArtworkSVG(book)}
-            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[11px] font-bold backdrop-blur-md" style="background: rgba(20, 17, 15, 0.72); color: #F2C97D;">
-              ★ ${itemScore}%
-            </span>
-            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md" style="background: rgba(20, 17, 15, 0.68); color: #F6EFE4;">
-              ${book.pages}p
-            </span>
-          </div>
-          <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
-            <div class="space-y-1">
-              <div class="font-serif-display text-xl font-bold leading-snug line-clamp-2">${book.title}</div>
-              <div class="text-xs italic" style="color: var(--text-muted);">${book.author}</div>
+      grid.innerHTML = visibleSlice.map(({ book, score: itemScore }) => {
+        const directUrl = getDirectCoverUrl(book);
+        const safeAlt = String(book.title || 'Book').replace(/"/g, '&quot;');
+        const coverMarkup = directUrl
+          ? `<img src="${directUrl}" alt="${safeAlt} book cover" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('cover-loading-frame')" onerror="this.style.display='none'; this.parentElement.classList.remove('cover-loading-frame'); this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover" /><div class="hidden w-full h-full">${buildUniqueArtworkSVG(book)}</div>`
+          : buildUniqueArtworkSVG(book);
+        return `
+          <button onclick="selectBookById('${book.id}')" class="group text-left rounded-2xl surface-subtle p-3 hover:scale-[1.01] transition flex items-center gap-3.5 shadow-sm">
+            <div class="w-16 sm:w-20 aspect-[2/3] shrink-0 rounded-xl overflow-hidden shadow-md relative cover-loading-frame">
+              ${coverMarkup}
             </div>
-          </div>
-        </button>
-      `).join('');
+            <div class="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent);">
+                  ★ ${itemScore}%
+                </span>
+                <span class="text-[10px] font-semibold" style="color: var(--text-muted);">
+                  ${book.pages}p
+                </span>
+              </div>
+              <div class="space-y-0.5">
+                <div class="font-serif-display text-lg font-bold leading-snug line-clamp-2">${book.title}</div>
+                <div class="text-xs italic truncate" style="color: var(--text-muted);">${book.author}</div>
+              </div>
+              <div class="text-[11px] font-medium truncate" style="color: var(--text-muted);">
+                ${book.genre}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
 
       updateShelfBadge();
     }
@@ -2738,12 +2789,18 @@
       state.blindDateRevealed = true;
       state.drinkSwapOffset = 0;
       renderWorkspace();
+      if (window.scrollY > 220) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function setDrinkFilter(filter) {
       const valid = ['any', 'caffeine-free', 'tea', 'coffee'];
       state.drinkFilter = valid.includes(filter) ? filter : 'any';
       state.drinkSwapOffset = 0;
+      try {
+        localStorage.setItem('nocturne_nookery_drink_filter', state.drinkFilter);
+      } catch (e) {}
       renderWorkspace();
     }
 
@@ -2769,7 +2826,7 @@
       state.blindDateActive = true;
       state.blindDateRevealed = false;
       renderWorkspace();
-      showToast('🎁 Mystery book wrapped! Click “Unwrap Book” to reveal.');
+      showToast('🎁 Mystery book wrapped! Click “Unwrap” to reveal.');
     }
 
     function unwrapBlindDateBook() {
@@ -2905,7 +2962,7 @@
         if (!btn) return;
         if (s === style) {
           btn.style.background = 'var(--accent)';
-          btn.style.color = '#191410';
+          btn.style.color = 'var(--accent-ink)';
         } else {
           btn.style.background = 'var(--bg-subtle)';
           btn.style.color = 'var(--text-main)';
@@ -2920,6 +2977,7 @@
       const ctx = canvas.getContext('2d');
       const book = getCurrentBook();
       const drink = getDrinkForBook(book, state.drinkSwapOffset);
+      const cleanSetting = formatBookSetting(book) || book.genre;
       const [c1, c2, c3] = book.palette || ['#231D18', '#4A3A2E', '#E3B05C'];
       const W = canvas.width;
       const H = canvas.height;
@@ -2942,7 +3000,7 @@
         ctx.fillText('NOCTURNE NOOKERY', 72, 102);
         ctx.font = '600 22px Inter, sans-serif';
         ctx.fillStyle = '#8C5828';
-        ctx.fillText('NOCTURNENOOKERY.COM · ATMOSPHERIC DISPATCH', 72, 136);
+        ctx.fillText('BOOK & CUP MOOD TUNER · ATMOSPHERIC DISPATCH', 72, 136);
 
         ctx.strokeStyle = '#8C5828';
         ctx.lineWidth = 4;
@@ -2976,7 +3034,7 @@
         const afterTitleY = 415 + titleLines.length * 76 + 16;
         ctx.font = 'italic 34px Georgia, serif';
         ctx.fillStyle = '#5C4D3E';
-        ctx.fillText(`by ${book.author} · ${book.setting}`, 72, afterTitleY);
+        ctx.fillText(`by ${book.author} · ${cleanSetting}`, 72, afterTitleY);
 
         ctx.fillStyle = '#EFE4D0';
         ctx.fillRect(72, afterTitleY + 56, W - 144, 210);
@@ -2994,7 +3052,7 @@
         ctx.fillStyle = '#231D18';
         ctx.font = 'bold 26px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Curated at NOCTURNE NOOKERY · nocturnenookery.com', W / 2, H - 64);
+        ctx.fillText('Curated at NOCTURNE NOOKERY · Book & Cup Mood Tuner', W / 2, H - 64);
       } else if (state.moodCardStyle === 'matchbook') {
         ctx.fillStyle = '#181412';
         ctx.fillRect(0, 0, W, H);
@@ -3011,7 +3069,7 @@
         ctx.fillText('★ NOCTURNE NOOKERY ★', W / 2, 125);
         ctx.font = '600 22px Inter, sans-serif';
         ctx.fillStyle = '#F7EFE2';
-        ctx.fillText('NOCTURNENOOKERY.COM · LATE-NIGHT READING CLUB', W / 2, 172);
+        ctx.fillText('LATE-NIGHT READING & SENSORY CUP CLUB', W / 2, 172);
 
         const angles = [-0.28, -0.14, 0, 0.14, 0.28];
         angles.forEach((ang, idx) => {
@@ -3035,7 +3093,7 @@
         const yBase = 650 + tLines.length * 74 + 20;
         ctx.fillStyle = c3;
         ctx.font = 'italic 32px Georgia, serif';
-        ctx.fillText(`${book.author} · ${book.setting}`, W / 2, yBase);
+        ctx.fillText(`${book.author} · ${cleanSetting}`, W / 2, yBase);
 
         ctx.fillStyle = '#D9CFC1';
         ctx.font = '26px Inter, sans-serif';
@@ -3046,7 +3104,7 @@
         ctx.fillRect(60, H - 170, W - 120, 110);
         ctx.fillStyle = c3;
         ctx.font = 'bold 26px Inter, sans-serif';
-        ctx.fillText('STRIKE A MATCH · NOCTURNENOOKERY.COM', W / 2, H - 105);
+        ctx.fillText('STRIKE A MATCH · NOCTURNE NOOKERY', W / 2, H - 105);
       } else {
         const grad = ctx.createLinearGradient(0, 0, W, H);
         grad.addColorStop(0, c1);
@@ -3066,7 +3124,7 @@
         ctx.fillStyle = c3;
         ctx.textAlign = 'center';
         ctx.font = 'bold 24px Inter, sans-serif';
-        ctx.fillText('🌙 NOCTURNE NOOKERY · nocturnenookery.com', W / 2, 125);
+        ctx.fillText('🌙 NOCTURNE NOOKERY · MOOD PAIRING', W / 2, 125);
 
         ctx.beginPath();
         ctx.arc(W / 2, 310, 105, 0, Math.PI * 2);
@@ -3096,15 +3154,16 @@
         ctx.font = 'bold 22px Inter, sans-serif';
         ctx.fillText(`SENSORY CUP #${String(drink.id).padStart(3, '0')} OF ${SENSORY_CUPS.length}`, W / 2, nextY + 165);
         ctx.fillStyle = '#FAF4EA';
-        ctx.font = 'bold 32px Georgia, serif';
-        ctx.fillText(drink.name, W / 2, nextY + 216);
-        ctx.font = '22px Inter, sans-serif';
+        ctx.font = 'bold 30px Georgia, serif';
+        const cupTitleLines = wrapCanvasLines(ctx, drink.name, W - 230).slice(0, 1);
+        ctx.fillText(cupTitleLines[0] || drink.name, W / 2, nextY + 216);
+        ctx.font = '20px Inter, sans-serif';
         ctx.fillStyle = '#E5DAC8';
-        ctx.fillText(`${book.coziness}% Cozy · ${book.suspense}% Intrigue · ${book.wonder}% Wonder`, W / 2, nextY + 262);
+        ctx.fillText(`${book.coziness}% Cozy · ${book.suspense}% Intrigue · ${book.wonder}% Wonder · ${book.romance}% Romance`, W / 2, nextY + 262);
 
         ctx.fillStyle = c3;
         ctx.font = 'bold 26px Inter, sans-serif';
-        ctx.fillText('Tune your next read at NOCTURNENOOKERY.COM', W / 2, H - 84);
+        ctx.fillText('Tune your next read at NOCTURNE NOOKERY', W / 2, H - 84);
       }
     }
 
@@ -3125,6 +3184,8 @@
     function openSupportModal() {
       const modal = document.getElementById('supportModal');
       if (!modal) return;
+      const statusBox = document.getElementById('stripeStatusBox');
+      if (statusBox) statusBox.classList.add('hidden');
       modal.classList.remove('hidden');
       selectSupportCup(state.supportCup || 'matcha');
     }
@@ -3148,10 +3209,11 @@
       const noteInput = document.getElementById('supportNoteInput');
       const note = noteInput ? noteInput.value.trim() : '';
       const baseUrl = CHECKOUT_CONFIG.stripeDonateUrl || '';
+      const isPlaceholder = !baseUrl || baseUrl.includes('test_nocturnenookery') || baseUrl.includes('placeholder');
 
       try {
-        if (!baseUrl || !baseUrl.startsWith('https://')) {
-          throw new Error('Configure CHECKOUT_CONFIG.stripeDonateUrl with your Stripe Payment Link.');
+        if (isPlaceholder || !baseUrl.startsWith('https://')) {
+          throw new Error('Online tip jar is coming soon! In the meantime, feel free to leave a free encouragement note below.');
         }
         const url = new URL(baseUrl);
         url.searchParams.set('client_reference_id', `${state.supportCup}_${Date.now()}`);
@@ -3181,8 +3243,7 @@
     // =========================================================================
     // 10. THEME & TOAST UTILITIES
     // =========================================================================
-    function toggleCandlelight() {
-      state.candlelight = !state.candlelight;
+    function applyTheme() {
       document.body.classList.toggle('candlelight', state.candlelight);
       const btn = document.getElementById('themeToggleBtn');
       if (btn) {
@@ -3190,6 +3251,14 @@
           ? '☀️ <span class="hidden md:inline">Daylight</span>'
           : '🕯️ <span class="hidden md:inline">Candlelight</span>';
       }
+    }
+
+    function toggleCandlelight() {
+      state.candlelight = !state.candlelight;
+      applyTheme();
+      try {
+        localStorage.setItem('nocturne_nookery_theme', state.candlelight ? 'candlelight' : 'daylight');
+      } catch (e) {}
     }
 
     let toastTimer = null;
@@ -3263,7 +3332,7 @@
       }).filter(r => r.title && r.author);
     }
 
-    function applyCSVBooks(parsedRows, sourceLabel) {
+    function applyCSVBooks(parsedRows) {
       if (!Array.isArray(parsedRows) || parsedRows.length === 0) return false;
       BOOKS_CATALOG.length = 0;
       SEEN_TITLES.clear();
@@ -3294,13 +3363,10 @@
         });
       });
 
-      if (BOOKS_CATALOG.length > 0) {
-        state.selectedBookId = BOOKS_CATALOG[0].id;
+      const ranked = getRankedBooks();
+      if (ranked.length > 0) {
+        state.selectedBookId = ranked[0].book.id;
         state.shelfPage = 0;
-      }
-      const statusEl = document.getElementById('liveSearchStatus');
-      if (statusEl) {
-        statusEl.textContent = `${sourceLabel} · ${BOOKS_CATALOG.length.toLocaleString()} real books loaded`;
       }
       renderWorkspace();
       warmInitialCoverPool();
@@ -3308,7 +3374,6 @@
     }
 
     async function loadSpreadsheetCatalog() {
-      const statusEl = document.getElementById('liveSearchStatus');
       const cacheBust = encodeURIComponent(CATALOG_CONFIG.catalogDate || '1');
       try {
         const res = await fetch(`${CATALOG_CONFIG.csvUrl}?v=${cacheBust}`, { cache: 'no-store' });
@@ -3318,7 +3383,7 @@
           if (!contentType.includes('text/html') && !csvText.trim().startsWith('<')) {
             const parsed = parseCSVText(csvText);
             if (parsed.length > 0) {
-              applyCSVBooks(parsed, `Source: ${CATALOG_CONFIG.csvUrl}`);
+              applyCSVBooks(parsed);
               return;
             }
           }
@@ -3327,9 +3392,9 @@
         // Local preview without hosted books.csv — keep built-in 600-book catalog
       }
 
-      if (statusEl) {
-        const authorCount = getAuthorDirectory().length;
-        statusEl.textContent = `Built-in catalog · ${BOOKS_CATALOG.length.toLocaleString()} books by ${authorCount.toLocaleString()} authors`;
+      const ranked = getRankedBooks();
+      if (ranked.length > 0) {
+        state.selectedBookId = ranked[0].book.id;
       }
       renderWorkspace();
       warmInitialCoverPool();
@@ -3366,7 +3431,15 @@
 
     function initNocturneNookery() {
       try {
+        applyTheme();
         bindDialListeners();
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const shelfModal = document.getElementById('shelfDrawerModal');
+          if (shelfModal && !shelfModal.classList.contains('hidden')) toggleShelfDrawer();
+          closeMoodCardModal();
+          closeSupportModal();
+        });
         loadSpreadsheetCatalog();
       } catch (err) {
         console.error('Initialization error:', err);
