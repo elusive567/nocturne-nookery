@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nocturne Nookery — Atmospheric Book &amp; Tea Mood Tuner</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23E3B05C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='central' text-anchor='middle' font-size='64'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23231812'/%3E%3Cpath d='M22 68V34c9-4 19-3 28 3 9-6 19-7 28-3v34c-9-4-19-3-28 3-9-6-19-7-28-3z' fill='none' stroke='%23E3B05C' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M50 37v34' stroke='%23E3B05C' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M57 22a9 9 0 1 0 9 9 7 7 0 0 1-9-9z' fill='%23E3B05C'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,9 +15,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #F7F2EA;
-      --bg-card: #FFFDF9;
-      --bg-subtle: #EFE7DA;
+      --bg-page: #F6EFE4;
+      --bg-card: #FFFDF8;
+      --bg-subtle: #EFE6D6;
       --text-main: #231D18;
       --text-muted: #6C5E50;
       --border-soft: rgba(65, 51, 38, 0.14);
@@ -27,11 +27,11 @@
     }
 
     body.candlelight {
-      --bg-page: #14110F;
-      --bg-card: #1D1815;
-      --bg-subtle: #27201C;
+      --bg-page: #130F0C;
+      --bg-card: #1D1713;
+      --bg-subtle: #28201A;
       --text-main: #F6EFE4;
-      --text-muted: #B6A795;
+      --text-muted: #B8A896;
       --border-soft: rgba(246, 239, 228, 0.12);
       --accent: #E3B05C;
       --accent-soft: rgba(227, 176, 92, 0.14);
@@ -40,9 +40,21 @@
 
     body {
       background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse 75% 55% at 15% 8%, rgba(222, 165, 95, 0.18), transparent 62%),
+        radial-gradient(ellipse 65% 50% at 88% 85%, rgba(164, 118, 72, 0.14), transparent 60%),
+        radial-gradient(circle at 50% 45%, transparent 45%, rgba(92, 68, 44, 0.08) 100%);
+      background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.candlelight {
+      background-image:
+        radial-gradient(ellipse 70% 50% at 14% 6%, rgba(227, 176, 92, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 86% 88%, rgba(184, 107, 53, 0.11), transparent 62%),
+        radial-gradient(circle at 50% 45%, transparent 35%, rgba(6, 4, 3, 0.55) 100%);
     }
 
     .font-serif-display {
@@ -180,8 +192,13 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shadow-sm" style="background: var(--accent); color: var(--accent-ink);">
-          🌙
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #5A3114 28%)); color: var(--accent-ink);" aria-hidden="true">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 6.5C4.8 5.2 8.2 5.4 11 7.2V19.5C8.2 17.8 4.8 17.6 2 18.8V6.5Z" />
+            <path d="M22 6.5C19.2 5.2 15.8 5.4 13 7.2V19.5C15.8 17.8 19.2 17.6 22 18.8V6.5Z" />
+            <path d="M12 7.2V19.5" />
+            <path d="M14.2 3.2A2.6 2.6 0 1 0 17.2 6.2A2.1 2.1 0 0 1 14.2 3.2Z" fill="currentColor" stroke="none" />
+          </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
